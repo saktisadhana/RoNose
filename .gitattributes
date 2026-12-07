@@ -1,0 +1,3 @@
+# Preserve the installed bytes recorded in design-skills.lock.json.
+.agents/skills/** -text
+.claude/skills/** -text

@@ -1,0 +1,16 @@
+.auth-page { padding-block: clamp(1rem, 6vh, 4rem); }
+.auth-card { width: min(100%, 27rem); margin-inline: auto; padding: clamp(1rem, 4vw, 1.5rem); background: var(--container); border-radius: var(--shape-medium); }
+.auth-card h1 { margin-bottom: .35rem; }
+.auth-help { color: var(--muted); font-size: var(--type-body); }
+.auth-card > .auth-help[role='status'] { margin-top: .6rem; }
+.auth-google { width: 100%; margin-top: 1rem; }
+.auth-method { margin-top: .8rem; }
+.auth-method .choice { padding-inline: 1rem; }
+.auth-form { display: grid; gap: .65rem; margin-top: .7rem; }
+.auth-form label { display: grid; gap: .25rem; font-weight: 700; font-size: var(--type-body); }
+.auth-form input { min-height: var(--target); min-width: 0; width: 100%; padding: .4rem .6rem; border: 1px solid var(--strong-line); border-radius: var(--shape-small); background: var(--surface); color: var(--ink); font: inherit; font-size: 1rem; }
+.auth-links { display: flex; flex-wrap: wrap; gap: .4rem; }
+.account-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding-block: .5rem; border-bottom: 1px solid var(--line); }
+.account-line p { min-width: 0; overflow-wrap: anywhere; font-size: var(--type-body); }
+.account-line span { color: var(--muted); margin-right: .3rem; }
+.history-notice { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .5rem; }

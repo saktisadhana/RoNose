@@ -1,0 +1,52 @@
+# Dashboard verification
+
+## Firebase Hosting and sign-in
+
+- Both `ronose-iot.web.app` and `ronose-iot.firebaseapp.com` served the built entry for Hosting version `5dd715db60467362`; the Hosting config matched the registered `RoNose Web` app. Firestore `(default)` is Standard in Jakarta. The deployed rules source matched `firestore.rules`.
+- Production Chrome registered a temporary email account, saved one simulated USB reading to Firestore, signed out and back in, and exported that exact reading in CSV. The temporary account and reading were removed and verified absent. The Google button reached Google's account screen; no real Google account was used and no real SMS was sent.
+- `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 npm test`: 23 passed. `scripts/check_firebase_browser.py` verified invalid credentials, registration, repeat login in a second browser context, password reset, invalid/valid phone codes, and the emulator Google popup. The second browser saw 120 simulated USB rows live and after reload; its CSV matched, demo remained separate, and a different account did not see those rows.
+- Reviewed the email and phone form in light and dark at 320, 390, 768, and 1440 CSS px. The browser test checked reflow, visible controls at least 44 px tall, keyboard submit, and focus on the OTP field. Layout uses the existing worksheet type and tonal panel, with one filled action for the active form. Impeccable (source and hosted URL) and Unslop Anything (16 source files) found no issues on scanned targets. Physical USB, real SMS, a completed real Google sign-in, and screen-reader speech were not tested.
+
+## Sample sequencing and observation day 7
+
+- `npm test`: 21 passed. A day-7 frame survived the serial bridge, SQLite, and CSV. The browser decoder rejects day 8, and the transport blocks day 5–7 commands on older firmware.
+- Production Chrome with simulated USB V3 saved 120 day-7 readings under `H201`. It then suggested `H202`, set repeat to `1`, and sent no start command. The repeat action restored `H201`; a mismatched run left the draft ID unchanged. Rechecked 320, 390, 768, and 1440 CSS px and both themes; Impeccable and Unslop Anything reported no findings on their scanned targets.
+- The ESP32-C3 V3 sketch compiled. It was not flashed or tested on physical hardware. This pass used local SQLite.
+
+## Device acquisition controls
+
+- Production Chrome with simulated Web Serial and an isolated SQLite file: entered sample data during warm-up, calibrated by keyboard, confirmed no idle/calibration writes, started manually, and checked sampling and purge locks. SQLite and CSV each contained 120 readings for the same sample, with observation day and storage duration stored separately. Preparing the next repeat did not send a start command. A mismatched incoming repeat was not given the draft sample ID.
+- Reviewed light and dark renders and checked the card at 320, 390, 768, and 1440 CSS px, including a short viewport and reduced motion. No page overflow; measured controls were at least 44 px in each dimension. The action text on its background measured 6.44:1 in light and 7.72:1 in dark.
+- `npm test`: 19 passed. Impeccable and Unslop Anything reported no findings on their scanned targets. The ESP32-C3 USB V2 sketch compiled with the Windows prelink override in `README.md`; flashing and acquisition from the physical board were not tested.
+
+## Six-channel comparison
+
+| Anti-Slop gate | Result | Evidence |
+| --- | --- | --- |
+| Hard gate | PASS | Compared the exact cursor values against the API rows at the first, middle, and last samples. A valid zero is not missing. No delta is drawn for a channel without its own baseline. Chrome at 320, 390, 768, 1024, and 1440 CSS px found no page overflow and measured at least 48 px for the measured controls. The trace contrast against the panel was 11.30:1. |
+| Purpose | PASS | Six directly labeled rows share one time axis and one scale. The dashes identify the clean-air reference; the vertical cursor identifies the selected instant. The sensor labels open each detailed trace. No badges, metrics, or lab motifs were added merely as decoration. |
+| Liveliness | PASS | The reveal sweeps the same time coordinate across all lanes. Chromium reported scale positions near 0.02, 0.53, and 1.00 at 20, 180, and 410 ms. Reduced motion rendered without a reveal. |
+| Craft and resilience | PASS | Keyboard and touch moved the shared cursor; opening MQ-2 and returning to the overview kept the sample index. Raw/delta switched without losing the cursor. Checked the day boundary, CSV download, empty device data, forced error and retry, a partial-baseline fixture, and isolation of separate devices. |
+
+`npm test`: 14 passed. Impeccable found no issues in the source and rendered production scan. Unslop Anything found no unwaived issues in ten source files; the one scoped pointer-plot exception is documented in `.unslop-anything/chart.md` because the native slider provides the same keyboard action. Live hardware and live screen-reader speech were not tested.
+
+## Earlier single-channel pass
+
+## Anti-Slop delivery gate
+
+| Gate | Result | Evidence |
+| --- | --- | --- |
+| Hard gate | PASS | Chrome checks at 320, 390, 768, 1024, and 1440 px found no page overflow or clipped six-hour tick labels. The cross-midnight endpoints also fit on 320 and 390 px. Enabled controls measured at least 44 px tall. Sampled contrast was 6.67:1 for the warning, 9.34:1 for tick text, and 11.30:1 for the trace against the plot. |
+| Purpose | PASS | The dark panel groups the plot and its six inputs. Gridlines mark ADC intervals only inside the axes. A dashed line means the clean-air reference; a dotted line marks an explicit missing sample. The status strip and log stay on the sheet. No decorative status lights or invented metrics. |
+| Liveliness | PASS | `DESIGN.md` declares the layout and motion choices. The 420 ms trace reveal was sampled in Chromium at 20, 150, and 410 ms. Scrubbing kept the same animation; reduced motion showed the plot without a reveal. |
+| Craft and resilience | PASS | The click-through below ran against the Express production build. The chart and log distinguish missing from zero and simulated from device. The measured delta is raw ADC minus the stored reference, not concentration or a safety verdict. |
+
+## Production click-through
+
+- `Ke konten utama` and `Riwayat` moved to their named destinations. `Ekspor CSV` downloaded five readings for the selected one-hour simulation window and was disabled for empty device data.
+- `Simulasi` and `Perangkat` loaded separate sources. Browser-controlled fixtures confirmed historical `Segar` and `Berjamur`, unclassified and multi-device records, a valid zero, and a missing channel without supplying an invented baseline.
+- All six channel buttons changed the plotted sensor. The 1-, 6-, and 24-hour controls changed the window; `ADC mentah` and `Δ dari acuan` changed the representation while keeping the sample cursor.
+- Slider `Home`, arrows, and `End` selected the first, missing, and last samples. A phone-emulated tap on the plot selected the corresponding reading. The known six-hour demo gap split the SVG path in two.
+- The log expanded to 25 rows and collapsed to six. A held request exercised loading. A forced API error exercised `Muat ulang` and recovery through `Coba lagi`.
+
+`npm test`: 12 passed. Impeccable 4.13.1 reported no findings in separate source and rendered-production scans. These are focused checks, not a WCAG conformance claim. Physical devices, live ESP32 telemetry, Firebase, and calibration upload were not verified.

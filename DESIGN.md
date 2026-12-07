@@ -1,0 +1,41 @@
+# RoNose design brief
+
+## Overview
+
+Operator bench for the IoT lab team. The chart is the main instrument: inspect a particular recorded sample and see its distance from the clean-air reference. A Material 3 tonal worksheet carries the context and log; a single ink-blue measurement bay groups the plot and its input bank. No Figma dependency. ENERGY 2 / RHYTHM 3 / MOTION 2.
+
+## Colors
+
+- `src/material-theme.css` defines light and dark Material 3 Tonal Spot roles derived from the existing seafoam `#87E4CD`. The worksheet follows the OS color scheme; surface tones replace unnecessary borders and shadows. `Ekspor CSV` is the single filled page action.
+- The instrument bay stays `#111E28` in both themes so the seafoam trace reads first. A dashed neutral line identifies the clean-air reference. Amber, coral, and green mark sample classification, never a value threshold.
+
+## Typography
+
+Manrope for headings, labels, and controls, sized to Material title, headline, body, and label roles. IBM Plex Mono is reserved for timestamp scales, ADC readings, and device IDs. Both fonts are local.
+
+## Layout
+
+1. **Sample state first.** Show the last reported classification and when it was recorded. Label its source; don't imply that the readings are current without a confirmed cadence or heartbeat.
+2. **Show all six responses first.** Draw six directly labeled lanes on one time axis and one numeric scale. In ΔADC mode use only channels with a stored baseline. Separate trace segments at known gaps; never interpolate missing readings or imply that equal counts mean equal gas concentration. The sample slider synchronizes the vertical cursor and exact readouts across all lanes.
+3. **Drill into one channel without losing the timestamp.** Open a lane or switch to `Per kanal` for numeric axes, minimum/maximum, and the baseline and raw ADC readout. The detailed view keeps the ruled sensor input bank. The file/export log remains distinct from the plot.
+
+## Components
+
+- Use a word and a non-color cue for **Segar**, **Waspada**, and **Berjamur**. Record freshness and connectivity separately from classification. For a stale or disconnected device, mark the last status as historical; never quietly show a stale `Segar` as current.
+- Implement loading, no sample, missing baseline, and error states. Calibration, freshness, and offline/reconnecting require device evidence and have no fabricated state. Do not represent missing values as zero or unclassified measurements as fresh bread.
+- Keep **Kontrol akuisisi** separate from **Status sampel** in the device view. Fill sample ID, observation condition, storage duration, bread type, and repeat before starting. Lock the draft during sampling and purge. Confirm phase from the device and count rows acknowledged by the active backend, not from elapsed time. During purge, retain the last sampling classification with a label that identifies it as such.
+- The hosted sign-in screen uses one tonal panel to keep account choices separate from the instrument. It keeps the worksheet typography and reserves the filled action for the selected form. No illustration or decorative animation. ENERGY 1 / RHYTHM 1 / MOTION 1 on this screen only.
+- Keep keyboard focus visible, support touch, and avoid hover-only details. Honor reduced motion; live updates should not flash, steal focus, or shift the page.
+- On narrow screens, an explicit pointer selection may take the viewer back to an off-screen chart. Keyboard selection keeps focus on the sensor. The focused sample slider exposes the timestamp, raw ADC, and available delta in a separate text description and live readout.
+
+## Motion
+
+- One 420 ms left-to-right sweep reveals stored geometry when the source, channel, window, or representation changes. The comparison reveal starts at the same time coordinate in every lane, even for a trace with gaps. Scrubbing moves only the time cursor and readouts. The sweep is not live acquisition.
+- A short classification ink transition and control feedback acknowledge the user's action. No scroll choreography or loops. Reduced-motion users get the full static plot and the same inspection controls.
+
+## Do's and Don'ts
+
+- **Do** prioritize readable labels, stable numeric alignment, honest axes, and one clear next step for a state that needs attention.
+- **Don't** add marketing sections, stock photography, decorative gauges, novelty motion, or placeholder KPIs to the monitoring view.
+- **Don't** add food safety verdicts, invented thresholds, gas concentration units, model accuracy, or safety assurances. Display only what the telemetry and project evidence support.
+- **Before calling a UI done**, check actual screenshots at 390, 768, and 1440 px plus a short phone viewport. Exercise state transitions and verify chart labels, text alternative, focus, contrast, and whether recorded gaps stay visible.

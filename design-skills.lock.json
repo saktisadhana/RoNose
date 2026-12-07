@@ -1,0 +1,236 @@
+{
+  "algorithm": "SHA-256 of sorted UTF-8 POSIX paths, each followed by NUL and its raw SHA-256 digest",
+  "skills": {
+    "antislop": {
+      "claude": {
+        "fileCount": 3,
+        "path": ".claude/skills/antislop",
+        "treeSha256": "1e6e1f185a59f28a24e9d44c3c2307ab8724372caec07320b8a1f4067effc41c"
+      },
+      "commit": "6437589dbe16b664f2f4e09ec93d66ab3452b3b5",
+      "hermes": {
+        "fileCount": 3,
+        "path": ".agents/skills/antislop",
+        "treeSha256": "1e6e1f185a59f28a24e9d44c3c2307ab8724372caec07320b8a1f4067effc41c"
+      },
+      "skillPath": "skills/antislop/SKILL.md",
+      "source": "miqdadbadjuber/anti-slop"
+    },
+    "antislop-code": {
+      "claude": {
+        "fileCount": 2,
+        "path": ".claude/skills/antislop-code",
+        "treeSha256": "bef88c5758bbe4e85bf8faf97a10cbe840894a6624bbe90894d4906446e5add9"
+      },
+      "commit": "6437589dbe16b664f2f4e09ec93d66ab3452b3b5",
+      "hermes": {
+        "fileCount": 2,
+        "path": ".agents/skills/antislop-code",
+        "treeSha256": "bef88c5758bbe4e85bf8faf97a10cbe840894a6624bbe90894d4906446e5add9"
+      },
+      "skillPath": "skills/antislop-code/SKILL.md",
+      "source": "miqdadbadjuber/anti-slop"
+    },
+    "antislop-copywriting": {
+      "claude": {
+        "fileCount": 2,
+        "path": ".claude/skills/antislop-copywriting",
+        "treeSha256": "de810a3cf3affba09b216bf8fa6fddc25e9fdd7aaaf3d3385544dd668e7ab021"
+      },
+      "commit": "6437589dbe16b664f2f4e09ec93d66ab3452b3b5",
+      "hermes": {
+        "fileCount": 2,
+        "path": ".agents/skills/antislop-copywriting",
+        "treeSha256": "de810a3cf3affba09b216bf8fa6fddc25e9fdd7aaaf3d3385544dd668e7ab021"
+      },
+      "skillPath": "skills/antislop-copywriting/SKILL.md",
+      "source": "miqdadbadjuber/anti-slop"
+    },
+    "antislop-human": {
+      "claude": {
+        "fileCount": 7,
+        "path": ".claude/skills/antislop-human",
+        "treeSha256": "29ba60a16ced99e27feb2461ebfa7f630f1f3a73105c7d3510bad3f987c2fb84"
+      },
+      "commit": "6437589dbe16b664f2f4e09ec93d66ab3452b3b5",
+      "hermes": {
+        "fileCount": 7,
+        "path": ".agents/skills/antislop-human",
+        "treeSha256": "29ba60a16ced99e27feb2461ebfa7f630f1f3a73105c7d3510bad3f987c2fb84"
+      },
+      "skillPath": "skills/antislop-human/SKILL.md",
+      "source": "miqdadbadjuber/anti-slop"
+    },
+    "antislop-layoutmobile": {
+      "claude": {
+        "fileCount": 2,
+        "path": ".claude/skills/antislop-layoutmobile",
+        "treeSha256": "5aa610c46f7f9cca344d324cbfe11d675dd1f7f5ed74582166864fb4f74195f3"
+      },
+      "commit": "6437589dbe16b664f2f4e09ec93d66ab3452b3b5",
+      "hermes": {
+        "fileCount": 2,
+        "path": ".agents/skills/antislop-layoutmobile",
+        "treeSha256": "5aa610c46f7f9cca344d324cbfe11d675dd1f7f5ed74582166864fb4f74195f3"
+      },
+      "skillPath": "skills/antislop-layoutmobile/SKILL.md",
+      "source": "miqdadbadjuber/anti-slop"
+    },
+    "antislop-pixel": {
+      "claude": {
+        "fileCount": 13,
+        "path": ".claude/skills/antislop-pixel",
+        "treeSha256": "d97f8f2ede01d7066be851e950985d3fa68f4794dd6d9de3abc608dde4b9dc60"
+      },
+      "commit": "6437589dbe16b664f2f4e09ec93d66ab3452b3b5",
+      "hermes": {
+        "fileCount": 13,
+        "path": ".agents/skills/antislop-pixel",
+        "treeSha256": "d97f8f2ede01d7066be851e950985d3fa68f4794dd6d9de3abc608dde4b9dc60"
+      },
+      "skillPath": "skills/antislop-pixel/SKILL.md",
+      "source": "miqdadbadjuber/anti-slop"
+    },
+    "antislop-ui": {
+      "claude": {
+        "fileCount": 5,
+        "path": ".claude/skills/antislop-ui",
+        "treeSha256": "63558eb66e67363c66d2d92e3a28e91c4104628684aaaf5efc76ff94d4df8b50"
+      },
+      "commit": "6437589dbe16b664f2f4e09ec93d66ab3452b3b5",
+      "hermes": {
+        "fileCount": 5,
+        "path": ".agents/skills/antislop-ui",
+        "treeSha256": "63558eb66e67363c66d2d92e3a28e91c4104628684aaaf5efc76ff94d4df8b50"
+      },
+      "skillPath": "skills/antislop-ui/SKILL.md",
+      "source": "miqdadbadjuber/anti-slop"
+    },
+    "design-taste-frontend": {
+      "claude": {
+        "fileCount": 1632,
+        "path": ".claude/skills/design-taste-frontend",
+        "treeSha256": "0f1be9392210626c9ecc69aeb8df8f66e1daf623a29dae3d5fff12fea73f6196"
+      },
+      "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+      "hermes": {
+        "fileCount": 1,
+        "path": ".agents/skills/design-taste-frontend",
+        "treeSha256": "a1adcdabbcefc3270e61ee6367501b1da956f62ff8d08fe797c9047ec9d1d516"
+      },
+      "localChanges": [
+        "Stop hook omitted; use manual visual checks."
+      ],
+      "skillPath": "skills/taste-skill/SKILL.md",
+      "source": "Leonxlnx/taste-skill"
+    },
+    "gpt-taste": {
+      "claude": {
+        "fileCount": 3,
+        "path": ".claude/skills/gpt-taste",
+        "treeSha256": "2431eef9ebad22608bf0614aa4afeb683784f13bdfd5889ab73d688ec65d042a"
+      },
+      "commit": "5e08c9383dc4ad7fc0df70e1ac8cfa09ec356305",
+      "hermes": {
+        "fileCount": 3,
+        "path": ".agents/skills/gpt-taste",
+        "treeSha256": "2431eef9ebad22608bf0614aa4afeb683784f13bdfd5889ab73d688ec65d042a"
+      },
+      "skillPath": "skills/gpt-tasteskill/SKILL.md",
+      "source": "Leonxlnx/taste-skill-classics"
+    },
+    "high-end-visual-design": {
+      "claude": {
+        "fileCount": 3,
+        "path": ".claude/skills/high-end-visual-design",
+        "treeSha256": "7c61d1fa0f4c53ba11a76271e6cef3affc20dcb75425bf5f968acd4533631b07"
+      },
+      "commit": "5e08c9383dc4ad7fc0df70e1ac8cfa09ec356305",
+      "hermes": {
+        "fileCount": 3,
+        "path": ".agents/skills/high-end-visual-design",
+        "treeSha256": "7c61d1fa0f4c53ba11a76271e6cef3affc20dcb75425bf5f968acd4533631b07"
+      },
+      "skillPath": "skills/soft-skill/SKILL.md",
+      "source": "Leonxlnx/taste-skill-classics"
+    },
+    "impeccable": {
+      "claude": {
+        "fileCount": 71,
+        "path": ".claude/skills/impeccable",
+        "treeSha256": "b564e2059876627112f051f426b45a6829c573fdfa2cc7d1514aa71a40f61cfc"
+      },
+      "commit": "1b869a1e565a7e7961b5b1f7698a85e11700f84e",
+      "hermes": {
+        "fileCount": 1,
+        "path": ".agents/skills/impeccable",
+        "treeSha256": "31b7046c868e42749e1708de3c7254e5de6ef119ca68582dddd26f20e27606d9"
+      },
+      "skillPath": ".agents/skills/impeccable/SKILL.md",
+      "source": "pbakaus/impeccable"
+    },
+    "roonose-telemetry-ux": {
+      "claude": {
+        "fileCount": 1,
+        "path": ".claude/skills/roonose-telemetry-ux",
+        "treeSha256": "401d300efdc9e319ffc7a5280b91923a055b67d9a40239a8a6f2388811f94309"
+      },
+      "hermes": {
+        "fileCount": 1,
+        "path": ".agents/skills/roonose-telemetry-ux",
+        "treeSha256": "401d300efdc9e319ffc7a5280b91923a055b67d9a40239a8a6f2388811f94309"
+      },
+      "source": "local project"
+    },
+    "stitch-design-taste": {
+      "claude": {
+        "fileCount": 4,
+        "path": ".claude/skills/stitch-design-taste",
+        "treeSha256": "c7f1f69e3da8c4f152e65319427eef7ebbab8d5ec2de168954e63d9d3668bf07"
+      },
+      "commit": "5e08c9383dc4ad7fc0df70e1ac8cfa09ec356305",
+      "hermes": {
+        "fileCount": 4,
+        "path": ".agents/skills/stitch-design-taste",
+        "treeSha256": "c7f1f69e3da8c4f152e65319427eef7ebbab8d5ec2de168954e63d9d3668bf07"
+      },
+      "skillPath": "skills/stitch-skill/SKILL.md",
+      "source": "Leonxlnx/taste-skill-classics"
+    },
+    "tufte-data-viz": {
+      "claude": {
+        "fileCount": 20,
+        "path": ".claude/skills/tufte-data-viz",
+        "treeSha256": "6eacb4f516c9a361b491b0c96f9be96c6b59b07fbbd5ce354728a93e7b0e28e1"
+      },
+      "commit": "080e2fabec52346b8d7aaa47723a55daa0738447",
+      "hermes": {
+        "fileCount": 20,
+        "path": ".agents/skills/tufte-data-viz",
+        "treeSha256": "6eacb4f516c9a361b491b0c96f9be96c6b59b07fbbd5ce354728a93e7b0e28e1"
+      },
+      "localChanges": [
+        "Vendored skill, MIT license, chart rules, and examples; site/demo assets omitted."
+      ],
+      "skillPath": "SKILL.md",
+      "source": "caylent/tufte-data-viz"
+    },
+    "unslop-anything": {
+      "claude": {
+        "fileCount": 20,
+        "path": ".claude/skills/unslop-anything",
+        "treeSha256": "6a7645417a7808f9d3cd4289ad53668966e9e139f1a1d2cdcbcd60d78c6ca177"
+      },
+      "hermes": {
+        "fileCount": 20,
+        "path": ".agents/skills/unslop-anything",
+        "treeSha256": "6a7645417a7808f9d3cd4289ad53668966e9e139f1a1d2cdcbcd60d78c6ca177"
+      },
+      "npm": "unslop-anything@3.4.1",
+      "npmIntegrity": "sha512-ZVHjnt3M01BZrKZ8/ow5jpXZ0PO9EEDKpQESiDAQ1dwywZs/b+G00Mrb7+EC+W0Wet94RDV+fXUMTQND7klUVA==",
+      "skillPath": "SKILL.md",
+      "source": "erkamyaman/unslop-anything"
+    }
+  },
+  "version": 1
+}

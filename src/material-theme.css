@@ -1,0 +1,50 @@
+/* Material Color Utilities 0.3.0, Tonal Spot, seed #87E4CD, contrast level 0. */
+:root {
+  color-scheme: light;
+  --primary: #086b5a;
+  --on-primary: #ffffff;
+  --secondary-container: #cde8df;
+  --on-secondary-container: #334b45;
+  --surface: #f5fbf7;
+  --sheet: #eff5f1;
+  --container: #e9efec;
+  --container-high: #e3eae6;
+  --container-highest: #dee4e0;
+  --ink: #171d1b;
+  --muted: #3f4946;
+  --strong-line: #6f7975;
+  --line: #bfc9c4;
+  --classification-fresh: #1a512b;
+  --classification-warning: #643f06;
+  --classification-mold: #93000a;
+  --shape-small: .5rem;
+  --shape-medium: .75rem;
+  --shape-full: 999px;
+  --target: 3rem;
+  --type-headline: 1.75rem;
+  --type-title: 1.375rem;
+  --type-body: .875rem;
+  --type-label: .75rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --primary: #85d6c1;
+    --on-primary: #00382e;
+    --secondary-container: #334b45;
+    --on-secondary-container: #cde8df;
+    --surface: #0e1513;
+    --sheet: #171d1b;
+    --container: #1b211f;
+    --container-high: #252b29;
+    --container-highest: #303634;
+    --ink: #dee4e0;
+    --muted: #bfc9c4;
+    --strong-line: #89938f;
+    --line: #3f4946;
+    --classification-fresh: #9ad4a2;
+    --classification-warning: #f3bc7a;
+    --classification-mold: #ffdad6;
+  }
+}

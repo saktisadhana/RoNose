@@ -1,0 +1,13 @@
+node_modules/
+dist/
+firmware/**/build/
+.taste-skill/
+.impeccable/config.local.json
+.claude/settings.local.json
+data/*.sqlite*
+.firebase/
+firebase-debug*.log
+firestore-debug*.log
+ui-debug*.log
+.env.local
+.env.*.local

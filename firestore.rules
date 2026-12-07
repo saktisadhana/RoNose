@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // users/{uid}/readings/{id}: append-only USB samples in mV. The owner is
+    // established by the path. Auth email and phone are not stored here.
+    match /users/{uid}/readings/{id} {
+      allow get: if owns(uid);
+      allow list: if owns(uid) && request.query.limit <= 5000;
+      allow create: if owns(uid) && validReading(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function owns(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function millivolts(value) {
+      return value is int && value >= 0 && value <= 6144;
+    }
+
+    function validSample(d) {
+      let control = d.condition == 'Udara bersih (kontrol)';
+      return (d.sampleId == null && d.breadType == null && d.storageDays == null) ||
+        (d.sampleId is string && d.sampleId.matches('^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$') &&
+          ((control && d.breadType == null) || (d.breadType is string && d.breadType.matches('^[\\p{L}\\p{N}][^\\p{Cc}\\p{Cf}]{0,59}$'))) &&
+          ((control && d.storageDays == null) || (d.storageDays is number && d.storageDays >= 0 && d.storageDays <= 10000)));
+    }
+
+    function validReading(d) {
+      let fields = ['time','storedAt','device','unit','status','phase','session','condition','trial','elapsed',
+        'mq2','mq3','mq4','mq5','mq8','mq9','sampleId','breadType','storageDays'];
+      return d.keys().hasAll(fields) && d.keys().hasOnly(fields) &&
+        d.time is timestamp && d.time >= request.time - duration.value(10, 'm') && d.time <= request.time + duration.value(5, 'm') &&
+        d.storedAt == request.time && d.device is string && d.device.matches('^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$') &&
+        d.unit == 'mV' && d.status in ['Segar','Waspada','Berjamur'] &&
+        (d.condition == 'Udara bersih (kontrol)' || (d.condition is string && d.condition.matches('^Roti hari ke-[0-7]$'))) &&
+        d.session is int && d.session >= 1 && d.session <= 2147483647 && d.trial is int && d.trial >= 1 && d.trial <= 999 &&
+        d.elapsed is int && d.elapsed >= 0 && d.elapsed < 120 && d.phase == (d.elapsed < 60 ? 'SAMPLING' : 'PURGE') &&
+        millivolts(d.mq2) && millivolts(d.mq3) && millivolts(d.mq4) && millivolts(d.mq5) && millivolts(d.mq8) && millivolts(d.mq9) && validSample(d);
+    }
+  }
+}
