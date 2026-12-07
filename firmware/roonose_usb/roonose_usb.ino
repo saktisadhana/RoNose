@@ -1,12 +1,15 @@
 #include <Wire.h>
 #include <Adafruit_ADS1X15.h>
 #include <Ticker.h>
+#include <Preferences.h>
 #include "device_wifi.h"
 
 // RoNose PCB V1.0, ESP32-C3 Super Mini. USB CDC On Boot must be enabled.
 constexpr int SDA_PIN = 6, SCL_PIN = 7, RELAY_PIN = 10;
 constexpr unsigned long WARMUP_MS = 60000, TICK_MS = 1000;
-constexpr int SAMPLING_SECONDS = 60, SESSION_SECONDS = 120;
+// V5: sampling length is fixed per run; purge ends once every channel is back near baseline.
+constexpr int EXPLORE_MAX_SECONDS = 3600, ELAPSED_LIMIT = 86399;
+struct Config { int sampling = 60, purgeMin = 30, purgeMax = 300, recoverPct = 105; } config;
 struct Channel { uint8_t adc, pin; };
 // CSV pin order: MQ-2, MQ-3, MQ-4, MQ-5, MQ-8, MQ-9.
 constexpr Channel CHANNELS[] = {{0,0}, {1,0}, {1,1}, {0,3}, {0,2}, {0,1}};
@@ -21,7 +24,8 @@ float baseline[6], values[6];
 enum Phase { WARMUP, CALIBRATING, READY, SAMPLING, PURGE, ADC_ERROR };
 Phase phase = WARMUP;
 unsigned long bootAt, nextTick;
-int session = 0, elapsed = 0, condition = 0, trial = 1;
+int session = 0, elapsed = 0, condition = 0, trial = 1, runSampling = 60, purgeStart = 0;
+bool exploring = false;
 char command[208];
 size_t commandLength = 0;
 bool invalidCommand = false;
@@ -40,7 +44,7 @@ const char* nameOf(Phase value) {
 void pumpOff() { digitalWrite(RELAY_PIN, LOW); }
 
 void reportState() {
-  Serial.printf("RONOSE_USB_V4,%s,%s,%s\n", nameOf(phase),
+  Serial.printf("RONOSE_USB_V5,%s,%s,%s\n", nameOf(phase),
                 digitalRead(RELAY_PIN) == HIGH ? "ON" : "OFF", deviceWifi.state());
 }
 
@@ -64,6 +68,56 @@ void calibrate() {
     delay(50);
   }
   for (int i = 0; i < 6; i++) baseline[i] = max(1.0f, sum[i] / 30.0f);
+  Serial.print("BASELINE");
+  for (float value : baseline) Serial.printf(",%ld", constrain(lroundf(value), 0L, 6144L));
+  Serial.println();
+  phase = READY;
+}
+
+void reportConfig() {
+  Serial.printf("CONFIG,%d,%d,%d,%d\n", config.sampling, config.purgeMin, config.purgeMax, config.recoverPct);
+}
+
+void loadConfig() {
+  Preferences prefs;
+  if (!prefs.begin("roonose-run", true)) return;
+  config.sampling = prefs.getInt("sampling", config.sampling);
+  config.purgeMin = prefs.getInt("purgeMin", config.purgeMin);
+  config.purgeMax = prefs.getInt("purgeMax", config.purgeMax);
+  config.recoverPct = prefs.getInt("recover", config.recoverPct);
+  prefs.end();
+}
+
+bool saveConfig(const char* args) {
+  Config next;
+  char trailing;
+  if (sscanf(args, "%d %d %d %d%c", &next.sampling, &next.purgeMin, &next.purgeMax, &next.recoverPct, &trailing) != 4 ||
+      next.sampling < 10 || next.sampling > 600 || next.purgeMin < 10 || next.purgeMax > 300 ||
+      next.purgeMin > next.purgeMax || next.recoverPct < 100 || next.recoverPct > 150) return false;
+  Preferences prefs;
+  if (!prefs.begin("roonose-run")) return false;
+  const bool stored = prefs.putInt("sampling", next.sampling) && prefs.putInt("purgeMin", next.purgeMin) &&
+    prefs.putInt("purgeMax", next.purgeMax) && prefs.putInt("recover", next.recoverPct);
+  prefs.end();
+  if (stored) config = next;
+  return stored;
+}
+
+bool recovered() {
+  for (int i = 0; i < 6; i++) if (values[i] > baseline[i] * config.recoverPct / 100.0f) return false;
+  return true;
+}
+
+void startPurge() {
+  pumpOff();
+  pumpCutoff.detach();
+  phase = PURGE;
+  purgeStart = elapsed;
+}
+
+// DONE,session,samplingSeconds,purgeSeconds,recovered
+void finishRun(bool clean) {
+  Serial.printf("DONE,%d,%d,%d,%d\n", session, purgeStart, elapsed - purgeStart, clean ? 1 : 0);
   phase = READY;
 }
 
@@ -79,16 +133,19 @@ void printValues() {
 }
 
 void tick() {
-  if (phase == SAMPLING && elapsed >= SAMPLING_SECONDS) {
-    pumpOff();
-    pumpCutoff.detach();
-    phase = PURGE;
-  } else if (phase == PURGE && elapsed >= SESSION_SECONDS) {
-    phase = READY;
-  }
+  if (phase == SAMPLING && elapsed >= runSampling) startPurge();
+  if (phase == PURGE && elapsed >= ELAPSED_LIMIT) finishRun(false);
   reportState();
+  if (phase == WARMUP) Serial.printf("WARMUP,%lu\n", (WARMUP_MS - min(WARMUP_MS, millis() - bootAt)) / 1000);
   if (phase == WARMUP || phase == ADC_ERROR) return;
   readSensors();
+  if (phase == PURGE) {
+    const int purged = elapsed - purgeStart;
+    if (purged >= config.purgeMax || (purged >= config.purgeMin && recovered())) {
+      finishRun(purged < config.purgeMax);
+      reportState();
+    }
+  }
   if (phase == READY) {
     Serial.print("LIVE");
     printValues();
@@ -107,24 +164,40 @@ void readCommands() {
     if (ch == '\r') continue;
     if (ch == '\n') {
       command[commandLength] = '\0';
-      int nextCondition, nextTrial;
+      int nextCondition, nextTrial, nextSampling = config.sampling;
       char trailing;
-      if (!invalidCommand && strncmp(command, "WIFI_SET ", 9) == 0) {
+      const bool idle = !invalidCommand && phase == READY && !deviceWifi.applying();
+      const bool explore = strncmp(command, "EXPLORE ", 8) == 0;
+      const int startFields = explore ? sscanf(command + 8, "%1d %3d%c", &nextCondition, &nextTrial, &trailing)
+        : sscanf(command, "START %1d %3d %3d%c", &nextCondition, &nextTrial, &nextSampling, &trailing);
+      if (!invalidCommand && strcmp(command, "CONFIG_GET") == 0) {
+        reportConfig();
+      } else if (!invalidCommand && strncmp(command, "CONFIG_SET ", 11) == 0) {
+        if (phase != SAMPLING && phase != PURGE && saveConfig(command + 11)) { Serial.println("CONFIG_OK"); reportConfig(); }
+        else Serial.println("CONFIG_REJECTED");
+      } else if (!invalidCommand && phase == SAMPLING && exploring && strcmp(command, "STOP") == 0) {
+        startPurge();
+        nextTick = millis();
+      } else if (!invalidCommand && strncmp(command, "WIFI_SET ", 9) == 0) {
         if (phase == READY && deviceWifi.configure(command + 9)) reportState();
         else Serial.println("WIFI_RESULT,REJECTED");
       } else if (!invalidCommand && phase == READY && !deviceWifi.applying() && strcmp(command, "CALIBRATE") == 0) {
         calibrate();
         nextTick = millis();
-      } else if (!invalidCommand && phase == READY && !deviceWifi.applying() &&
-          sscanf(command, "START %1d %3d%c", &nextCondition, &nextTrial, &trailing) == 2 &&
-          nextCondition >= 0 && nextCondition < CONDITION_COUNT && nextTrial >= 1 && nextTrial <= 999) {
+      } else if (idle && (explore ? startFields == 2 : startFields == 2 || startFields == 3) &&
+          nextCondition >= 0 && nextCondition < CONDITION_COUNT && nextTrial >= 1 && nextTrial <= 999 &&
+          nextSampling >= 10 && nextSampling <= 600) {
         condition = nextCondition;
         trial = nextTrial;
+        exploring = explore;
+        // Exploration stops on STOP; the cap keeps a forgotten run from pumping for hours.
+        runSampling = explore ? EXPLORE_MAX_SECONDS : nextSampling;
         session++;
         elapsed = 0;
+        purgeStart = 0;
         phase = SAMPLING;
         // Cut off independently of ADC reads and USB writes.
-        pumpCutoff.once_ms(SAMPLING_SECONDS * TICK_MS, pumpOff);
+        pumpCutoff.once_ms(static_cast<uint32_t>(runSampling) * TICK_MS, pumpOff);
         digitalWrite(RELAY_PIN, HIGH);
         nextTick = millis();
       }
@@ -143,6 +216,7 @@ void setup() {
   pinMode(RELAY_PIN, OUTPUT);
   pumpOff();
   Serial.begin(115200);
+  loadConfig();
   deviceWifi.begin();
   Wire.begin(SDA_PIN, SCL_PIN);
   for (int i = 0; i < 2; i++) {

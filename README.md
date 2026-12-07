@@ -10,7 +10,16 @@ Open [ronose-iot.web.app](https://ronose-iot.web.app/) and sign in. The Firebase
 - **From another device:** Sign in to the same Firebase account to see its history as readings arrive. Different accounts have separate histories; signing up with another provider can create a different account. The hosted app cannot open someone else's USB port.
 - **Email, Google, or phone:** Email supports registration and password reset. Phone Auth uses Firebase reCAPTCHA and allows SMS to Indonesia only. Real SMS requires Blaze with an active billing account. Use the emulator for OTP tests without sending SMS.
 
-Firestore rules allow only the signed-in owner to read and append under `users/{uid}/readings`. The prototype does not verify the hardware identity of a writer; review access and abuse controls before sharing the app widely. History and CSV include the selected range, capped at 5,000 rows or less for short ranges. Simulations stay in the browser, and existing SQLite data is not uploaded automatically.
+Firestore rules scope readings, samples, runs and the ID counter to the signed-in owner. The prototype does not verify the hardware identity of a writer; review access and abuse controls before sharing the app widely. Monitoring history and CSV include the selected range, capped at 5,000 rows or less for short ranges. Simulations stay in the browser, and existing SQLite data is not uploaded automatically.
+
+### Lembar Akuisisi (cloud mode)
+
+1. Open **Sesi** and set an ID series once for the account (for example, `H` and `201`). Use a different prefix if it already appears in old records. The preview is not a reservation.
+2. With RoNose USB ready, choose **Sampel baru (ID otomatis)**, enter the sample details, and press **Mulai sesi**. Firestore assigns the ID before the browser sends `START`. Select **Sampel yang ada** or use **Ulangi sampel** to keep the same ID on another day. A clean-air control has no sample ID.
+3. In **Daftar sesi**, select a time to check the six raw channels in mV, confirmed frame count and missing seconds. A reservation with no confirmed readings is listed as **Tidak dimulai**. A matching repeat already marked complete is flagged for review, not rejected. Use **Muat ulang sesi** to check changes from another browser.
+4. Download **Ekspor sesi** for the selected run or **Ekspor semua sesi sampel** for readings linked to that sample's runs. The sample export reports its row count and warns if the query reaches 5,000 rows. The `runId` column joins readings to their run; old and unassigned readings remain available in Monitoring with a blank `runId`.
+
+SQLite mode still uses typed IDs. The read-only Blynk USB mode still does not assign sample IDs. No historical rows are rewritten.
 
 ### Firebase development and deploy
 
@@ -53,6 +62,14 @@ Use Node.js 24 or later. Open `http://127.0.0.1:5173`. Vite serves both the Reac
 3. Select **Perangkat** on the site. When warm-up and calibration are complete, press **Mulai** in Blynk. The unchanged sketch writes CSV only during sampling and purge, not during idle or warm-up. The bridge reads USB at 115200 baud and does not require Blynk credentials.
 
 The bridge stores readings in **mV**, with the computer's UTC receive time (the sketch sends no absolute timestamp). The CSV export includes classification, phase, session, condition, repeat, and elapsed seconds. The sketch does not include calibration in each CSV row, so the USB trace does not offer baseline subtraction. The last record is not a connectivity indicator. Keep the bridge and dashboard running during the session. Failed submissions are reported and not backfilled. After unplugging, reconnect and restart the bridge.
+
+## Read Blynk data directly from USB
+
+Keep the Blynk firmware installed. On desktop Chrome or Edge, open the dashboard, choose **Perangkat → Mode USB → CSV Blynk lewat USB**, then connect the ESP32. Start the session in Blynk as usual. The dashboard saves the sampling and purge rows printed at 115200 baud under `ronose-blynk-usb` (Firestore on Hosting, SQLite locally). It does not use a Blynk API token or send commands to the device. Sample ID and storage age are not present in the legacy CSV. Close Arduino Serial Monitor and the Python bridge before connecting the browser.
+
+## Compile and upload a local sketch
+
+On the lab computer, run `python scripts/firmware_uploader.py` with Python/Tk and Arduino IDE or Arduino CLI installed. Install the ESP32 board core and the sketch's Arduino libraries first. Paste a single-file sketch or open a `.ino` file. Click **Kompilasi**, enter the ESP32's serial port, then explicitly confirm **Upload ke ESP32**. The app uses the ESP32-C3 target with USB CDC enabled and only reports upload success after Arduino CLI's verification succeeds. Multi-file sketches such as the repo's USB V4 should still be opened as a project in Arduino IDE. The sketch is not sent to Firebase. Close the dashboard's USB connection before uploading.
 
 ## Direct USB without Blynk
 

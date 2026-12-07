@@ -20,11 +20,15 @@ Read the sketch's emitted format and units before ingesting it; a sensor's ADC i
 
 Keep the form draft separate from the active run. Attach its ID only after a matching first sampling frame, count only writes the server acknowledges, and test that mismatched frames cannot inherit the draft ID. A firmware command is not a phase change until the board confirms it.
 
+Distinguish an open port from a valid firmware handshake. A Blynk banner or legacy CSV header is a troubleshooting hint, not permission to persist data or enable controls. For V4, show the relay pin as reported, not an airflow measurement, and send Wi-Fi credentials only over the selected USB port. Verify simulated UI states separately from a bench test.
+
 On Windows, inspect verbose Arduino output when a path with spaces is split. If ESP32 core 4.0.0 launches `configure_link_libs.cmd` directly, wrap the prelink recipe in `cmd /d /c call` via a build-property override. Do not edit the installed core or treat a successful compile as a flash.
 
 ## Firebase verification
 
 Use the repo's Firebase skills and follow the emulator commands in `README.md`. Run `scripts/check_firebase_browser.py` for separate browser sessions on the same account, a complete USB fixture, and CSV readback. The rules fixtures are append-only, so use fresh account IDs when repeating tests against a running emulator. If another Vite instance already owns the checkout, start the isolated Firebase server with `--bypass-lock` and a different port.
+
+For reserved IDs coupled to `getAfter()` rules, test overlapping allocations from two clients. A competing commit can appear as `permission-denied` before the SDK retries the transaction. Retry the same intent only if a server read shows the counter advanced; never retry unrelated permission errors blindly or send `START` before the reservation is confirmed.
 
 Before a cloud deploy, verify that Hosting, the registered Web App, and Firestore all belong to `ronose-iot`. After deploying, read back the live release and compare the served build and `/__/firebase/init.json` against the expected app. Verify production sign-in and Firestore separately from provider flags; an OAuth popup is not a completed Google sign-in, and emulator phone verification does not send real SMS.
 

@@ -221,6 +221,10 @@ table .numeric:nth-child(n+4) { text-align: right; }
 .usb-form label:nth-child(3) { grid-column: 1 / -1; }
 .usb-form :is(select, input) { min-height: var(--target); width: 100%; min-width: 0; padding: .4rem .6rem; border: 1px solid var(--strong-line); border-radius: var(--shape-small); background: var(--surface); color: var(--ink); font: 650 1rem/1.25 Manrope, 'Segoe UI', sans-serif; }
 .usb-form select { cursor: pointer; }
+.usb-form.usb-mode { grid-template-columns: minmax(0, 26rem); }
+.usb-firmware { border-top: 1px solid var(--line); margin-top: .75rem; font-size: var(--type-body); overflow-wrap: anywhere; }
+.usb-firmware summary { min-height: var(--target); padding-block: .65rem; font-weight: 750; cursor: pointer; }
+.usb-firmware p { max-width: 68ch; color: var(--muted); }
 .usb-form :is(select, input):disabled { color: var(--muted); background: var(--sheet); cursor: not-allowed; }
 .usb-wifi { border-top: 1px solid var(--line); margin-top: .75rem; padding-top: .75rem; }
 .usb-form.usb-wifi-fields { grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); max-width: 60rem; align-items: end; }
@@ -230,6 +234,35 @@ table .numeric:nth-child(n+4) { text-align: right; }
 .usb-error { color: var(--classification-mold); margin-top: .5rem; font-size: var(--type-body); }
 .usb-live { margin-top: .625rem; padding-top: .625rem; border-top: 1px solid var(--line); font-size: var(--type-body); }
 .usb-live dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.25rem, 1fr)); gap: .35rem 1rem; margin-top: .25rem; }
+
+.work-nav { margin-block: .75rem 0; }
+.page-heading[hidden] { display: none; }
+.series-setup { margin-top: .75rem; font-size: var(--type-body); }
+.usb-form.series-fields { grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); align-items: end; max-width: 28rem; }
+.session-view { margin-top: 1.25rem; }
+.session-title { align-items: center; margin-bottom: .65rem; }
+.session-title h3 { margin: 0; font-size: var(--type-title); line-height: 1.3; }
+.session-detail { margin-top: 1.5rem; }
+.session-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.session-view .table-scroll { border: 1px solid var(--line); }
+.session-table th:first-child { padding-block: .25rem; }
+.session-table .session-pick time b { margin: 0 0 0 .25rem; }
+.session-table .reading-phase { white-space: normal; max-width: 20ch; }
+.raw-table .numeric { text-align: right; }
+.session-table tr[data-selected='true'] { background: var(--container-high); }
+.run-state { font-weight: 750; }
+.run-state[data-state='complete'] { color: var(--classification-fresh); }
+.run-state[data-state='partial'] { color: var(--classification-warning); }
+.session-hint, .session-quality { margin-block: .65rem; }
+.session-quality { font-size: var(--type-body); overflow-wrap: anywhere; }
+.session-scroll-note { display: none; }
+
+@media (max-width: 44rem) {
+  .session-table .session-pick time { display: grid; text-align: left; }
+  .session-table .session-pick time b { margin: 0; }
+  .session-scroll-note { display: inline; }
+  .session-table .run-state { display: block; max-width: 16ch; white-space: normal; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .classification strong { animation: record-ink 210ms var(--ease) both; }

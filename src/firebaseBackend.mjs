@@ -1,12 +1,16 @@
 import { initializeApp } from 'firebase/app';
 import { connectAuthEmulator, getAuth } from 'firebase/auth';
-import { Timestamp, addDoc, collection, connectFirestoreEmulator, getFirestore, limit, onSnapshot, orderBy, query, serverTimestamp } from 'firebase/firestore';
+import { Timestamp, addDoc, collection, connectFirestoreEmulator, doc, getCountFromServer, getDocFromServer, getDocsFromServer, getFirestore, limit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, where } from 'firebase/firestore';
 import { readingWindow } from './dataFormat.mjs';
+import { maxSeriesNumber, planReservation } from './acquisition.mjs';
+import { cleanSettings } from './settings.mjs';
+import { cleanNote, cleanQueue } from './workbench.mjs';
 
 export const projectId = 'ronose-iot';
 const appId = '1:986166561113:web:91270cfea2b892661fe448';
 const demoProject = 'demo-ronose';
 const maxRows = { '0.05': 320, '1': 4000, '6': 5000, '24': 5000 };
+const runFrames = 5000;
 
 export async function startFirebase(emulator) {
   let config;
@@ -28,9 +32,194 @@ export async function startFirebase(emulator) {
   return { auth, db, emulator };
 }
 
+function confirmedReading(snapshot) {
+  const { time, storedAt, ...reading } = snapshot.data();
+  return { ...reading, time: time.toDate().toISOString(), source: 'device' };
+}
+
+const stamp = value => value?.toDate?.().toISOString() ?? null;
+
+export function firestoreAcquisition(db, uid) {
+  const owner = doc(db, 'users', uid);
+  const seriesRef = doc(owner, 'sampleSeries', 'default');
+  const samples = collection(owner, 'samples');
+  const runs = collection(owner, 'runs');
+  const readings = collection(owner, 'readings');
+  const notes = collection(owner, 'notes');
+  const photos = collection(owner, 'photos');
+  const queueRef = doc(owner, 'queue', 'current');
+  const runQuery = (id, ...extra) => query(readings, where('runId', '==', id), ...extra, limit(runFrames));
+
+  return {
+    async getSeries() { return (await getDocFromServer(seriesRef)).data() ?? null; },
+    async initSeries(prefix, next) {
+      if (!/^[A-Z]{1,8}$/.test(prefix) || !Number.isInteger(next) || next < 1 || next > maxSeriesNumber) {
+        throw Error('Gunakan awalan 1–8 huruf kapital dan nomor awal 1–999999999.');
+      }
+      const prior = await getDocsFromServer(query(readings, where('sampleId', '>=', prefix), where('sampleId', '<', `${prefix}`), limit(1)));
+      if (!prior.empty) throw Error('Awalan sudah digunakan pada riwayat. Pilih awalan lain.');
+      return runTransaction(db, async tx => {
+        if ((await tx.get(seriesRef)).exists()) throw Error('Seri sudah diatur. Muat ulang pengaturan.');
+        tx.set(seriesRef, { prefix, next });
+        return { prefix, next };
+      });
+    },
+    async reserveRun(runId, draft) {
+      let attemptedNext;
+      const reserve = () => runTransaction(db, async tx => {
+        attemptedNext = undefined;
+        const runRef = doc(runs, runId);
+        const existing = (await tx.get(runRef)).data();
+        if (existing) return existing;
+        const control = draft.condition === 'Udara bersih (kontrol)';
+        const series = !control && !draft.sampleId ? (await tx.get(seriesRef)).data() : undefined;
+        const sample = !control && draft.sampleId ? (await tx.get(doc(samples, draft.sampleId))).data() : undefined;
+        const { run, newSample, next } = planReservation(draft, { series, sample });
+        if (newSample) {
+          attemptedNext = series.next;
+          const sampleRef = doc(samples, run.sampleId);
+          if ((await tx.get(sampleRef)).exists()) throw Error('ID sampel sudah digunakan.');
+          tx.set(sampleRef, { ...newSample, createdAt: serverTimestamp() });
+          tx.update(seriesRef, { next });
+        }
+        tx.set(runRef, { ...run, createdAt: serverTimestamp() });
+        return run;
+      });
+      for (let attempt = 1; ; attempt++) {
+        try { return await withDeadline(reserve(), 10_000, 'Firestore belum mengonfirmasi sesi. Periksa koneksi lalu coba lagi.'); }
+        catch (error) {
+          if (attempt >= 5 || error.code !== 'permission-denied' || attemptedNext === undefined) throw error;
+          // A competing commit can fail rule evaluation before the SDK detects transaction contention.
+          const current = (await getDocFromServer(seriesRef)).data();
+          if (!current || current.next <= attemptedNext) throw error;
+        }
+      }
+    },
+    async listSamples() {
+      const result = await getDocsFromServer(query(samples, orderBy('createdAt', 'desc'), limit(500)));
+      return result.docs.map(entry => ({ id: entry.id, breadType: entry.data().breadType, time: stamp(entry.data().createdAt) }));
+    },
+    async listRuns() {
+      const result = await getDocsFromServer(query(runs, orderBy('createdAt', 'desc'), limit(500)));
+      return result.docs.map(entry => {
+        const { createdAt, ...run } = entry.data();
+        return { mode: 'dataset', samplingSeconds: 60, ...run, id: entry.id, time: createdAt.toDate().toISOString() };
+      });
+    },
+    async countRun(id) {
+      const [sampling, total] = await Promise.all([
+        getCountFromServer(runQuery(id, where('phase', '==', 'SAMPLING'))),
+        getCountFromServer(runQuery(id)),
+      ]);
+      const s = sampling.data().count;
+      return { sampling: s, purge: total.data().count - s };
+    },
+    async runReadings(id) {
+      const result = await getDocsFromServer(runQuery(id));
+      return result.docs.filter(entry => !entry.metadata.hasPendingWrites).map(confirmedReading)
+        .sort((a, b) => a.phase === b.phase ? a.elapsed - b.elapsed : a.phase === 'SAMPLING' ? -1 : 1);
+    },
+    async sampleReadings(id) {
+      const result = await getDocsFromServer(query(readings, where('sampleId', '==', id), limit(5000)));
+      return { rows: result.docs.filter(entry => !entry.metadata.hasPendingWrites && entry.get('runId')).map(confirmedReading)
+        .sort((a, b) => a.time.localeCompare(b.time)), capped: result.size === 5000 };
+    },
+    async listNotes() {
+      const result = await getDocsFromServer(query(notes, limit(500)));
+      return Object.fromEntries(result.docs.map(entry => [entry.id, cleanNote(entry.data())]));
+    },
+    async saveNote(runId, note) {
+      await withDeadline(setDoc(doc(notes, runId), { ...cleanNote(note), updatedAt: serverTimestamp() }), 8000);
+    },
+    watchQueue(receive, fail) {
+      return onSnapshot(queueRef, snap => receive(cleanQueue(snap.data()?.items)), fail);
+    },
+    async saveQueue(items) {
+      await withDeadline(setDoc(queueRef, { items: cleanQueue(items), updatedAt: serverTimestamp() }), 8000);
+    },
+    async listPhotos(sampleId) {
+      const result = await getDocsFromServer(query(photos, where('sampleId', '==', sampleId), limit(60)));
+      return result.docs.map(entry => ({ id: entry.id, ...entry.data(), createdAt: stamp(entry.data().createdAt) }))
+        .sort((a, b) => (a.createdAt ?? '').localeCompare(b.createdAt ?? ''));
+    },
+    async addPhoto({ sampleId, condition, data }) {
+      await withDeadline(addDoc(photos, { sampleId, condition, data, createdAt: serverTimestamp() }), 20_000, 'Foto belum terkirim. Periksa koneksi lalu coba lagi.');
+    },
+  };
+}
+
+async function withDeadline(promise, ms, message = 'Penyimpanan belum dikonfirmasi') {
+  let timer;
+  try {
+    return await Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(Error(message)), ms); })]);
+  } finally { clearTimeout(timer); }
+}
+
+// Unconfirmed readings wait here (and in localStorage) and are resent with the same document ID.
+function outbox(uid, write) {
+  const key = `ronose.outbox.${uid}`;
+  let items = [];
+  try { items = JSON.parse(localStorage.getItem(key)) ?? []; } catch { items = []; }
+  const listeners = new Set();
+  let flushing = false;
+  let sent = 0;
+  const persist = () => {
+    try { localStorage.setItem(key, JSON.stringify(items)); } catch { /* storage full: keep in memory */ }
+    for (const listener of listeners) listener({ waiting: items.length, sent });
+  };
+  async function flush() {
+    if (flushing || !items.length || !navigator.onLine) return;
+    flushing = true;
+    try {
+      while (items.length) {
+        try { await write(items[0]); sent++; }
+        catch (error) { if (error.code !== 'permission-denied') break; }
+        items.shift();
+        persist();
+      }
+    } finally { flushing = false; }
+  }
+  const timer = setInterval(flush, 5000);
+  addEventListener('online', flush);
+  return {
+    add(item) { items.push(item); persist(); },
+    subscribe(listener) { listeners.add(listener); listener({ waiting: items.length, sent }); return () => listeners.delete(listener); },
+    flush,
+    stop() { clearInterval(timer); removeEventListener('online', flush); },
+  };
+}
+
 export function firebaseReadings({ auth, db }, uid) {
   const readings = collection(db, 'users', uid, 'readings');
+  const settingsRef = doc(db, 'users', uid, 'settings', 'app');
+
+  async function writeReading({ id, payload }) {
+    if (auth.currentUser?.uid !== uid) throw Error('Akun sudah berubah');
+    const data = { ...payload, time: Timestamp.fromDate(new Date(payload.time)) };
+    const ref = doc(readings, id);
+    try {
+      await withDeadline(setDoc(ref, { ...data, storedAt: serverTimestamp() }), 4000);
+    } catch (error) {
+      const saved = await withDeadline(getDocFromServer(ref), 2500).catch(() => null);
+      if (!saved?.exists() || saved.metadata.hasPendingWrites) throw error;
+      const stored = saved.data();
+      if (!Object.entries(data).every(([key, value]) => key === 'time' ? value.isEqual(stored.time) : stored[key] === value)) {
+        throw Object.assign(Error('Data tersimpan berbeda untuk detik yang sama.'), { code: 'permission-denied' });
+      }
+    }
+  }
+  const pending = outbox(uid, writeReading);
+
   return {
+    acquisition: firestoreAcquisition(db, uid),
+    outbox: pending,
+    async getSettings() {
+      const snap = await withDeadline(getDocFromServer(settingsRef), 8000);
+      return snap.exists() ? cleanSettings(snap.data()) : null;
+    },
+    async saveSettings(settings) {
+      await withDeadline(setDoc(settingsRef, { ...cleanSettings(settings), updatedAt: serverTimestamp() }), 8000);
+    },
     watch(hours, receive, fail) {
       const count = maxRows[hours] ?? 5000;
       let confirmed = false;
@@ -42,10 +231,7 @@ export function firebaseReadings({ auth, db }, uid) {
         }
         confirmed = true;
         clearTimeout(initialTimeout);
-        const rows = snap.docs.filter(item => !item.metadata.hasPendingWrites).reverse().map(item => {
-          const { time, storedAt, ...reading } = item.data();
-          return { ...reading, time: time.toDate().toISOString(), source: 'device' };
-        });
+        const rows = snap.docs.filter(item => !item.metadata.hasPendingWrites).reverse().map(confirmedReading);
         receive(readingWindow('device', hours, rows, null, snap.size === count));
       }, () => {
         clearTimeout(initialTimeout);
@@ -53,16 +239,19 @@ export function firebaseReadings({ auth, db }, uid) {
       });
       return () => { clearTimeout(initialTimeout); unwatch(); };
     },
-    async save({ time, device, unit, status, values, serial, sample }) {
+    // Resolves 'saved' or 'queued'. A queued reading is retried with the same ID until Firestore confirms it.
+    async save({ time, device, unit, status, values, serial, sample, runId }) {
       if (auth.currentUser?.uid !== uid) throw Error('Akun sudah berubah');
-      let timer;
-      try {
-        await Promise.race([
-          addDoc(readings, { time: Timestamp.fromDate(new Date(time)), storedAt: serverTimestamp(), device, unit, status, ...values, ...serial,
-            sampleId: sample?.id ?? null, breadType: sample?.breadType ?? null, storageDays: sample?.storageDays ?? null }),
-          new Promise((_, reject) => { timer = setTimeout(() => reject(Error('Penyimpanan belum dikonfirmasi')), 4000); }),
-        ]);
-      } finally { clearTimeout(timer); }
+      const payload = { time, device, unit, status, ...values, ...serial,
+        sampleId: sample?.id ?? null, breadType: sample?.breadType ?? null, storageDays: sample?.storageDays ?? null };
+      if (runId) payload.runId = runId;
+      const item = { id: runId ? `${runId}_${serial.elapsed}` : doc(readings).id, payload };
+      try { await writeReading(item); return 'saved'; }
+      catch (error) {
+        if (error.code === 'permission-denied') throw error;
+        pending.add(item);
+        return 'queued';
+      }
     },
   };
 }

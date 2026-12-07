@@ -3,14 +3,16 @@
 import os
 from pathlib import Path
 from tempfile import gettempdir
+from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
-URL = 'http://127.0.0.1:5173/'
+URL = os.environ.get('RONOSE_USB_TEST_URL', 'http://127.0.0.1:5173/')
+assert urlsplit(URL).hostname == '127.0.0.1', 'Test only against a local dashboard'
 OUT = Path(os.environ.get('RONOSE_BROWSER_EVIDENCE', gettempdir()))
 
 with sync_playwright() as playwright:
-    browser = playwright.chromium.launch(channel='chrome')
+    browser = playwright.chromium.launch(**({'executable_path': os.environ['RONOSE_CHROMIUM']} if os.environ.get('RONOSE_CHROMIUM') else {'channel': 'chrome'}))
     page = browser.new_page(viewport={'width': 1440, 'height': 900}, reduced_motion='reduce')
     requests, errors = [], []
     page.on('request', lambda req: requests.append(req.url + (req.post_data or '')))
@@ -24,7 +26,7 @@ with sync_playwright() as playwright:
       window.emit = line => stream.enqueue(new TextEncoder().encode(line + '\\n'));
       Object.defineProperty(navigator, 'serial', {value: {async requestPort() {return port;}}});
     })()''')
-    page.goto(URL)
+    page.goto(URL, wait_until='domcontentloaded')
     page.get_by_role('radio', name='Perangkat').click()
     card = page.get_by_role('region', name='Kontrol akuisisi')
     start = card.get_by_role('button', name='Mulai sesi')

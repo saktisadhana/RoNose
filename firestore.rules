@@ -1,13 +1,57 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // users/{uid}/readings/{id}: append-only USB samples in mV. The owner is
-    // established by the path. Auth email and phone are not stored here.
+    // Owner-scoped data: readings (immutable frames), runs (immutable metadata),
+    // samples (immutable bread type), sampleSeries/default (prefix + counter), and the
+    // editable workbench: settings/app, notes/{runId}, queue/current, photos/{id}.
     match /users/{uid}/readings/{id} {
       allow get: if owns(uid);
       allow list: if owns(uid) && request.query.limit <= 5000;
-      allow create: if owns(uid) && validReading(request.resource.data);
+      allow create: if owns(uid) && validReading(request.resource.data) &&
+        ('runId' in request.resource.data ? matchesRun(uid, id, request.resource.data) : legacyTiming(request.resource.data));
       allow update, delete: if false;
+    }
+
+    match /users/{uid}/sampleSeries/{seriesId} {
+      allow get: if owns(uid) && seriesId == 'default';
+      allow create: if owns(uid) && seriesId == 'default' && validSeries(request.resource.data) && request.resource.data.next <= 999999999;
+      allow update: if owns(uid) && seriesId == 'default' && validSeries(request.resource.data) && nextSampleCreated(uid);
+    }
+
+    match /users/{uid}/samples/{sampleId} {
+      allow get: if owns(uid);
+      allow list: if owns(uid) && request.query.limit <= 500;
+      allow create: if owns(uid) && validSampleDoc(uid, sampleId, request.resource.data);
+    }
+
+    match /users/{uid}/runs/{runId} {
+      allow get: if owns(uid);
+      allow list: if owns(uid) && request.query.limit <= 500;
+      allow create: if owns(uid) && validRunId(runId) && validRun(uid, request.resource.data);
+    }
+
+    match /users/{uid}/settings/{docId} {
+      allow get: if owns(uid) && docId == 'app';
+      allow create, update: if owns(uid) && docId == 'app' && validSettings(request.resource.data);
+    }
+
+    match /users/{uid}/notes/{runId} {
+      allow get: if owns(uid);
+      allow list: if owns(uid) && request.query.limit <= 500;
+      allow create, update: if owns(uid) && validRunId(runId) &&
+        exists(/databases/$(database)/documents/users/$(uid)/runs/$(runId)) && validNote(request.resource.data);
+    }
+
+    match /users/{uid}/queue/{docId} {
+      allow get: if owns(uid) && docId == 'current';
+      allow create, update: if owns(uid) && docId == 'current' && request.resource.data.keys().hasOnly(['items', 'updatedAt']) &&
+        request.resource.data.items is list && request.resource.data.items.size() <= 60 && request.resource.data.updatedAt == request.time;
+    }
+
+    match /users/{uid}/photos/{photoId} {
+      allow get, delete: if owns(uid);
+      allow list: if owns(uid) && request.query.limit <= 60;
+      allow create: if owns(uid) && validPhoto(request.resource.data);
     }
 
     match /{document=**} {
@@ -22,24 +66,118 @@ service cloud.firestore {
       return value is int && value >= 0 && value <= 6144;
     }
 
+    function seriesPath(uid) {
+      return /databases/$(database)/documents/users/$(uid)/sampleSeries/default;
+    }
+
+    function samplePath(uid, id) {
+      return /databases/$(database)/documents/users/$(uid)/samples/$(id);
+    }
+
+    function validSeries(d) {
+      return d.keys().hasOnly(['prefix', 'next']) && d.prefix is string && d.prefix.matches('^[A-Z]{1,8}$') &&
+        d.next is int && d.next >= 1 && d.next <= 1000000000;
+    }
+
+    function nextSampleCreated(uid) {
+      let prior = resource.data;
+      let path = samplePath(uid, prior.prefix + string(prior.next));
+      return request.resource.data.prefix == prior.prefix && request.resource.data.next == prior.next + 1 &&
+        !exists(path) && existsAfter(path);
+    }
+
+    function validSampleDoc(uid, id, d) {
+      let prior = get(seriesPath(uid)).data;
+      return d.keys().hasOnly(['breadType','createdAt']) && validBread(d.breadType) && d.createdAt == request.time &&
+        id == prior.prefix + string(prior.next) && getAfter(seriesPath(uid)).data.next == prior.next + 1;
+    }
+
+    function validRunId(id) {
+      return id is string && id.matches('^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$');
+    }
+
+    function validBread(value) {
+      return value is string && value.matches('^[\\p{L}\\p{N}][^\\p{Cc}\\p{Cf}]{0,59}$');
+    }
+
+    function validCondition(value) {
+      return value == 'Udara bersih (kontrol)' || (value is string && value.matches('^Roti hari ke-[0-7]$'));
+    }
+
+    function validRun(uid, d) {
+      return d.keys().hasOnly(['sampleId','breadType','storageDays','condition','trial','mode','samplingSeconds','createdAt']) &&
+        d.get('mode', 'dataset') in ['dataset', 'eksplorasi'] && d.get('samplingSeconds', 60) is int &&
+        d.get('samplingSeconds', 60) >= 10 && d.get('samplingSeconds', 60) <= 600 && d.createdAt == request.time && validCondition(d.condition) && d.trial is int && d.trial >= 1 && d.trial <= 999 &&
+        (d.condition == 'Udara bersih (kontrol)'
+          ? d.sampleId == null && d.breadType == null && d.storageDays == null
+          : d.sampleId is string && d.sampleId.matches('^[A-Z]{1,8}[0-9]{1,9}$') && validBread(d.breadType) &&
+            d.storageDays is number && d.storageDays >= 0 && d.storageDays <= 10000 &&
+            getAfter(samplePath(uid, d.sampleId)).data.breadType == d.breadType);
+    }
+
+    function matchesRun(uid, id, d) {
+      return validRunId(d.runId) && d.device == 'ronose-usb' && id == d.runId + '_' + string(d.elapsed) &&
+        matchesRunData(get(/databases/$(database)/documents/users/$(uid)/runs/$(d.runId)).data, d);
+    }
+
+    function matchesRunData(run, d) {
+      return matchesMetadata(run, d) && runTiming(run.get('mode', 'dataset'), run.get('samplingSeconds', 60), d);
+    }
+
+    // Dataset runs sample for a fixed length, then purge for at most 300 s until the sensors recover.
+    // Exploration runs stop on command, so the board reports the phase.
+    function runTiming(mode, sampling, d) {
+      return mode == 'eksplorasi' || (d.phase == (d.elapsed < sampling ? 'SAMPLING' : 'PURGE') && d.elapsed < sampling + 300);
+    }
+
+    // Frames without a run come from firmware V1–V4: 60 s sampling, 60 s purge.
+    function legacyTiming(d) {
+      return d.elapsed < 120 && d.phase == (d.elapsed < 60 ? 'SAMPLING' : 'PURGE');
+    }
+
+    function validSettings(d) {
+      return d.keys().hasOnly(['theme','motion','csvSeparator','controlEvery','operatorSound','defaultRange','breadType','updatedAt']) &&
+        d.theme in ['system','light','dark'] && d.motion in ['auto','off'] && d.csvSeparator in [',', ';'] &&
+        d.controlEvery is int && d.controlEvery >= 0 && d.controlEvery <= 50 && d.operatorSound is bool &&
+        d.defaultRange in ['0.05','1','6','24'] && validBread(d.breadType) && d.updatedAt == request.time;
+    }
+
+    function validNote(d) {
+      return d.keys().hasOnly(['label','invalid','note','updatedAt']) &&
+        (d.label == null || d.label in ['Segar','Waspada','Berjamur']) && d.invalid is bool &&
+        d.note is string && d.note.size() <= 500 && d.updatedAt == request.time;
+    }
+
+    function validPhoto(d) {
+      return d.keys().hasOnly(['sampleId','condition','data','createdAt']) &&
+        d.sampleId is string && d.sampleId.matches('^[A-Z]{1,8}[0-9]{1,9}$') && validCondition(d.condition) &&
+        d.condition != 'Udara bersih (kontrol)' && d.data is string && d.data.size() < 400000 &&
+        d.data[0:23] == 'data:image/jpeg;base64,' && d.createdAt == request.time;
+    }
+
+    function matchesMetadata(run, d) {
+      return run.sampleId == d.sampleId && run.breadType == d.breadType && run.storageDays == d.storageDays &&
+        run.condition == d.condition && run.trial == d.trial;
+    }
+
     function validSample(d) {
       let control = d.condition == 'Udara bersih (kontrol)';
       return (d.sampleId == null && d.breadType == null && d.storageDays == null) ||
         (d.sampleId is string && d.sampleId.matches('^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$') &&
-          ((control && d.breadType == null) || (d.breadType is string && d.breadType.matches('^[\\p{L}\\p{N}][^\\p{Cc}\\p{Cf}]{0,59}$'))) &&
+          ((control && d.breadType == null) || validBread(d.breadType)) &&
           ((control && d.storageDays == null) || (d.storageDays is number && d.storageDays >= 0 && d.storageDays <= 10000)));
     }
 
     function validReading(d) {
       let fields = ['time','storedAt','device','unit','status','phase','session','condition','trial','elapsed',
         'mq2','mq3','mq4','mq5','mq8','mq9','sampleId','breadType','storageDays'];
-      return d.keys().hasAll(fields) && d.keys().hasOnly(fields) &&
-        d.time is timestamp && d.time >= request.time - duration.value(10, 'm') && d.time <= request.time + duration.value(5, 'm') &&
+      return d.keys().hasAll(fields) && d.keys().hasOnly(fields.concat(['runId'])) &&
+        d.time is timestamp && d.time >= request.time - duration.value(24, 'h') && d.time <= request.time + duration.value(5, 'm') &&
         d.storedAt == request.time && d.device is string && d.device.matches('^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$') &&
         d.unit == 'mV' && d.status in ['Segar','Waspada','Berjamur'] &&
-        (d.condition == 'Udara bersih (kontrol)' || (d.condition is string && d.condition.matches('^Roti hari ke-[0-7]$'))) &&
+        validCondition(d.condition) &&
         d.session is int && d.session >= 1 && d.session <= 2147483647 && d.trial is int && d.trial >= 1 && d.trial <= 999 &&
-        d.elapsed is int && d.elapsed >= 0 && d.elapsed < 120 && d.phase == (d.elapsed < 60 ? 'SAMPLING' : 'PURGE') &&
+        d.elapsed is int && d.elapsed >= 0 && d.elapsed < 86400 && d.phase in ['SAMPLING', 'PURGE'] &&
         millivolts(d.mq2) && millivolts(d.mq3) && millivolts(d.mq4) && millivolts(d.mq5) && millivolts(d.mq8) && millivolts(d.mq9) && validSample(d);
     }
   }

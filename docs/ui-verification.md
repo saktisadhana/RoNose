@@ -1,5 +1,23 @@
 # Dashboard verification
 
+## Lembar Akuisisi MVP
+
+- The Firestore emulator suite passed all 32 checks. It exercised concurrent ID allocation for one account, rejection of invalid or duplicate linked readings, legacy-reading compatibility, and separation across accounts.
+- `scripts/check_firebase_browser.py` verified that a rejected reservation sends no serial command and a double click sends one. It recorded a complete run, switched views mid-run without losing the connection, reused the sample on another observation day, and checked a partial run and a reservation with zero confirmed frames. The session CSV contained 2 matching rows with valid zero readings; the sample CSV included both runs (122 rows).
+- Chrome checked the worksheet at 320, 390, 768 and 1440 CSS px, in light and dark, with keyboard row selection and table scrolling. The USB V4 and read-only Blynk browser checks also passed. No physical serial port was detected.
+- Production Hosting version `d0bb5444dccf9198` served all 11 matching build files and the correct Firebase bootstrap on both domains. The active Firestore ruleset `07c62e83-0701-4c4a-865d-4c9c8754e58b` matched the repo source. A temporary account reserved an ID at start, saved one simulated V4 frame, and reopened it after reload in the worksheet and CSV. The account and its four Firestore collections were cleaned up and verified empty.
+
+## Blynk CSV and local firmware upload
+
+- Firebase Hosting version `6acf1fbdd5e2010c` matched the build on both Hosting domains. Chrome with Firebase emulators verified opt-in CSV capture without a RoNose handshake, rejection of duplicate frames, no command written to the device, and two matching Firestore readings in CSV after reload. The mode selector reflows at 320–1440 CSS px in both themes.
+- All 27 Node checks and both Python uploader checks passed. The local uploader window built a real synthetic ESP32-C3 sketch, displayed “Belum diunggah”, and disabled Upload after editing the source. Upload success/failure handling was tested without a physical board. No firmware was flashed during verification.
+
+## USB V4: Wi-Fi setup and pump relay
+
+- Built for ESP32-C3 with USB CDC enabled. A host-side simulation of the sketch exercised relay off during warm-up, calibration, purge and ADC failure; relay on during sampling; timer cutoff with the main loop stalled; and Wi-Fi save, timeout and rollback. This did not exercise a physical relay or access point.
+- `npm test` with the Firestore emulator passed all 26 checks. `scripts/check_usb_v4_browser.py` passed on the built app: Blynk warning and locked capture, V3 compatibility, V4 form validation and retry, confirmed status, and no Wi-Fi password in browser requests. Chrome checked 320–1440 px, light/dark and keyboard submit. Impeccable and Unslop Anything returned no findings on the scanned targets.
+- Firebase Hosting version `dafcf485ef144a21` served the matching build and sign-in screen at `ronose-iot.web.app`. The alternate `firebaseapp.com` hostname reset the verification connection. Firmware was not flashed; test pumping and Wi-Fi on the bench before acquisition.
+
 ## Firebase Hosting and sign-in
 
 - Both `ronose-iot.web.app` and `ronose-iot.firebaseapp.com` served the built entry for Hosting version `5dd715db60467362`; the Hosting config matched the registered `RoNose Web` app. Firestore `(default)` is Standard in Jakarta. The deployed rules source matched `firestore.rules`.

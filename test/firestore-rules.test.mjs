@@ -1,4 +1,5 @@
 import { after, before, test } from 'node:test';
+import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
@@ -41,9 +42,9 @@ test('reads and writes are limited to the owner and reads are bounded', { skip: 
 test('malformed observations and injected fields are rejected', { skip: !emulator }, async () => {
   const alice = env.authenticatedContext(owner).firestore();
   const invalid = [
-    { mq2: -2 }, { mq3: 1.5 }, { mq4: 6145 }, { condition: 'Roti hari ke-8' }, { elapsed: 60 },
+    { mq2: -2 }, { mq3: 1.5 }, { mq4: 6145 }, { condition: 'Roti hari ke-8' }, { elapsed: 60 }, { elapsed: 119, phase: 'SAMPLING' },
     { sampleId: '=A1' }, { breadType: '@SUM(1)' }, { breadType: 'A'.repeat(61) }, { storageDays: -1 }, { trial: '1' },
-    { time: '2026-12-07' }, { time: Timestamp.fromMillis(Date.now()+3_600_000) }, { storedAt: Timestamp.fromMillis(0) },
+    { time: '2026-12-07' }, { time: Timestamp.fromMillis(Date.now()+3_600_000) }, { time: Timestamp.fromMillis(Date.now()-25*3_600_000) }, { storedAt: Timestamp.fromMillis(0) },
     { status: 'Aman' }, { role: 'admin' }, { ownerId: 'bob' }, { unit:'ppm' }
   ];
   for (const [index, fields] of invalid.entries()) await assertFails(setDoc(path(alice, owner, `invalid${index}`), data(fields)));
@@ -51,4 +52,97 @@ test('malformed observations and injected fields are rejected', { skip: !emulato
   delete missing.mq5;
   await assertFails(setDoc(path(alice, owner, 'missing'), missing));
   await assertSucceeds(setDoc(path(alice, owner, 'control'), data({ condition:'Udara bersih (kontrol)', breadType:null, storageDays:null })));
+});
+
+test('acquisition reservations serialize per account; linked frames are immutable and match their run', { skip: !emulator }, async () => {
+  const { firestoreAcquisition } = await import('../src/firebaseBackend.mjs');
+  const uid = `collector-${randomUUID()}`;
+  const db = env.authenticatedContext(uid).firestore();
+  const second = env.authenticatedContext(uid).firestore();
+  const outsider = env.authenticatedContext('other').firestore();
+  const first = firestoreAcquisition(db, uid);
+  const next = firestoreAcquisition(second, uid);
+  const series = doc(db, 'users', uid, 'sampleSeries', 'default');
+  await assertSucceeds(setDoc(path(db, uid, 'historic'), data({ sampleId: 'A501' })));
+  await assert.rejects(first.initSeries('A', 500), /sudah digunakan/);
+  await first.initSeries('H', 201);
+  await assertFails(updateDoc(series, { next: 202 }));
+  await assertFails(setDoc(doc(db, 'users', uid, 'samples', 'H201'), { breadType: 'Roti tawar', createdAt: serverTimestamp() }));
+  const draft = { sampleId: '', condition:'Roti hari ke-7', storageDays:6.5, trial:1, breadType:'Roti tawar' };
+  const runId = randomUUID(), otherRun = randomUUID();
+  const allocated = await Promise.all([first.reserveRun(runId, draft), next.reserveRun(otherRun, draft)]);
+  assert.deepEqual(allocated.map(r => r.sampleId).sort(), ['H201', 'H202']);
+  assert.equal((await first.reserveRun(runId, draft)).sampleId, allocated[0].sampleId);
+  const sampleId = allocated[0].sampleId;
+  const followUp = await first.reserveRun(randomUUID(), { ...draft, sampleId, condition:'Roti hari ke-3', trial:2 });
+  assert.deepEqual([followUp.sampleId, followUp.condition, followUp.trial], [sampleId, 'Roti hari ke-3', 2]);
+  const control = await first.reserveRun(randomUUID(), { ...draft, condition:'Udara bersih (kontrol)' });
+  assert.equal(control.sampleId, null);
+  await assertFails(setDoc(doc(db, 'users', uid, 'runs', randomUUID()), { ...allocated[0], sampleId:'H999', createdAt:serverTimestamp() }));
+  await assertFails(setDoc(path(db, uid, 'wrong-key'), data({ sampleId, runId })));
+  await assertFails(setDoc(path(db, uid, `${runId}_0`), data({ sampleId, runId, trial:2 })));
+  await assertFails(setDoc(path(db, uid, `${runId}_0`), data({ sampleId, runId, storageDays:8 })));
+  const frame = data({ sampleId, runId });
+  await assertSucceeds(setDoc(path(db, uid, `${runId}_0`), frame));
+  await assertFails(setDoc(path(db, uid, `${runId}_0`), frame));
+  assert.deepEqual(await first.countRun(runId), { sampling: 1, purge: 0 });
+  assert.equal((await first.runReadings(runId))[0].mq2, 0);
+  await assertSucceeds(setDoc(path(db, uid, 'legacy-same-id'), data({ sampleId })));
+  assert.equal((await first.sampleReadings(sampleId)).rows.length, 1);
+  assert.equal((await first.listRuns()).length, 4);
+  assert.equal((await first.listSamples()).length, 2);
+  for (const [kind, id] of [['sampleSeries', 'default'], ['samples', sampleId], ['runs', runId], ['readings', `${runId}_0`]]) {
+    const target = doc(outsider, 'users', uid, kind, id);
+    await assertFails(getDoc(target));
+    await assertFails(setDoc(target, {}));
+    await assertFails(getDocs(query(collection(outsider, 'users', uid, kind), limit(1))));
+  }
+});
+
+test('timing follows each run; workbench documents are owner-only and validated', { skip: !emulator }, async () => {
+  const { firestoreAcquisition } = await import('../src/firebaseBackend.mjs');
+  const uid = `bench-${randomUUID()}`;
+  const db = env.authenticatedContext(uid).firestore();
+  const outsider = env.authenticatedContext('other').firestore();
+  const acq = firestoreAcquisition(db, uid);
+  const control = { sampleId: '', condition: 'Udara bersih (kontrol)', trial: 1 };
+  const frame = (runId, elapsed, phase) => setDoc(path(db, uid, `${runId}_${elapsed}`),
+    data({ runId, elapsed, phase, condition: 'Udara bersih (kontrol)', sampleId: null, breadType: null, storageDays: null }));
+  const long = randomUUID();
+  await acq.reserveRun(long, { ...control, samplingSeconds: 120 });
+  await assertSucceeds(frame(long, 100, 'SAMPLING'));
+  await assertSucceeds(frame(long, 300, 'PURGE'));
+  await assertFails(frame(long, 130, 'SAMPLING'));
+  await assertFails(frame(long, 420, 'PURGE'));
+  const explore = randomUUID();
+  await acq.reserveRun(explore, { ...control, mode: 'eksplorasi' });
+  await assertSucceeds(frame(explore, 5000, 'SAMPLING'));
+  await assert.rejects(acq.reserveRun(randomUUID(), { ...control, samplingSeconds: 5 }), /durasi sampling/);
+  await assertFails(setDoc(doc(db, 'users', uid, 'runs', randomUUID()), { ...control, sampleId: null, breadType: null, storageDays: null, samplingSeconds: 900, createdAt: serverTimestamp() }));
+  assert.deepEqual((await acq.listRuns()).map(run => run.samplingSeconds).sort(), [120, 60]);
+
+  const settings = doc(db, 'users', uid, 'settings', 'app');
+  const good = { theme: 'dark', motion: 'off', csvSeparator: ';', controlEvery: 10, operatorSound: false, defaultRange: '1', breadType: 'Roti tawar', updatedAt: serverTimestamp() };
+  await assertSucceeds(setDoc(settings, good));
+  await assertFails(setDoc(settings, { ...good, theme: 'neon' }));
+  await assertFails(setDoc(settings, { ...good, admin: true }));
+  await assertFails(setDoc(doc(db, 'users', uid, 'settings', 'other'), good));
+  await assertFails(getDoc(doc(outsider, 'users', uid, 'settings', 'app')));
+
+  await assertSucceeds(acq.saveNote(long, { label: 'Waspada', invalid: true, note: 'Tutup bocor' }));
+  assert.equal((await acq.listNotes())[long].label, 'Waspada');
+  await assertFails(setDoc(doc(db, 'users', uid, 'notes', randomUUID()), { label: null, invalid: false, note: '', updatedAt: serverTimestamp() }));
+  await assertFails(setDoc(doc(db, 'users', uid, 'notes', long), { label: 'Busuk', invalid: false, note: '', updatedAt: serverTimestamp() }));
+
+  await assertSucceeds(acq.saveQueue([{ id: 'abcd1234', sampleId: 'H1', breadType: 'Roti tawar', storageDays: 1, condition: 'Roti hari ke-1', trial: 1 }]));
+  await assertFails(setDoc(doc(db, 'users', uid, 'queue', 'current'), { items: Array(61).fill({}), updatedAt: serverTimestamp() }));
+  await assertFails(setDoc(doc(outsider, 'users', uid, 'queue', 'current'), { items: [], updatedAt: serverTimestamp() }));
+
+  const jpeg = 'data:image/jpeg;base64,' + 'A'.repeat(100);
+  await assertSucceeds(acq.addPhoto({ sampleId: 'H1', condition: 'Roti hari ke-1', data: jpeg }));
+  assert.equal((await acq.listPhotos('H1')).length, 1);
+  const photos = collection(db, 'users', uid, 'photos');
+  await assertFails(setDoc(doc(photos, 'html'), { sampleId: 'H1', condition: 'Roti hari ke-1', data: 'data:text/html;base64,AAAA', createdAt: serverTimestamp() }));
+  await assertFails(setDoc(doc(photos, 'big'), { sampleId: 'H1', condition: 'Roti hari ke-1', data: jpeg + 'A'.repeat(400000), createdAt: serverTimestamp() }));
+  await assertFails(getDocs(query(collection(outsider, 'users', uid, 'photos'), limit(1))));
 });

@@ -14,8 +14,10 @@
     "node": ">=24"
   },
   "dependencies": {
+    "@fontsource-variable/bitcount-single": "5.3.1",
     "@phosphor-icons/react": "2.1.10",
     "@radix-ui/react-toggle-group": "1.2.2",
+    "esptool-js": "0.7.1",
     "express": "5.3.0",
     "firebase": "13.4.0",
     "react": "19.3.1",

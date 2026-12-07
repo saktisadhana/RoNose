@@ -11,3 +11,4 @@ firestore-debug*.log
 ui-debug*.log
 .env.local
 .env.*.local
+__pycache__/

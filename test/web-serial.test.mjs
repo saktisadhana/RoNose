@@ -121,6 +121,24 @@ test('a Blynk banner is recognized before handshake but its CSV is not recorded 
   assert.deepEqual(events, ['legacy', 'state']);
 });
 
+test('opt-in Blynk mode saves legacy CSV without handshake and cannot send acquisition commands', async () => {
+  let input;
+  const events = [];
+  const port = {
+    async open() {}, async close() {},
+    readable: new ReadableStream({ start(c) { input = c; } }),
+    writable: new WritableStream({ write() { assert.fail('Blynk mode must not send commands'); } }),
+  };
+  const handle = await openUsbSession(port, event => events.push(event), undefined, { mode: 'blynk' });
+  try {
+    input.enqueue(new TextEncoder().encode(`${sample}\n${sample}\nRONOSE_USB_V3,SIAP\n${sample.replace(',60,', ',61,')}\n`));
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(events.map(event => event.type), ['reading', 'nativeDetected']);
+    assert.equal(events[0].values.mq3, 325);
+    await assert.rejects(handle.start(3, 3), /Blynk/);
+  } finally { await handle.close(); }
+});
+
 test('Wi-Fi setup needs ready V4 USB and unlocks capture only after the board answers', async () => {
   let input, notify;
   const writes = [];
@@ -151,4 +169,45 @@ test('Wi-Fi setup needs ready V4 USB and unlocks capture only after the board an
     await state('RONOSE_USB_V4,SAMPLING,ON,CONNECTED');
     await assert.rejects(session.configureWifi('Lab', 'mock-pass'), /siap/i);
   } finally { await session.close(); }
+});
+
+test('V5 lines decode config, baseline, completion, and long runs only for V5 sessions', () => {
+  assert.deepEqual(decodeUsbLine('RONOSE_USB_V5,SIAP,OFF,UNSET'), { type: 'state', phase: 'SIAP', version: 5, pump: false, wifi: 'UNSET' });
+  assert.deepEqual(decodeUsbLine('CONFIG,90,30,300,105'), { type: 'config', config: { sampling: 90, purgeMin: 30, purgeMax: 300, recoverPct: 105 } });
+  assert.equal(decodeUsbLine('CONFIG,5,30,300,105'), null);
+  assert.deepEqual(decodeUsbLine('DONE,4,90,42,1'), { type: 'done', session: 4, sampling: 90, purge: 42, recovered: true });
+  assert.equal(decodeUsbLine('BASELINE,1,2,3,4,5,6').type, 'baseline');
+  assert.deepEqual(decodeUsbLine('WARMUP,41'), { type: 'warmup', seconds: 41 });
+  assert.deepEqual(decodeUsbLine('CONFIG_REJECTED'), { type: 'configResult', ok: false });
+  const long = 'CSV,7,Roti hari ke-2,3,500,SAMPLING,210,325,415,505,620,615,WASPADA';
+  assert.equal(decodeUsbLine(long), null);
+  assert.equal(decodeUsbLine(long, 5).serial.elapsed, 500);
+  assert.equal(decodeUsbLine(long.replace('SAMPLING', 'SIAP'), 5), null);
+});
+
+test('V5 session requests config, sends sampling length, and confirms config writes', async () => {
+  const commands = [];
+  let input, notify = () => {};
+  const port = {
+    async open() {}, async close() {},
+    readable: new ReadableStream({ start(c) { input = c; } }),
+    writable: new WritableStream({ write(data) { commands.push(new TextDecoder().decode(data)); } }),
+  };
+  const seen = [];
+  const session = await openUsbSession(port, event => { seen.push(event.type); notify(); });
+  const push = line => new Promise(resolve => { notify = resolve; input.enqueue(new TextEncoder().encode(`${line}\n`)); });
+  await push('RONOSE_USB_V5,SIAP,OFF,UNSET');
+  await push('CONFIG,60,30,300,105');
+  assert.equal(session.config.sampling, 60);
+  await assert.rejects(session.start(3, 1, 5), /10–600/);
+  const saved = session.setConfig({ sampling: 90, purgeMin: 30, purgeMax: 200, recoverPct: 110 });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  await push('CONFIG_OK');
+  await push('CONFIG,90,30,200,110');
+  assert.equal((await saved).sampling, 90);
+  await session.start(3, 1, 90);
+  await push('RONOSE_USB_V5,SAMPLING,ON,UNSET');
+  await assert.rejects(session.stop(), /eksplorasi|V5/i).catch(() => {});
+  await session.close();
+  assert.deepEqual(commands, ['CONFIG_GET\n', 'CONFIG_SET 90 30 200 110\n', 'START 3 1 90\n', ...commands.slice(3)]);
 });

@@ -1,11 +1,12 @@
 import * as ToggleGroup from '@radix-ui/react-toggle-group';
-import { lazy, Suspense, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowClockwise, ArrowDown, CheckCircle, DownloadSimple, Flask, MinusCircle, Warning, WarningCircle, WaveSine } from '@phosphor-icons/react';
 import ReadingLog from './ReadingLog.jsx';
 import UsbControls from './UsbControls.jsx';
+import SessionView from './SessionView.jsx';
 import { describeSample, formatDate, formatNumber, formatTime, sensors } from './readings.mjs';
 import { formatStorage } from './sampleMeta.mjs';
-import { exportCsv } from './dataFormat.mjs';
+import { downloadReadings } from './dataFormat.mjs';
 import { useReadings } from './useReadings.js';
 
 const SignalPanel = lazy(() => import('./SignalPanel.jsx'));
@@ -13,6 +14,7 @@ const dataSources = [ ['demo', 'Simulasi'], ['device', 'Perangkat'] ];
 const timeRanges = [ ['1', '1 jam'], ['6', '6 jam'], ['24', '24 jam'] ];
 const deviceTimeRanges = [['0.05', '3 menit'], ...timeRanges];
 const traceViews = [ ['compare', 'Enam kanal'], ['detail', 'Per kanal'] ];
+const workViews = [['monitoring', 'Monitoring'], ['sessions', 'Sesi']];
 const statusIcons = {
   Segar: [CheckCircle, 'fresh'],
   Waspada: [Warning, 'warning'],
@@ -27,19 +29,19 @@ function ChoiceGroup({ label, items, value, onChange }) {
   );
 }
 
-function Header({ exportUrl, onExport }) {
+function Header({ exportUrl, onExport, monitoring }) {
   return (
     <header className="masthead">
       <div className="wrap masthead-inner">
         <div className="brand"><WaveSine size={24} weight="bold" aria-hidden="true" /><span>RoNose</span><small>Laboratorium e-nose</small></div>
-        <nav aria-label="Aksi dashboard" className="header-actions">
+        {monitoring && <nav aria-label="Aksi dashboard" className="header-actions">
           <a className="jump" href="#riwayat">Riwayat <ArrowDown size={14} aria-hidden="true" /></a>
           {onExport
             ? <button className="button export" type="button" onClick={onExport}><DownloadSimple size={19} aria-hidden="true" /> Ekspor CSV</button>
             : exportUrl
             ? <a className="button export" href={exportUrl} download><DownloadSimple size={19} aria-hidden="true" /> Ekspor CSV</a>
             : <button className="button export" type="button" disabled><DownloadSimple size={19} aria-hidden="true" /> Ekspor CSV</button>}
-        </nav>
+        </nav>}
       </div>
     </header>
   );
@@ -102,6 +104,10 @@ function ChannelList({ channel, onChange, onPointerSelect, data }) {
 }
 
 export default function App({ cloud, account }) {
+  const acquisition = cloud?.acquisition;
+  const [workView, setWorkView] = useState(() => acquisition && location.hash === '#sesi' ? 'sessions' : 'monitoring');
+  const [captureState, setCaptureState] = useState({ id: null, revision: 0 });
+  const monitoring = workView === 'monitoring';
   const [source, setSource] = useState(cloud ? 'device' : 'demo');
   const [rangeBySource, setRangeBySource] = useState({ demo: '6', device: '0.05' });
   const hours = rangeBySource[source];
@@ -112,13 +118,23 @@ export default function App({ cloud, account }) {
   const rows = data?.rows ?? [];
   const sensor = sensors.find(item => item.key === channel);
 
+  useEffect(() => {
+    if (!acquisition) return;
+    function syncView() {
+      if (location.hash === '#sesi') setWorkView('sessions');
+      else if (location.hash === '') setWorkView('monitoring');
+    }
+    window.addEventListener('hashchange', syncView);
+    return () => window.removeEventListener('hashchange', syncView);
+  }, [acquisition]);
+
   function downloadCsv() {
-    const url = URL.createObjectURL(new Blob([exportCsv(rows)], { type: 'text/csv;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `ronose-${source}-${hours === '0.05' ? '3menit' : `${hours}jam`}.csv`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadReadings(rows, `ronose-${source}-${hours === '0.05' ? '3menit' : `${hours}jam`}.csv`);
+  }
+
+  function changeWorkView(next) {
+    setWorkView(next);
+    history.replaceState(null, '', `${location.pathname}${location.search}${next === 'sessions' ? '#sesi' : ''}`);
   }
 
   function revealPlot() {
@@ -141,19 +157,24 @@ export default function App({ cloud, account }) {
   return (
     <>
       <a className="skip-link" href="#utama">Ke konten utama</a>
-      <Header exportUrl={!cloud && rows.length ? exportUrl : null} onExport={cloud && rows.length ? downloadCsv : null} />
+      <Header monitoring={monitoring} exportUrl={!cloud && rows.length ? exportUrl : null} onExport={cloud && rows.length ? downloadCsv : null} />
       <main id="utama" className="wrap">
         {account && <div className="account-line">
           <p><span>Riwayat akun</span> <b>{account.label}</b></p>
           <button type="button" className="button quiet" onClick={account.signOut}>Keluar</button>
           {account.error && <p role="alert">Tidak bisa keluar. Coba lagi.</p>}
         </div>}
-        <div className="page-heading">
+        {acquisition && <div className="work-nav"><ChoiceGroup label="Ruang kerja" items={workViews} value={workView} onChange={changeWorkView} /></div>}
+        <div className="page-heading" hidden={!monitoring}>
           <div><h1>Pemantauan sampel roti</h1><p>Jejak sensor MQ dan acuan udara bersih.</p></div>
           <div className="source-filter"><span>Sumber data</span><ChoiceGroup label="Sumber data" items={dataSources} value={source} onChange={setSource} /></div>
         </div>
+        {!monitoring && <div className="page-heading"><div><h1>Lembar Akuisisi</h1><p>Catat sampel, periksa kelengkapan sesi, dan ekspor bacaan sensor.</p></div></div>}
+        <UsbControls hidden={monitoring && source !== 'device'} saveReading={cloud?.save} acquisition={acquisition}
+          onCaptureChange={id => setCaptureState(state => ({ id, revision: state.revision + 1 }))} />
+        {acquisition && <SessionView hidden={monitoring} backend={acquisition} captureState={captureState} />}
+        <div hidden={!monitoring}>
         <p className="visually-hidden" role="status">{phase === 'loading' ? 'Memuat rekaman.' : phase === 'error' ? 'Rekaman gagal dimuat.' : source === 'demo' ? `${rows.length} rekaman simulasi dimuat.` : 'Tampilan perangkat.'}</p>
-        <UsbControls hidden={source !== 'device'} saveReading={cloud?.save} />
         <SampleStrip source={source} phase={phase} rows={rows} reload={reload} />
         {refreshFailed && <div className="history-notice">
           <p className="sample-note" role="status">Riwayat belum diperbarui. Rekaman terakhir masih ditampilkan.</p>
@@ -173,6 +194,7 @@ export default function App({ cloud, account }) {
           {view === 'detail' && <ChannelList channel={channel} onChange={setChannel} onPointerSelect={revealPlot} data={data} />}
         </div>
         <ReadingLog key={`${source}:${hours}`} rows={rows} source={source} phase={phase} reload={reload} />
+        </div>
       </main>
       <footer className="wrap footer"><span><Flask size={17} aria-hidden="true" /> RoNose · Prototipe e-nose</span><p>ADC dan mV bukan konsentrasi gas. Klasifikasi bukan penilaian keamanan pangan.</p></footer>
     </>
