@@ -178,6 +178,8 @@ with sync_playwright() as playwright:
         monitor.set_viewport_size({'width': width, 'height': 900})
         monitor.emulate_media(color_scheme=scheme)
         assert monitor.evaluate('document.documentElement.scrollWidth') == width
+        # Card entrances scale slightly; measure targets once finite animations settle.
+        monitor.evaluate("Promise.all(document.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished))")
         small = [item.evaluate('e => e.outerHTML.slice(0, 90)') for item in board.get_by_role('button').all() if item.bounding_box()['height'] < 44]
         assert not small, small
         if width in (390, 1440):

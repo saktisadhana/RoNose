@@ -9,7 +9,9 @@ service cloud.firestore {
       allow list: if owns(uid) && request.query.limit <= 5000;
       allow create: if owns(uid) && validReading(request.resource.data) &&
         ('runId' in request.resource.data ? matchesRun(uid, id, request.resource.data) : legacyTiming(request.resource.data));
-      allow update, delete: if false;
+      allow update: if false;
+      // Frames of a session can be removed together with it; legacy unlinked frames stay immutable.
+      allow delete: if owns(uid) && 'runId' in resource.data;
     }
 
     match /users/{uid}/sampleSeries/{seriesId} {
@@ -29,6 +31,7 @@ service cloud.firestore {
       allow get: if owns(uid);
       allow list: if owns(uid) && request.query.limit <= 500;
       allow create: if owns(uid) && validRunId(runId) && validRun(uid, request.resource.data);
+      allow delete: if owns(uid);
     }
 
     match /users/{uid}/settings/{docId} {
@@ -41,6 +44,7 @@ service cloud.firestore {
       allow list: if owns(uid) && request.query.limit <= 500;
       allow create, update: if owns(uid) && validRunId(runId) &&
         exists(/databases/$(database)/documents/users/$(uid)/runs/$(runId)) && validNote(request.resource.data);
+      allow delete: if owns(uid);
     }
 
     match /users/{uid}/queue/{docId} {
@@ -50,8 +54,12 @@ service cloud.firestore {
     }
 
     match /users/{uid}/models/{docId} {
-      allow get: if owns(uid) && docId == 'dayZero';
-      allow create, update: if owns(uid) && docId == 'dayZero' && validModel(request.resource.data);
+      allow get: if owns(uid) && docId in ['dayZero', 'supervised'];
+      allow create, update: if owns(uid) && (
+        (docId == 'dayZero' && validModel(request.resource.data)) ||
+        (docId == 'supervised' && validSupervisedModel(request.resource.data)));
+      // Dropped when the labelled data no longer supports it, so a stale model never keeps predicting.
+      allow delete: if owns(uid) && docId in ['dayZero', 'supervised'];
     }
 
     match /users/{uid}/photos/{photoId} {
@@ -116,10 +124,19 @@ service cloud.firestore {
       return value == 'Udara bersih (kontrol)' || (value is string && value.matches('^Roti hari ke-[0-7]$'));
     }
 
+    function validBaseline(b) {
+      return b is map && b.keys().hasAll(['mq2','mq3','mq4','mq5','mq8','mq9']) &&
+        b.keys().hasOnly(['mq2','mq3','mq4','mq5','mq8','mq9']) &&
+        millivolts(b.mq2) && millivolts(b.mq3) && millivolts(b.mq4) &&
+        millivolts(b.mq5) && millivolts(b.mq8) && millivolts(b.mq9);
+    }
+
     function validRun(uid, d) {
-      return d.keys().hasOnly(['sampleId','breadType','storageDays','condition','trial','mode','samplingSeconds','createdAt']) &&
+      return d.keys().hasOnly(['sampleId','breadType','storageDays','condition','trial','mode','samplingSeconds','baseline','fwBuild','createdAt']) &&
         d.get('mode', 'dataset') in ['dataset', 'eksplorasi'] && d.get('samplingSeconds', 60) is int &&
         d.get('samplingSeconds', 60) >= 10 && d.get('samplingSeconds', 60) <= 600 && d.createdAt == request.time && validCondition(d.condition) && d.trial is int && d.trial >= 1 && d.trial <= 999 &&
+        (!('baseline' in d) || d.baseline == null || validBaseline(d.baseline)) &&
+        (!('fwBuild' in d) || d.fwBuild == null || (d.fwBuild is string && d.fwBuild.matches('^[A-Za-z0-9._-]{1,40}$'))) &&
         (d.condition == 'Udara bersih (kontrol)'
           ? d.sampleId == null && d.breadType == null && d.storageDays == null
           : d.sampleId is string && d.sampleId.matches('^[A-Z]{1,8}[0-9]{1,9}$') && validBread(d.breadType) &&
@@ -174,6 +191,21 @@ service cloud.firestore {
         d.center is list && d.center.size() == 6 && d.scale is list && d.scale.size() == 6 &&
         d.cutoff is number && d.cutoff >= 1 && d.cutoff < 1000 &&
         d.runs is list && d.runs.size() == d.sampleCount && d.candidates is list && d.candidates.size() <= 500 &&
+        d.trigger in ['auto','manual'] && (!('previous' in d) || d.previous == null || d.previous is map) &&
+        d.trainedAt == request.time;
+    }
+
+    function validSupervisedModel(d) {
+      return d.keys().hasAll(['version','classes','sampleCount','runCount','mean','std','weights','bias','eval','runs','candidates','trigger','trainedAt']) &&
+        d.keys().hasOnly(['version','classes','sampleCount','runCount','mean','std','weights','bias','eval','runs','candidates','trigger','previous','trainedAt']) &&
+        d.version == 'supervised-v1' && d.classes is list && d.classes.size() >= 2 && d.classes.size() <= 3 &&
+        d.sampleCount is int && d.sampleCount >= 3 && d.sampleCount <= 500 &&
+        d.runCount is int && d.runCount >= 6 && d.runCount <= 500 &&
+        d.mean is list && d.mean.size() == 6 && d.std is list && d.std.size() == 6 &&
+        d.weights is list && d.weights.size() == d.classes.size() * 6 &&
+        d.bias is list && d.bias.size() == d.classes.size() &&
+        d.eval is map && d.runs is list && d.runs.size() == d.runCount &&
+        d.candidates is list && d.candidates.size() <= 500 &&
         d.trigger in ['auto','manual'] && (!('previous' in d) || d.previous == null || d.previous is map) &&
         d.trainedAt == request.time;
     }

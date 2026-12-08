@@ -5,6 +5,7 @@ import { formatDate, sensors } from './readings.mjs';
 import { formatStorage, usbConditions } from './sampleMeta.mjs';
 import { Icon, Notice, Pills } from './rn.jsx';
 import { cleanNote, labels } from './workbench.mjs';
+import { explainRunTraining } from './dayZeroTraining.mjs';
 import { SampleTimeline } from './SamplePhotos.jsx';
 const DatasetDialog = lazy(() => import('./DatasetDialog.jsx'));
 
@@ -27,7 +28,27 @@ function NoteInput({ run, note, onSave }) {
     onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); if (event.key === 'Escape') { setValue(note.note); } }} />;
 }
 
-function RunDetail({ run, backend, revision, active, heading, separator, sampleRuns, notes }) {
+function DeleteRun({ run, backend, active, onDeleted }) {
+  const [step, setStep] = useState('idle');
+  const name = `${run.sampleId ?? 'Kontrol'} · ${run.condition} · ulangan ${run.trial} · ${formatDate(run.time)} ${sessionClock.format(new Date(run.time))} WIB`;
+  async function remove() {
+    setStep('deleting');
+    try { await backend.deleteRun(run.id); onDeleted(); }
+    catch { setStep('error'); }
+  }
+  if (active) return <p className="rn-note">Sesi yang sedang direkam tidak dapat dihapus.</p>;
+  if (step === 'idle') return <div><button type="button" className="rn-button" data-tone="danger" onClick={() => setStep('confirm')}>Hapus sesi</button></div>;
+  return <div className="rn-delete-run" role="group" aria-labelledby={`hapus-${run.id}`}>
+    <p id={`hapus-${run.id}`}><b>Hapus permanen sesi {name}?</b> Semua bacaan, label, dan catatan sesi ini ikut terhapus dan tidak dapat dikembalikan. ID sampel dan foto sampel tetap ada.</p>
+    {step === 'error' && <Notice tone="error" role="alert">Sesi belum terhapus seluruhnya. Periksa koneksi lalu coba lagi.</Notice>}
+    <div className="rn-section-actions">
+      <button type="button" className="rn-button" data-tone="danger" disabled={step === 'deleting'} onClick={remove}>{step === 'deleting' ? 'Menghapus…' : 'Ya, hapus permanen'}</button>
+      <button type="button" className="rn-button" disabled={step === 'deleting'} onClick={() => setStep('idle')} autoFocus>Batal</button>
+    </div>
+  </div>;
+}
+
+function RunDetail({ run, backend, revision, active, heading, separator, sampleRuns, notes, onDeleted }) {
   const [detail, setDetail] = useState(null);
   const [sampleExport, setSampleExport] = useState(null);
 
@@ -77,6 +98,10 @@ function RunDetail({ run, backend, revision, active, heading, separator, sampleR
         <strong className="numeric">{explored(run) ? sampling : `${sampling}/${run.samplingSeconds}`}</strong>
         <span>detik sampling dan <b className="numeric">{rows.length - sampling}</b> detik purge dikonfirmasi. {quality}</span>
       </p>
+      {(run.fwBuild || run.baseline) && <p className="rn-note">
+        {run.fwBuild && <>Build firmware: <b className="rn-data">{run.fwBuild}</b>{run.baseline ? ' · ' : ''}</>}
+        {run.baseline && <>Baseline udara bersih: <span className="rn-data">{sensors.map(s => `${s.name} ${run.baseline[s.key]}`).join(' · ')} mV</span></>}
+      </p>}
       {rows.length ? <>
         <div className="table-scroll rn-raw-scroll" role="region" tabIndex={0} aria-label="Rekaman mentah per detik">
           <table className="rn-raw-table">
@@ -92,10 +117,11 @@ function RunDetail({ run, backend, revision, active, heading, separator, sampleR
     </>}
     {run.sampleId && backend.listPhotos && <SampleTimeline backend={backend} sampleId={run.sampleId} runs={sampleRuns} notes={notes}
       conditions={usbConditions.slice(1)} current={run.condition} complete={isComplete} />}
+    {backend.deleteRun && <DeleteRun run={run} backend={backend} active={active} onDeleted={onDeleted} />}
   </section>;
 }
 
-export default function SessionView({ backend, hidden, captureState, separator = ',', exportInvalid = false, onRuns }) {
+export default function SessionView({ backend, hidden, captureState, separator = ',', exportInvalid = false, onRuns, dayZero = null }) {
   const [result, setResult] = useState(null);
   const [selected, setSelected] = useState(null);
   const [request, setRequest] = useState(0);
@@ -195,6 +221,7 @@ export default function SessionView({ backend, hidden, captureState, separator =
                 const state = run.count === null ? null : runState(run.count.sampling, run);
                 const duplicate = (finished.get(group(run)) ?? 0) > Number(state === 'complete');
                 const active = captureState.id === run.id;
+                const trainingInfo = explainRunTraining(run, note, { dayZeroModel: dayZero?.stored, supervisedModel: dayZero?.supervised });
                 return <tr key={run.id} data-selected={run.id === selected} data-invalid={note.invalid || undefined}>
                   <th scope="row"><button className="rn-session-pick" type="button" aria-current={run.id === selected ? 'true' : undefined} onClick={() => open(run)}>
                     <time dateTime={run.time}><span>{formatDate(run.time)}</span> <b>{sessionClock.format(new Date(run.time))}</b></time>
@@ -204,10 +231,10 @@ export default function SessionView({ backend, hidden, captureState, separator =
                     <span className="rn-data rn-run-count">{run.count === null ? '–' : samplingCount(run, run.count.sampling)}</span></span>
                     {duplicate && <span className="rn-cell-note">Ulangan sudah tercatat</span>}</td>
                   <td>{run.condition}</td><td className="numeric">{run.trial}</td><td>{formatStorage(run.storageDays)}</td>
-                  <td>{run.sampleId ? <span className="rn-select rn-label-select" data-label={note.label ?? undefined}>
+                  <td>{run.sampleId ? <><span className="rn-select rn-label-select" data-label={note.label ?? undefined}>
                     <select value={note.label ?? ''} aria-label={`Label pengamat ${name}`} onChange={event => saveNote(run, { label: event.target.value || null })}>
                       <option value="">Belum dinilai</option>{labels.map(label => <option key={label}>{label}</option>)}
-                    </select><Icon name="chevron" /></span> : <span className="rn-cell-note">Kontrol</span>}</td>
+                    </select><Icon name="chevron" /></span>{trainingInfo && <span className="rn-cell-note" data-tone={trainingInfo.tone}>{trainingInfo.text}</span>}</> : <span className="rn-cell-note">Kontrol</span>}</td>
                   <td><NoteInput run={run} note={note} onSave={patch => saveNote(run, patch)} /></td>
                   <td><label className="rn-valid"><input type="checkbox" checked={!note.invalid} onChange={event => saveNote(run, { invalid: !event.target.checked })} />
                     <span>{note.invalid ? 'Tidak' : 'Valid'}</span><span className="visually-hidden"> {name}</span></label></td>
@@ -220,7 +247,8 @@ export default function SessionView({ backend, hidden, captureState, separator =
         </>}
     </div>
     {current && <RunDetail key={current.id} run={current} backend={backend} revision={key} active={captureState.id === current.id} heading={detailHeading} separator={separator}
-      notes={notes} sampleRuns={current.sampleId ? rows.filter(run => run.sampleId === current.sampleId) : []} />}
+      notes={notes} sampleRuns={current.sampleId ? rows.filter(run => run.sampleId === current.sampleId) : []}
+      onDeleted={() => { setSelected(null); setRequest(value => value + 1); }} />}
     {backend.listNotes && packaging && <Suspense fallback={<p className="rn-note" role="status">Memuat paket dataset…</p>}>
       <DatasetDialog open onClose={() => setPackaging(false)} backend={backend} runs={visible} notes={notes} separator={separator}
         exportInvalid={exportInvalid} filterLabel={filters.find(([id]) => id === filter)[1]} />

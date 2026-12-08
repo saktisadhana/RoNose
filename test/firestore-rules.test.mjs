@@ -97,6 +97,14 @@ test('acquisition reservations serialize per account; linked frames are immutabl
     await assertFails(setDoc(target, {}));
     await assertFails(getDocs(query(collection(outsider, 'users', uid, kind), limit(1))));
   }
+  await assertFails(deleteDoc(doc(outsider, 'users', uid, 'runs', runId)));
+  await assertFails(deleteDoc(doc(outsider, 'users', uid, 'readings', `${runId}_0`)));
+  await assertFails(deleteDoc(path(db, uid, 'legacy-same-id')));
+  await first.deleteRun(runId);
+  assert.deepEqual(await first.countRun(runId), { sampling: 0, purge: 0 });
+  assert.equal((await first.listRuns()).length, 3);
+  assert.equal((await first.listSamples()).length, 2);
+  await assertFails(setDoc(path(db, uid, `${runId}_1`), data({ sampleId, runId })));
 });
 
 test('the series can switch prefix without reusing an ID', { skip: !emulator }, async () => {
@@ -139,9 +147,14 @@ test('timing follows each run; workbench documents are owner-only and validated'
   const explore = randomUUID();
   await acq.reserveRun(explore, { ...control, mode: 'eksplorasi' });
   await assertSucceeds(frame(explore, 5000, 'SAMPLING'));
+  const audited = randomUUID();
+  const baseMv = { mq2: 210, mq3: 325, mq4: 415, mq5: 505, mq8: 620, mq9: 615 };
+  await acq.reserveRun(audited, { ...control, baseline: baseMv, fwBuild: 'v5-freshmax-1' });
+  await assertFails(setDoc(doc(db, 'users', uid, 'runs', randomUUID()), { ...control, sampleId: null, breadType: null, storageDays: null, baseline: { mq2: 210 }, createdAt: serverTimestamp() }));
+  await assertFails(setDoc(doc(db, 'users', uid, 'runs', randomUUID()), { ...control, sampleId: null, breadType: null, storageDays: null, fwBuild: 'bad space', createdAt: serverTimestamp() }));
   await assert.rejects(acq.reserveRun(randomUUID(), { ...control, samplingSeconds: 5 }), /durasi sampling/);
   await assertFails(setDoc(doc(db, 'users', uid, 'runs', randomUUID()), { ...control, sampleId: null, breadType: null, storageDays: null, samplingSeconds: 900, createdAt: serverTimestamp() }));
-  assert.deepEqual((await acq.listRuns()).map(run => run.samplingSeconds).sort(), [120, 60]);
+  assert.deepEqual((await acq.listRuns()).map(run => run.samplingSeconds).sort(), [120, 60, 60]);
 
   const settings = doc(db, 'users', uid, 'settings', 'app');
   const good = { theme: 'dark', motion: 'off', csvSeparator: ';', controlEvery: 10, operatorSound: false, defaultRange: '1', breadType: 'Roti tawar', updatedAt: serverTimestamp() };
@@ -185,5 +198,24 @@ test('timing follows each run; workbench documents are owner-only and validated'
   await assertFails(setDoc(modelDoc, { ...model, admin: true, trainedAt: serverTimestamp() }));
   await assertFails(setDoc(doc(db, 'users', uid, 'models', 'other'), { ...model, trainedAt: serverTimestamp() }));
   await assertFails(getDoc(doc(outsider, 'users', uid, 'models', 'dayZero')));
-  await assertFails(deleteDoc(modelDoc));
+  await assertFails(deleteDoc(doc(outsider, 'users', uid, 'models', 'dayZero')));
+  await assertSucceeds(acq.clearModel());
+  assert.equal(await acq.getModel(), null);
+
+  const sup = { version: 'supervised-v1', classes: ['Segar', 'Berjamur'], sampleCount: 3, runCount: 6,
+    mean: [0, 0, 0, 0, 0, 0], std: [50, 50, 50, 50, 50, 50], weights: Array(12).fill(0.1), bias: [0, 0],
+    eval: { total: 6, modelCorrect: 6, firmwareCorrect: 4 },
+    runs: Array.from({ length: 6 }, (_, i) => ({ runId: `sr${i}`, sampleId: `K${(i % 3) + 1}`, label: i < 3 ? 'Segar' : 'Berjamur' })),
+    candidates: ['sr0', 'sr1'], trigger: 'auto', previous: null };
+  assert.equal(await acq.getSupervisedModel(), null);
+  await assertSucceeds(acq.saveSupervisedModel(sup));
+  assert.deepEqual((await acq.getSupervisedModel()).classes, ['Segar', 'Berjamur']);
+  const supDoc = doc(db, 'users', uid, 'models', 'supervised');
+  await assertFails(setDoc(supDoc, { ...sup, weights: [1, 2], trainedAt: serverTimestamp() }));
+  await assertFails(setDoc(supDoc, { ...sup, classes: ['Segar'], trainedAt: serverTimestamp() }));
+  await assertFails(getDoc(doc(outsider, 'users', uid, 'models', 'supervised')));
+  await assertFails(deleteDoc(doc(outsider, 'users', uid, 'models', 'supervised')));
+  await assertSucceeds(acq.clearSupervisedModel());
+  assert.equal(await acq.getSupervisedModel(), null);
+  await assertFails(deleteDoc(doc(db, 'users', uid, 'settings', 'app')));
 });

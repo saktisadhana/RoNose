@@ -24,6 +24,12 @@ test('controls have no bread ID, and a retry reuses its committed run', () => {
   assert.deepEqual(result.run, { sampleId: null, condition: 'Udara bersih (kontrol)', trial: 1, breadType: null, storageDays: null,
     mode: 'dataset', samplingSeconds: 60 });
   assert.equal(planReservation({}, { run: result.run }).run, result.run);
+  const baseline = { mq2: 200, mq3: 310, mq4: 150, mq5: 180, mq8: 410, mq9: 290 };
+  const withAudit = planReservation({ ...draft, baseline, fwBuild: 'v5-freshmax-1' }, { series: { prefix: 'H', next: 1 } });
+  assert.deepEqual(withAudit.run.baseline, baseline);
+  assert.equal(withAudit.run.fwBuild, 'v5-freshmax-1');
+  assert.throws(() => planReservation({ ...draft, baseline: { mq2: -1 } }, { series: { prefix: 'H', next: 1 } }), /baseline/i);
+  assert.throws(() => planReservation({ ...draft, fwBuild: 'bad build!' }, { series: { prefix: 'H', next: 1 } }), /build/i);
 });
 
 test('review states and missing elapsed ranges use confirmed positions', () => {

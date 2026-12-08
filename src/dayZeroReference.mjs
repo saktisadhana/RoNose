@@ -41,6 +41,13 @@ export function runFeatures(rows) {
   return eligible(anchor) ? features(rows, anchor) : null;
 }
 
+export function windowFeatures(entry, rows) {
+  if (!eligible(entry) || !['SAMPLING', 'PURGE'].includes(entry.phase)) return null;
+  const vector = features(rows, entry);
+  if (!vector) return { kind: entry.phase === 'SAMPLING' && entry.elapsed < seconds - 1 ? 'waiting' : 'incomplete' };
+  return { kind: 'ready', vector };
+}
+
 export function fitReferenceModel(runs) {
   const anchors = runs.map(rows => rows.find(row => row.phase === 'SAMPLING'));
   if (anchors.length < 5 || !anchors.every(eligible) || new Set(anchors.map(row => row.sampleId)).size !== anchors.length

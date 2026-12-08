@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { sensors } from '../src/readings.mjs';
-import { candidateKey, trainDayZero, trainingCandidates } from '../src/dayZeroTraining.mjs';
+import { candidateKey, explainRunTraining, trainDayZero, trainingCandidates } from '../src/dayZeroTraining.mjs';
 
 const rows = (sampleId, runId, rise = 100, length = 60) => Array.from({ length }, (_, elapsed) => ({
   device: 'ronose-usb', source: 'device', breadType: 'Roti tawar', sampleId, runId, unit: 'mV', phase: 'SAMPLING', elapsed,
@@ -37,4 +37,16 @@ test('uses the earliest complete run per sample and reports a held-out score for
 test('keeps the current model when fewer than five samples are usable', async () => {
   const groups = Array.from({ length: 4 }, (_, i) => [run(`r${i}`, `K${i}`, `t${i}`)]);
   assert.deepEqual(await trainDayZero(groups, async id => rows(`K${id.slice(1)}`, id)), { outcome: 'short', samples: 4, labelled: 4 });
+});
+
+test('explains why a session is used, queued for 3-class training, or skipped', () => {
+  const dayZeroModel = { runs: [{ runId: 'r1', sampleId: 'K1', score: 0.8 }] };
+  const supervisedModel = { runs: [{ runId: 'r1', sampleId: 'K1', label: 'Segar' }, { runId: 'r3', sampleId: 'K2', label: 'Waspada' }] };
+  assert.equal(explainRunTraining(run('c', null, 't'), { label: 'Segar' }), null);
+  assert.match(explainRunTraining(run('r1', 'K1', 't'), { label: 'Segar' }, { dayZeroModel, supervisedModel }).text, /hari ke-0 & model 3-kelas/);
+  assert.match(explainRunTraining(run('r2', 'K1', 't2'), { label: 'Segar' }, { dayZeroModel }).text, /Ulangan K1/);
+  assert.match(explainRunTraining(run('r3', 'K2', 't3', { condition: 'Roti hari ke-2' }), { label: 'Waspada' }, { dayZeroModel, supervisedModel }).text, /Dipakai model 3-kelas/);
+  assert.match(explainRunTraining(run('r4', 'K3', 't4', { condition: 'Roti hari ke-1' }), { label: 'Segar' }, { dayZeroModel }).text, /bukan hari ke-0/);
+  assert.match(explainRunTraining(run('r5', 'K4', 't5', { count: { sampling: 42 } }), { label: 'Segar' }, { dayZeroModel }).text, /60 dtk/);
+  assert.match(explainRunTraining(run('r6', 'K5', 't6'), { label: 'Segar', invalid: true }, { dayZeroModel }).text, /tidak valid/);
 });

@@ -5,6 +5,12 @@ export const defaultSampling = 60;
 export const maxSeriesNumber = 999999999;
 export const runModes = ['dataset', 'eksplorasi'];
 
+const baselineKeys = ['mq2', 'mq3', 'mq4', 'mq5', 'mq8', 'mq9'];
+const validBaseline = value => Boolean(value && typeof value === 'object' && !Array.isArray(value)
+  && Object.keys(value).length === baselineKeys.length
+  && baselineKeys.every(key => Number.isInteger(value[key]) && value[key] >= 0 && value[key] <= 6144));
+const validFwBuild = value => typeof value === 'string' && /^[A-Za-z0-9._-]{1,40}$/.test(value);
+
 export function planReservation(draft, { series, sample, run }) {
   if (run) return { run };
   const { condition, trial } = draft;
@@ -16,7 +22,16 @@ export function planReservation(draft, { series, sample, run }) {
   if (!runModes.includes(mode) || !Number.isInteger(samplingSeconds) || samplingSeconds < 10 || samplingSeconds > 600) {
     throw Error('Periksa mode sesi dan durasi sampling.');
   }
-  const timing = { mode, samplingSeconds };
+  const extra = {};
+  if (draft.baseline != null) {
+    if (!validBaseline(draft.baseline)) throw Error('Periksa nilai baseline.');
+    extra.baseline = { ...draft.baseline };
+  }
+  if (draft.fwBuild != null) {
+    if (!validFwBuild(draft.fwBuild)) throw Error('Periksa penanda build firmware.');
+    extra.fwBuild = draft.fwBuild;
+  }
+  const timing = { mode, samplingSeconds, ...extra };
   if (condition === usbConditions[0]) {
     return { run: { sampleId: null, condition, trial, breadType: null, storageDays: null, ...timing } };
   }

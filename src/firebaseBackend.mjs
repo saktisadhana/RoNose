@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { connectAuthEmulator, getAuth } from 'firebase/auth';
-import { Timestamp, addDoc, collection, connectFirestoreEmulator, doc, documentId, getCountFromServer, getDocFromServer, getDocsFromServer, getFirestore, limit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, where } from 'firebase/firestore';
+import { Timestamp, addDoc, collection, connectFirestoreEmulator, deleteDoc, doc, documentId, getCountFromServer, getDocFromServer, getDocsFromServer, getFirestore, limit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, where, writeBatch } from 'firebase/firestore';
 import { readingWindow } from './dataFormat.mjs';
 import { maxSeriesNumber, planReservation } from './acquisition.mjs';
 import { cleanSettings } from './settings.mjs';
@@ -49,6 +49,7 @@ export function firestoreAcquisition(db, uid) {
   const photos = collection(owner, 'photos');
   const queueRef = doc(owner, 'queue', 'current');
   const modelRef = doc(owner, 'models', 'dayZero');
+  const supervisedRef = doc(owner, 'models', 'supervised');
   const runQuery = (id, ...extra) => query(readings, where('runId', '==', id), ...extra, limit(runFrames));
 
   // Highest number already used with this prefix, in samples or in older readings that carry the ID.
@@ -156,6 +157,20 @@ export function firestoreAcquisition(db, uid) {
       return { rows: result.docs.filter(entry => !entry.metadata.hasPendingWrites && entry.get('runId')).map(confirmedReading)
         .sort((a, b) => a.time.localeCompare(b.time)), capped: result.size === 5000 };
     },
+    // Frames first, run last: an interrupted delete leaves the session listed so it can be retried.
+    async deleteRun(id) {
+      for (;;) {
+        const result = await getDocsFromServer(query(readings, where('runId', '==', id), limit(450)));
+        if (!result.size) break;
+        const batch = writeBatch(db);
+        result.docs.forEach(entry => batch.delete(entry.ref));
+        await withDeadline(batch.commit(), 20_000, 'Sesi belum terhapus. Periksa koneksi lalu coba lagi.');
+      }
+      const batch = writeBatch(db);
+      batch.delete(doc(notes, id));
+      batch.delete(doc(runs, id));
+      await withDeadline(batch.commit(), 10_000, 'Sesi belum terhapus. Periksa koneksi lalu coba lagi.');
+    },
     async listNotes() {
       const result = await getDocsFromServer(query(notes, limit(500)));
       return Object.fromEntries(result.docs.map(entry => [entry.id, cleanNote(entry.data())]));
@@ -187,6 +202,17 @@ export function firestoreAcquisition(db, uid) {
     async saveModel(model) {
       await withDeadline(setDoc(modelRef, { ...model, trainedAt: serverTimestamp() }), 10_000);
     },
+    async clearModel() { await withDeadline(deleteDoc(modelRef), 10_000); },
+    async getSupervisedModel() {
+      const snap = await getDocFromServer(supervisedRef);
+      if (!snap.exists()) return null;
+      const { trainedAt, ...model } = snap.data();
+      return { ...model, trainedAt: stamp(trainedAt) };
+    },
+    async saveSupervisedModel(model) {
+      await withDeadline(setDoc(supervisedRef, { ...model, trainedAt: serverTimestamp() }), 10_000);
+    },
+    async clearSupervisedModel() { await withDeadline(deleteDoc(supervisedRef), 10_000); },
   };
 }
 

@@ -20,7 +20,9 @@ constexpr int CONDITION_COUNT = sizeof(CONDITIONS) / sizeof(CONDITIONS[0]);
 Adafruit_ADS1115 adc[2];
 DeviceWifi deviceWifi;
 Ticker pumpCutoff;
+constexpr const char* FW_BUILD = "v5-freshmax-1";
 float baseline[6], values[6];
+bool hasBaseline = false;
 enum Phase { WARMUP, CALIBRATING, READY, SAMPLING, PURGE, ADC_ERROR };
 Phase phase = WARMUP;
 unsigned long bootAt, nextTick;
@@ -58,6 +60,12 @@ void readSensors() {
   }
 }
 
+void reportBaseline() {
+  Serial.print("BASELINE");
+  for (float value : baseline) Serial.printf(",%ld", constrain(lroundf(value), 0L, 6144L));
+  Serial.println();
+}
+
 void calibrate() {
   phase = CALIBRATING;
   reportState();
@@ -68,14 +76,15 @@ void calibrate() {
     delay(50);
   }
   for (int i = 0; i < 6; i++) baseline[i] = max(1.0f, sum[i] / 30.0f);
-  Serial.print("BASELINE");
-  for (float value : baseline) Serial.printf(",%ld", constrain(lroundf(value), 0L, 6144L));
-  Serial.println();
+  hasBaseline = true;
+  reportBaseline();
   phase = READY;
 }
 
 void reportConfig() {
   Serial.printf("CONFIG,%d,%d,%d,%d\n", config.sampling, config.purgeMin, config.purgeMax, config.recoverPct);
+  Serial.printf("BUILD,%s\n", FW_BUILD);
+  if (hasBaseline) reportBaseline();
 }
 
 void loadConfig() {

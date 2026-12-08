@@ -177,6 +177,8 @@ test('V5 lines decode config, baseline, completion, and long runs only for V5 se
   assert.equal(decodeUsbLine('CONFIG,5,30,300,105'), null);
   assert.deepEqual(decodeUsbLine('DONE,4,90,42,1'), { type: 'done', session: 4, sampling: 90, purge: 42, recovered: true });
   assert.equal(decodeUsbLine('BASELINE,1,2,3,4,5,6').type, 'baseline');
+  assert.deepEqual(decodeUsbLine('BUILD,v5-freshmax-1'), { type: 'build', build: 'v5-freshmax-1' });
+  assert.equal(decodeUsbLine('BUILD,bad space'), null);
   assert.deepEqual(decodeUsbLine('WARMUP,41'), { type: 'warmup', seconds: 41 });
   assert.deepEqual(decodeUsbLine('CONFIG_REJECTED'), { type: 'configResult', ok: false });
   const long = 'CSV,7,Roti hari ke-2,3,500,SAMPLING,210,325,415,505,620,615,WASPADA';
@@ -198,7 +200,9 @@ test('V5 session requests config, sends sampling length, and confirms config wri
   const push = line => new Promise(resolve => { notify = resolve; input.enqueue(new TextEncoder().encode(`${line}\n`)); });
   await push('RONOSE_USB_V5,SIAP,OFF,UNSET');
   await push('CONFIG,60,30,300,105');
+  await push('BUILD,v5-freshmax-1');
   assert.equal(session.config.sampling, 60);
+  assert.equal(session.build, 'v5-freshmax-1');
   await assert.rejects(session.start(3, 1, 5), /10–600/);
   const saved = session.setConfig({ sampling: 90, purgeMin: 30, purgeMax: 200, recoverPct: 110 });
   await new Promise(resolve => setTimeout(resolve, 0));

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { CardHead, Icon, Notice, PhaseChip } from './rn.jsx';
 import { sensors, formatNumber } from './readings.mjs';
-import { openUsbSession } from './webSerial.mjs';
+import { currentFwBuild, openUsbSession } from './webSerial.mjs';
 import { formatStorage, legacyUsbMaxCondition, nextSampleId, usbConditions, validSample } from './sampleMeta.mjs';
 import UsbWifiSettings from './UsbWifiSettings.jsx';
 import DeviceConfig from './DeviceConfig.jsx';
@@ -70,6 +70,10 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
   const [deviceStatus, setDeviceStatus] = useState(null);
   const [savingWifi, setSavingWifi] = useState(false);
   const [live, setLive] = useState(null);
+  const [baselineValues, setBaselineValues] = useState(null);
+  const [fwBuild, setFwBuild] = useState(null);
+  const [ticksAfterConfig, setTicksAfterConfig] = useState(0);
+  const hasConfig = useRef(false);
   const [deviceConfig, setDeviceConfig] = useState(null);
   const [sampleId, setSampleId] = useState('');
   const [sampleMode, setSampleMode] = useState('new');
@@ -178,6 +182,8 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
       setPhase(event.phase);
       warming.current = event.version === 5 && event.phase === 'PEMANASAN';
       if (!warming.current) setWarmup(null);
+      if (event.phase === 'PEMANASAN' || event.phase === 'KALIBRASI') setBaselineValues(null);
+      if (event.version === 5 && hasConfig.current) setTicksAfterConfig(count => Math.min(count + 1, 5));
       setVersion(event.version);
       setLegacy(false);
       if (event.version >= 4) setDeviceStatus(previous => previous?.pump === event.pump && previous.wifi === event.wifi
@@ -190,7 +196,12 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
       setWarmup(event.seconds);
     } else if (event.type === 'live') {
       setLive(event.values);
+    } else if (event.type === 'baseline') {
+      setBaselineValues(event.values);
+    } else if (event.type === 'build') {
+      setFwBuild(event.build);
     } else if (event.type === 'config') {
+      hasConfig.current = true;
       setDeviceConfig(event.config);
       if (!samplingEdited.current) setSamplingInput(String(event.config.sampling));
     } else if (event.type === 'reading') {
@@ -281,6 +292,10 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
         setLegacy(false);
         setDeviceStatus(null);
         setLive(null);
+        setBaselineValues(null);
+        setFwBuild(null);
+        setTicksAfterConfig(0);
+        hasConfig.current = false;
         setReading(null);
         setSampleStatus(null);
         setPending(null);
@@ -319,7 +334,8 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
     setFault('');
     if (acquisition) {
       const draft = { sampleId: existing && !control ? sample.id : null, breadType: control || existing ? null : sample.breadType,
-        storageDays: control ? null : sample.storageDays, condition: selected, trial: current.trial, mode: runKind, samplingSeconds };
+        storageDays: control ? null : sample.storageDays, condition: selected, trial: current.trial, mode: runKind, samplingSeconds,
+        ...(baselineValues ? { baseline: baselineValues } : {}), ...(fwBuild ? { fwBuild } : {}) };
       const key = JSON.stringify(draft);
       const intent = reservation.current?.key === key ? reservation.current : { key, id: crypto.randomUUID() };
       reservation.current = intent;
@@ -462,7 +478,12 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
         ? 'Menunggu konfirmasi alat…' : phase === 'SIAP' && control
           ? 'Biarkan ruang uji kosong untuk sesi kontrol.' : phases[phase][1];
   const chipLabel = isBlynk && link === 'open' ? phase ? 'Menerima CSV' : 'Menunggu CSV' : phaseLabel;
-  const baselineLabel = phase === 'KALIBRASI' ? 'Sedang diukur' : ['SIAP', 'SAMPLING', 'PURGE'].includes(phase) ? 'Siap' : '–';
+  const baselineLabel = phase === 'KALIBRASI' ? 'Sedang diukur' : ['SIAP', 'SAMPLING', 'PURGE'].includes(phase) ? (baselineValues ? 'Terekam (6 kanal)' : 'Siap') : '–';
+  const driftedChannels = ready && live && baselineValues
+    ? sensors.filter(({ key }) => Math.abs(live[key] - baselineValues[key]) >= 40
+      && (live[key] > baselineValues[key] * 1.12 || live[key] < baselineValues[key] * 0.85)).map(({ name }) => name)
+    : [];
+  const outdatedV5 = link === 'open' && !isBlynk && version === 5 && ticksAfterConfig >= 2 && fwBuild !== currentFwBuild;
   const pumpLabel = !phase || !deviceStatus ? 'Tidak diketahui' : deviceStatus.pump ? 'Menyala' : 'Mati';
   const device = {
     link, phase, warmup, label: chipLabel, version, blynk: isBlynk, baseline: isBlynk ? null : baselineLabel,
@@ -506,6 +527,7 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
         {warmup !== null && <div><dt>Sisa pemanasan</dt><dd><span className="numeric">{warmup}</span> detik</dd></div>}
         <div><dt>{phase === 'PURGE' ? 'Status akhir sampling' : 'Status roti'}</dt><dd>{['SAMPLING', 'PURGE'].includes(phase) ? sampleStatus ?? '–' : '–'}</dd></div>
         <div><dt>Baseline udara bersih</dt><dd>{baselineLabel}</dd></div>
+        {fwBuild && <div><dt>Build firmware</dt><dd className="numeric">{fwBuild}</dd></div>}
         {isV4 && <>
           <div><dt>Pompa (relay)</dt><dd>{pumpLabel}</dd></div>
           <div><dt>Wi-Fi alat</dt><dd>{wifiLabels[wifi] ?? 'Tidak diketahui'}</dd></div>
@@ -576,6 +598,8 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
             ? 'Eksplorasi: berjalan sampai Anda menekan Hentikan sampling (paling lama 60 menit) dan tidak dinilai lengkap atau tidak lengkap.'
             : 'Dataset: durasi tetap, dinilai lengkap bila setiap detik sampling terekam. Purge berhenti saat sensor pulih.'}</p>}
           {oldFirmware && <Notice id="condition-note">Hari ke-5 sampai ke-7 memerlukan firmware RoNose USB V3.</Notice>}
+          {outdatedV5 && <Notice tone="warn">Firmware V5 di alat belum mengirim penanda build {currentFwBuild} (batas FRESH_MAX terbaru). Bila roti segar masih terbaca Berjamur, perbarui firmware di halaman Alat.</Notice>}
+          {driftedChannels.length > 0 && <Notice tone="warn">Bacaan saat ini bergeser dari baseline udara bersih ({driftedChannels.join(', ')}). Bila ruang uji masih kosong, tunggu sensor stabil lalu tekan Kalibrasi baseline sebelum memasukkan sampel.</Notice>}
           <div className="rn-usb-actions">
             {canStop && <button type="button" className="rn-button" data-tone="ink" disabled={pending === 'stop'} onClick={stopExploration}>{pending === 'stop' ? 'Menghentikan…' : 'Hentikan sampling'}</button>}
             {!canStop && <button type="button" className="rn-button" data-tone="ink" aria-disabled={!canStart} onClick={start}><Icon name="mulai" />{pending === 'reserve' ? 'Menyiapkan sesi…' : pending === 'start' ? 'Memulai…' : 'Mulai sesi'}</button>}
@@ -587,7 +611,7 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
         {side && <div className="rn-usb-side">
           {live && phase === 'SIAP' && <div className="usb-live rn-usb-live">
             <div className="rn-usb-live-head"><h3 className="rn-card-title">Bacaan USB sekarang</h3><span className="rn-data">mV · belum disimpan</span></div>
-            <dl>{sensors.map(({ key, name }) => <div key={key}><dt>{name}</dt><dd className="numeric">{formatNumber(live[key])}</dd></div>)}</dl>
+            <dl>{sensors.map(({ key, name }) => <div key={key}><dt>{name}</dt><dd className="numeric">{formatNumber(live[key])}{baselineValues && <small className="rn-live-base"> · acuan {formatNumber(baselineValues[key])}</small>}</dd></div>)}</dl>
           </div>}
           {version >= 5 && <DeviceConfig config={deviceConfig} ready={ready} apply={values => session.current.setConfig(values)} />}
           {isV4 && <UsbWifiSettings ready={ready} saving={savingWifi} configure={configureWifi} />}

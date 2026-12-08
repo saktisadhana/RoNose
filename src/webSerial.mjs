@@ -1,5 +1,6 @@
 import { legacyUsbMaxCondition, usbConditions } from './sampleMeta.mjs';
 
+export const currentFwBuild = 'v5-freshmax-1';
 const channelKeys = ['mq2', 'mq3', 'mq4', 'mq5', 'mq8', 'mq9'];
 const statuses = new Map([['SEGAR','Segar'], ['WASPADA','Waspada'], ['BERJAMUR','Berjamur']]);
 const phases = ['PEMANASAN', 'KALIBRASI', 'SIAP', 'SAMPLING', 'PURGE', 'GALAT_ADC'];
@@ -37,6 +38,9 @@ export function decodeUsbLine(line, version = 0) {
     const values = readValues(fields.slice(1));
     return values && { type: fields[0].toLowerCase(), values };
   }
+  if (fields[0] === 'BUILD' && fields.length === 2 && /^[A-Za-z0-9._-]{1,40}$/.test(fields[1])) {
+    return { type: 'build', build: fields[1] };
+  }
   if (fields[0] === 'CONFIG' && fields.length === 5) {
     const [sampling, purgeMin, purgeMax, recoverPct] = [integer(fields[1], 10, 600), integer(fields[2], 10, 300), integer(fields[3], 10, 300), integer(fields[4], 100, 150)];
     return sampling && purgeMin && purgeMax && recoverPct ? { type: 'config', config: { sampling, purgeMin, purgeMax, recoverPct } } : null;
@@ -69,7 +73,7 @@ export async function openUsbSession(port, onEvent, onClosed = () => {}, { mode 
   const decoder = new TextDecoder();
   const encoder = new TextEncoder();
   let phase, version, wifi, awaiting, stopping = false, finished = false;
-  let wifiRequest, configRequest, config = null;
+  let wifiRequest, configRequest, config = null, fwBuild = null;
   let lastBlynk, nativeDetected = false;
   let pending = '', overlong = false;
   async function write(line) {
@@ -129,6 +133,7 @@ export async function openUsbSession(port, onEvent, onClosed = () => {}, { mode 
             if (firstV5) write('CONFIG_GET').catch(() => {});
           }
           if (event?.type === 'config') config = event.config;
+          if (event?.type === 'build') fwBuild = event.build;
           if (event?.type === 'configResult' && !event.ok) configRequest?.reject(Error('Alat menolak konfigurasi. Periksa rentang nilai.'));
           if (event?.type === 'config') configRequest?.resolve(event.config);
           if (event?.type === 'wifiResult') {
@@ -162,6 +167,7 @@ export async function openUsbSession(port, onEvent, onClosed = () => {}, { mode 
   return {
     get version() { return version; },
     get config() { return config; },
+    get build() { return fwBuild; },
     async start(condition, trial, samplingSeconds = 60) {
       checkRun(condition, trial);
       if (version < 5) {

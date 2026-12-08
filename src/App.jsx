@@ -56,11 +56,12 @@ function ChannelList({ channel, onChange, data }) {
 export default function App({ cloud, account }) {
   const base = cloud?.acquisition;
   const dayZero = useDayZeroModel(base);
-  const { schedule } = dayZero;
+  const { schedule, rememberNote, forgetNote } = dayZero;
   const acquisition = useMemo(() => base && {
     ...base,
-    saveNote: async (...args) => { const saved = await base.saveNote(...args); schedule(); return saved; },
-  }, [base, schedule]);
+    saveNote: async (runId, note) => { const saved = await base.saveNote(runId, note); rememberNote(runId, note); schedule(); return saved; },
+    deleteRun: async id => { await base.deleteRun(id); forgetNote(id); schedule(); },
+  }, [base, schedule, rememberNote, forgetNote]);
   const { settings, save: saveSettings, status: settingsStatus } = useSettings(cloud);
   const motion = useMotion(settings.motion);
   const [workView, setWorkView] = useState(() => viewFromHash(location.hash, acquisition));
@@ -161,7 +162,9 @@ export default function App({ cloud, account }) {
         <div hidden={!monitoring} className="rn-stack">
           <p className="visually-hidden" role="status">{phase === 'loading' ? 'Memuat rekaman.' : phase === 'error' ? 'Rekaman gagal dimuat.' : source === 'demo' ? `${rows.length} rekaman simulasi dimuat.` : 'Tampilan perangkat.'}</p>
           <div className="rn-now">
-            <StatusCard source={source} phase={phase} rows={rows} reload={reload} model={dayZero.model} />
+            <StatusCard source={source} phase={phase} rows={rows} reload={reload} model={dayZero.model}
+              supervised={dayZero.supervised} notes={dayZero.notes}
+              onSaveLabel={acquisition ? (runId, label) => acquisition.saveNote(runId, { ...(dayZero.notes[runId] ?? { invalid: false, note: '' }), label }) : null} />
             {deviceLive ? <PhaseCard device={device} /> : <CursorCard points={signal?.count ? signal.points : null} index={index} onSelect={select} />}
             <SourceCard source={source} onSource={setSource} count={phase === 'ready' ? rows.length : null} hours={hours} cloud={Boolean(cloud)} device={device} />
           </div>
@@ -180,7 +183,7 @@ export default function App({ cloud, account }) {
           onCaptureChange={id => setCaptureState(state => ({ id, revision: state.revision + 1 }))} />
         {acquisition && (openedSessions || workView === 'sessions') && <Suspense fallback={<p className="rn-note" role="status">Memuat daftar sesi…</p>}>
           <SessionView hidden={workView !== 'sessions'} backend={acquisition} captureState={captureState} separator={settings.csvSeparator}
-            exportInvalid={settings.exportInvalid} onRuns={setRuns} />
+            exportInvalid={settings.exportInvalid} onRuns={setRuns} dayZero={dayZero} />
           {workView === 'sessions' && <ModelPanel dayZero={dayZero} />}
         </Suspense>}
 
@@ -202,7 +205,7 @@ export default function App({ cloud, account }) {
               {view === 'detail' && <ChannelList channel={channel} onChange={setChannel} data={data} />}
             </div>
           </section>
-          <ReadingLog key={`${source}:${hours}`} rows={rows} source={source} phase={phase} reload={reload} />
+          <ReadingLog key={`${source}:${hours}`} rows={rows} source={source} phase={phase} reload={reload} notes={dayZero.notes} />
         </div>
       </main>
       <Footer />

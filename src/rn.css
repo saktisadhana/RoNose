@@ -101,6 +101,10 @@ body { font-family: Manrope, 'Segoe UI', sans-serif; }
 .rn-day-zero { display: grid; gap: 4px; padding-top: 14px; border-top: 1px solid var(--line); }
 .rn-day-zero > * { margin: 0; }
 .rn-day-zero-result { color: var(--ink); font: 600 1rem/1.375rem var(--display); }
+.rn-observer-inline { gap: 8px; }
+.rn-observer-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.reading-observer { display: block; margin-top: 3px; font-size: .75rem; line-height: 1rem; color: var(--primary); }
+.rn-live-base { font-size: .75rem; font-weight: 400; color: var(--muted); }
 .rn-status-main { display: flex; gap: 24px; align-items: flex-start; }
 .rn-scale { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; flex: none; }
 .rn-scale li { display: flex; flex-direction: column; align-items: center; gap: 8px; }
@@ -217,6 +221,11 @@ body { font-family: Manrope, 'Segoe UI', sans-serif; }
 .rn-button[data-tone='ink']:hover:not(:disabled) { background: color-mix(in srgb, var(--ink), var(--surface) 18%); }
 .rn-button:disabled, .rn-button[aria-disabled='true'] { opacity: .45; cursor: not-allowed; }
 .rn-button[data-tone='ink']:is(:disabled, [aria-disabled='true']) { opacity: .3; }
+.rn-button[data-tone='danger'] { background: var(--mold-container); color: var(--danger); }
+.rn-button[data-tone='danger']:hover:not(:disabled) { background: color-mix(in srgb, var(--mold-container), var(--danger) 14%); }
+.rn-button[data-tone='danger']:disabled { opacity: .5; }
+.rn-delete-run { display: grid; gap: 12px; padding: 16px 18px; border-radius: 18px; box-shadow: inset 0 0 0 1px var(--danger); }
+.rn-delete-run > p { margin: 0; color: var(--ink); }
 
 /* Chip fase */
 .rn-phase-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 7px 12px; flex: none; border-radius: 10px; background: var(--ink); color: var(--surface); font-size: .75rem; line-height: 1rem; font-weight: 700; white-space: nowrap; }
@@ -374,8 +383,14 @@ body { font-family: Manrope, 'Segoe UI', sans-serif; }
 .rn-model-score { display: flex; align-items: center; gap: 10px; }
 .rn-model-score > span[aria-hidden] { flex: 1; max-width: 12rem; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .rn-model-score i { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
+.rn-model-sub { display: grid; gap: 12px; min-width: 0; padding-top: 16px; border-top: 1px solid var(--line); }
+.rn-model-sub > * { margin: 0; min-width: 0; }
+.rn-model-sub .rn-card-title { white-space: normal; overflow-wrap: anywhere; }
 .rn-session-table strong { display: block; }
 .rn-cell-note { display: block; margin-top: 4px; font-size: .75rem; line-height: 1.0625rem; font-weight: 400; color: var(--muted); }
+.rn-cell-note[data-tone='ok'] { color: var(--primary); font-weight: 600; }
+.rn-cell-note[data-tone='warn'] { color: var(--classification-warning); font-weight: 600; }
+.rn-cell-note[data-tone='info'] { color: var(--ink); }
 .rn-session-pick { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--ink); white-space: nowrap; }
 .rn-session-pick:hover { background: var(--container); }
 .rn-session-pick[aria-current] { border-color: transparent; background: var(--container); }

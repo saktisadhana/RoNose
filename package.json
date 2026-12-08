@@ -1,7 +1,7 @@
 {
   "name": "ronose-dashboard",
-  "version": "1.0.0",
-  "release": "Model Otomatis",
+  "version": "1.1.0",
+  "release": "Model 3 Kelas, Hapus Sesi & Cek Baseline",
   "private": true,
   "type": "module",
   "scripts": {

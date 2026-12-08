@@ -11,7 +11,7 @@ function StatusChip({ status }) {
   return <span className="rn-status-chip" data-tone={tone}>{icon && <Icon name={icon} size={16} />}{status ?? 'Belum diklasifikasi'}</span>;
 }
 
-export default function ReadingLog({ rows, source, phase, reload }) {
+export default function ReadingLog({ rows, source, phase, reload, notes = {} }) {
   const [expanded, setExpanded] = useState(false);
   const newestFirst = rows.toReversed();
   const shown = expanded ? newestFirst : newestFirst.slice(0, previewCount);
@@ -32,30 +32,36 @@ export default function ReadingLog({ rows, source, phase, reload }) {
           <div className="rn-table-wrap table-scroll" role="region" aria-label="Tabel pembacaan sensor, dapat digulir" tabIndex={0}>
             <table className="rn-table">
               <caption className="visually-hidden">Pembacaan mentah. Satuan ditampilkan untuk tiap rekaman.</caption>
-              <thead><tr><th scope="col">Waktu (WIB)</th><th scope="col">{source === 'device' ? 'Sampel / perangkat' : 'Perangkat'}</th><th scope="col">Status sampel</th>{sensors.map(({ key, name }) => <th className="numeric" key={key} scope="col">{name}</th>)}</tr></thead>
+              <thead><tr><th scope="col">Waktu (WIB)</th><th scope="col">{source === 'device' ? 'Sampel / perangkat' : 'Perangkat'}</th><th scope="col">{source === 'device' ? 'Status firmware' : 'Status sampel'}</th>{sensors.map(({ key, name }) => <th className="numeric" key={key} scope="col">{name}</th>)}</tr></thead>
               <tbody id="log-rows">
-                {shown.map(row => (
+                {shown.map(row => {
+                  const observer = source === 'device' && row.runId ? notes[row.runId]?.label : null;
+                  return (
                   <tr key={`${row.device}:${row.time}`}>
                     <th scope="row"><time dateTime={row.time}>{formatTime(row.time)}  {formatDate(row.time)}</time></th>
                     <td>{row.sampleId && <b className="numeric">{row.sampleId} · </b>}<span className="numeric">{row.device}</span>{row.condition && <small className="reading-phase">{row.condition} · Ulangan {row.trial}{row.storageDays != null && ` · ${formatStorage(row.storageDays)} disimpan`}</small>}</td>
-                    <td>{row.status ?? 'Belum diklasifikasi'}{row.phase && <small className="reading-phase">{row.phase === 'PURGE' ? 'Purge' : 'Sampling'} · Sesi {row.session} · {row.elapsed} dtk</small>}</td>
+                    <td>{row.status ?? 'Belum diklasifikasi'}{observer && <small className="reading-observer">Label pengamat: <b>{observer}</b></small>}{row.phase && <small className="reading-phase">{row.phase === 'PURGE' ? 'Purge' : 'Sampling'} · Sesi {row.session} · {row.elapsed} dtk</small>}</td>
                     {sensors.map(({ key }) => <td className="numeric" key={key}>{formatNumber(row[key])}{row[key] != null && <small className={unit(row) ? 'reading-unit' : 'visually-hidden'}>{unit(row) || ' ADC'}</small>}</td>)}
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
           <ul className="rn-log-cards" aria-label="Rekaman terbaru">
-            {shown.map(row => (
+            {shown.map(row => {
+              const observer = source === 'device' && row.runId ? notes[row.runId]?.label : null;
+              return (
               <li key={`${row.device}:${row.time}`} className="rn-log-card">
                 <div className="rn-log-card-head">
                   <time className="rn-data" dateTime={row.time}>{formatTime(row.time)} WIB · {formatDate(row.time)}</time>
                   <StatusChip status={row.status} />
                 </div>
-                {(row.sampleId || row.condition) && <p className="rn-note">{row.sampleId && <b className="numeric">{row.sampleId}</b>}{row.condition && ` ${row.condition} · Ulangan ${row.trial}`}</p>}
+                {(row.sampleId || row.condition || observer) && <p className="rn-note">{row.sampleId && <b className="numeric">{row.sampleId}</b>}{row.condition && ` ${row.condition} · Ulangan ${row.trial}`}{observer && <> · Pengamat: <b>{observer}</b></>}</p>}
                 <dl className="rn-log-values">{sensors.map(({ key, name }) => <div key={key}><dt>{name}</dt><dd className="numeric">{formatNumber(row[key])}{unit(row) && <small>{unit(row)}</small>}</dd></div>)}</dl>
               </li>
-            ))}
+              );
+            })}
           </ul>
           {rows.length > previewCount && <button className="rn-button rn-log-more" type="button" aria-expanded={expanded} aria-controls="log-rows" onClick={() => setExpanded(!expanded)}><Icon name="chevron" className={expanded ? 'rn-flip' : undefined} />{expanded ? 'Ringkas tabel' : `Lihat semua ${rows.length} rekaman`}</button>}
         </>
