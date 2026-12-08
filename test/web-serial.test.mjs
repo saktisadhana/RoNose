@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { decodeUsbLine, openUsbSession } from '../src/webSerial.mjs';
+import { readFileSync } from 'node:fs';
+import { currentFwBuild, decodeUsbLine, openUsbSession } from '../src/webSerial.mjs';
 
 const sample = 'CSV,7,Roti hari ke-2,3,60,PURGE,210,325,415,505,620,615,WASPADA';
 
@@ -214,4 +215,11 @@ test('V5 session requests config, sends sampling length, and confirms config wri
   await assert.rejects(session.stop(), /eksplorasi|V5/i).catch(() => {});
   await session.close();
   assert.deepEqual(commands, ['CONFIG_GET\n', 'CONFIG_SET 90 30 200 110\n', 'START 3 1 90\n', ...commands.slice(3)]);
+});
+
+test('firmware build tag matches across sketch, dashboard and bundled binary', () => {
+  const sketch = readFileSync(new URL('../firmware/roonose_usb/roonose_usb.ino', import.meta.url), 'utf8');
+  assert.equal(/FW_BUILD = "([^"]+)"/.exec(sketch)?.[1], currentFwBuild, 'bump FW_BUILD and currentFwBuild together');
+  const binary = readFileSync(new URL('../public/firmware/roonose-usb-v5.bin', import.meta.url));
+  assert.ok(binary.includes(currentFwBuild), 'rebuild public/firmware/roonose-usb-v5.bin after bumping FW_BUILD');
 });

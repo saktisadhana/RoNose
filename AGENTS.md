@@ -7,3 +7,10 @@ For monitoring work, start with `roonose-telemetry-ux`. Use Impeccable for layou
 The pinned skills and tool commands are documented in [Design skills setup](docs/design-skills.md). Hooks and external services are not required. A browser and state sweep are still required before claiming a UI passes.
 
 For Firebase work, load the applicable Google-maintained skills in `.hermes/skills/` or `.claude/skills/`: `firebase-basics`, `firebase-auth-basics`, `firebase-firestore`, and `firebase-hosting-basics`. Use `firestore-rules-creation` and `firebase-security-rules-auditor` for rule changes. Verify the target is `ronose-iot` before cloud writes; run emulator checks before deploying rules.
+
+## Versions
+
+Bump versions in the same change that ships the work, so anyone can tell what is live:
+
+- **Site:** every deploy changes `version` (semver) and `release` (short Indonesian name of the changes, e.g. `"Model 3 Kelas, Hapus Sesi & Cek Baseline"`) in `package.json`. The footer card and `/version.json` show both. Commit before deploying so the build stamp has no `+lokal`.
+- **Firmware:** any change to `firmware/roonose_usb/roonose_usb.ino` bumps `FW_BUILD` there and `currentFwBuild` in `src/webSerial.mjs` to the same value (`v5-<what changed>-<n>`), then rebuilds `public/firmware/roonose-usb-v5.bin` and its `manifest.json`. `test/web-serial.test.mjs` fails if the three disagree. Bump the site version too, because the site serves the new binary.

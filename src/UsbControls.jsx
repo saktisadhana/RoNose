@@ -598,7 +598,7 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
             ? 'Eksplorasi: berjalan sampai Anda menekan Hentikan sampling (paling lama 60 menit) dan tidak dinilai lengkap atau tidak lengkap.'
             : 'Dataset: durasi tetap, dinilai lengkap bila setiap detik sampling terekam. Purge berhenti saat sensor pulih.'}</p>}
           {oldFirmware && <Notice id="condition-note">Hari ke-5 sampai ke-7 memerlukan firmware RoNose USB V3.</Notice>}
-          {outdatedV5 && <Notice tone="warn">Firmware V5 di alat belum mengirim penanda build {currentFwBuild} (batas FRESH_MAX terbaru). Bila roti segar masih terbaca Berjamur, perbarui firmware di halaman Alat.</Notice>}
+          {outdatedV5 && <Notice tone="warn">Firmware V5 di alat belum versi terbaru ({currentFwBuild}). Perbarui firmware di halaman Alat dengan Bawaan situs.</Notice>}
           {driftedChannels.length > 0 && <Notice tone="warn">Bacaan saat ini bergeser dari baseline udara bersih ({driftedChannels.join(', ')}). Bila ruang uji masih kosong, tunggu sensor stabil lalu tekan Kalibrasi baseline sebelum memasukkan sampel.</Notice>}
           <div className="rn-usb-actions">
             {canStop && <button type="button" className="rn-button" data-tone="ink" disabled={pending === 'stop'} onClick={stopExploration}>{pending === 'stop' ? 'Menghentikan…' : 'Hentikan sampling'}</button>}
