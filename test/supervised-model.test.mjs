@@ -39,6 +39,9 @@ test('a labelled session without 60 s of sampling counts as labelled but not as 
   const runs = [makeRun('s1', 'K1', 'Roti hari ke-0', 't1'), makeRun('s2', 'K2', 'Roti hari ke-0', 't2')];
   const notes = { s1: { label: 'Segar' }, s2: { label: 'Segar' } };
   assert.deepEqual(supervisedProgress(runs, notes).counts.Segar, { samples: 2, runs: 2 });
+  // A session configured shorter than 60 s can never train, so progress leaves it out up front.
+  const brief = [{ ...runs[0], samplingSeconds: 30 }, runs[1]];
+  assert.deepEqual(supervisedProgress(brief, notes).counts.Segar, { samples: 1, runs: 1 });
   const rows = { s1: makeRows('K1', 's1', 100), s2: makeRows('K2', 's2', 100, 'Segar', 3) };
   const res = await trainSupervised(supervisedCandidates(runs, notes), notes, async id => rows[id]);
   assert.equal(res.outcome, 'short');

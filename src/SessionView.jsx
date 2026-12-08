@@ -15,6 +15,8 @@ const explored = run => run.mode === 'eksplorasi';
 const samplingCount = (run, count) => explored(run) ? `${count} detik` : `${count}/${run.samplingSeconds}`;
 const sessionClock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const group = run => JSON.stringify([run.sampleId, run.condition, run.trial]);
+// Phone cards are tall, so the list opens shorter there.
+const pageSize = () => matchMedia('(max-width: 760px)').matches ? 10 : 50;
 const filters = [['all', 'Semua'], ['valid', 'Valid'], ['invalid', 'Tidak valid'], ['unlabeled', 'Tanpa label']];
 const emptyNote = cleanNote();
 const isComplete = run => run.count && runState(run.count.sampling, run) === 'complete';
@@ -131,6 +133,7 @@ export default function SessionView({ backend, hidden, captureState, separator =
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
   const [packaging, setPackaging] = useState(false);
+  const [limit, setLimit] = useState(pageSize);
   const [undo, setUndo] = useState(null);
   const [picked, setPicked] = useState(() => new Set());
   const [batchBusy, setBatchBusy] = useState(false);
@@ -206,7 +209,9 @@ export default function SessionView({ backend, hidden, captureState, separator =
   }
   useEffect(() => () => clearTimeout(undoTimer.current), []);
 
-  const pickable = visible.filter(run => run.sampleId);
+  const shown = visible.slice(0, limit);
+  // Batch actions reach only rows on screen.
+  const pickable = shown.filter(run => run.sampleId);
   const chosen = pickable.filter(run => picked.has(run.id));
   function toggle(id, on) {
     setPicked(value => { const next = new Set(value); if (on) next.add(id); else next.delete(id); return next; });
@@ -263,7 +268,7 @@ export default function SessionView({ backend, hidden, captureState, separator =
                 <th scope="col"><span className="rn-th-legend">Label pengamat <LabelLegend /></span></th>
                 {['Catatan', 'Valid'].map(label => <th key={label} scope="col">{label}</th>)}
               </tr></thead>
-              <tbody>{visible.map(run => {
+              <tbody>{shown.map(run => {
                 const note = noteOf(run);
                 const name = `${run.sampleId ?? 'kontrol'} ${sessionClock.format(new Date(run.time))}`;
                 const state = run.count === null ? null : runState(run.count.sampling, run);
@@ -302,7 +307,9 @@ export default function SessionView({ backend, hidden, captureState, separator =
             <button type="button" className="rn-button" onClick={() => setPicked(new Set())}>Batal pilih</button>
           </div>}
           {!visible.length && <Notice>Tidak ada sesi yang cocok. Ubah pencarian atau saringan.</Notice>}
-          <p className="rn-note">{visible.length} dari {rows.length} sesi. {!current && 'Pilih waktu sesi untuk melihat data mentah dan ekspor CSV.'} Label, catatan, dan Valid tersimpan saat diubah; sesi tidak valid tidak masuk Paket dataset.<span className="session-scroll-note"> Geser tabel untuk melihat kolom lain.</span></p>
+          {visible.length > shown.length && <button type="button" className="rn-button rn-more" onClick={() => setLimit(value => value + pageSize())}>
+            Tampilkan {Math.min(pageSize(), visible.length - shown.length)} sesi lagi</button>}
+          <p className="rn-note">{shown.length} dari {rows.length} sesi ditampilkan. {!current && 'Pilih waktu sesi untuk melihat data mentah dan ekspor CSV.'} Label, catatan, dan Valid tersimpan saat diubah; sesi tidak valid tidak masuk Paket dataset.<span className="session-scroll-note"> Geser tabel untuk melihat kolom lain.</span></p>
         </>}
     </div>
     {undo && <div className="rn-snackbar" role="status"><p>{undo.text}</p><button type="button" className="rn-button" onClick={revert}>Batalkan</button></div>}

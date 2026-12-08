@@ -1,7 +1,7 @@
 {
   "name": "ronose-dashboard",
-  "version": "1.2.0",
-  "release": "Tab Model & Alur Pelatihan ML",
+  "version": "1.2.1",
+  "release": "Daftar Sesi Ringkas & Teks Model",
   "private": true,
   "type": "module",
   "scripts": {

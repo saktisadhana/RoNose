@@ -69,8 +69,8 @@ export default function ModelView({ dayZero }) {
           <p className="rn-note">Pilih Segar, Waspada, atau Berjamur di tab Sesi atau kartu Status.</p>
         </Step>
         <Step n={2} title="Sesi layak" state={stepState(1)}>
-          <p><b className="numeric">{eligible}</b> dari {labelled} dipakai</p>
-          <p className="rn-note">Roti tawar, sampling 60 detik, mode penelitian, tidak ditandai tidak valid.</p>
+          <p><b className="numeric">{eligible}</b> dari {labelled} layak</p>
+          <p className="rn-note">Roti tawar, mode Dataset, sampling 60 detik, tidak ditandai tidak valid. Dipakai setelah rotinya cukup di langkah 3.</p>
         </Step>
         <Step n={3} title={`${minSamplesPerClass} roti per label`} state={stepState(2)}>
           <ul className="rn-pipe-bars">

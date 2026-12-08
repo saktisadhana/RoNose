@@ -7,7 +7,7 @@ const featureCount = 6;
 const stdFloor = 50;
 
 const eligibleRun = (run, note) => run.mode !== 'eksplorasi' && isPlainBread(run.breadType)
-  && Boolean(run.sampleId) && classOrder.includes(note?.label) && !note.invalid;
+  && Boolean(run.sampleId) && (run.samplingSeconds ?? 60) >= 60 && classOrder.includes(note?.label) && !note.invalid;
 
 // Group usable plain-bread runs by (sampleId, condition), oldest first, so repeating the same
 // loaf on the same observation day cannot outweigh other loaves.

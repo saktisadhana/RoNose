@@ -895,6 +895,7 @@ a.rn-model-chip:hover { background: var(--container-high); }
 .rn-batch .rn-select select { min-height: 44px; }
 .rn-snackbar { position: fixed; z-index: 45; inset: auto 0 84px; width: fit-content; margin-inline: auto; display: flex; align-items: center; gap: 16px; max-width: calc(100vw - 32px); padding: 8px 8px 8px 18px; border-radius: 16px; background: var(--ink); color: var(--surface); box-shadow: 0 10px 30px rgb(0 0 0 / .28); }
 .rn-snackbar p { margin: 0; font-size: .875rem; font-weight: 600; }
+.rn-more { align-self: center; }
 .rn-ml-hint { margin: 0; }
 .rn-ml-hint[data-tone='warn'] { padding: 10px 14px; border-radius: 12px; background: var(--warn-container); color: var(--classification-warning); font-weight: 600; }
 
@@ -915,18 +916,20 @@ a.rn-model-chip:hover { background: var(--container-high); }
   .rn-model-pill { bottom: 12px; max-width: calc(100vw - 24px); }
   .rn-snackbar { bottom: 72px; }
   /* Session table becomes one card per session: label first, then what explains it. */
-  .rn-session-scroll { overflow: visible; }
+  .rn-session-scroll { overflow: visible; padding: 0; background: transparent; }
   .rn-session-table { min-width: 0; white-space: normal; }
   .rn-session-table thead { display: none; }
   .rn-session-table, .rn-session-table tbody { display: block; }
-  .rn-session-table tbody tr { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 12px; margin-bottom: 12px; padding: 14px 14px 14px 48px; border-radius: 18px; background: var(--surface); }
+  .rn-session-table tbody tr { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 4px 12px; margin-bottom: 12px; padding: 14px 14px 14px 48px; border-radius: 18px; background: var(--surface); }
   .rn-session-table tbody tr > * { display: block; padding: 4px 0; border: 0 !important; background: transparent !important; border-radius: 0 !important; }
   .rn-session-table tbody tr > [data-label]::before { content: attr(data-label); display: block; margin-bottom: 2px; font-size: .75rem; font-weight: 700; color: var(--muted); }
   .rn-session-table .rn-pick-col { position: absolute; left: 14px; top: 18px; width: auto; padding: 0 !important; }
   .rn-session-table [data-label='Label pengamat'] { grid-column: 1 / -1; order: -1; }
   .rn-session-table [data-label='Waktu'] { order: -2; grid-column: 1 / -1; }
-  .rn-session-table [data-label='Catatan'] { grid-column: 1 / -1; }
-  .rn-session-table [data-label='Catatan'] .rn-note-input { width: 100%; }
+  .rn-session-table [data-label='Catatan'] .rn-note-input { width: 100%; min-width: 0; }
+  /* These cells say what they are, so their captions only add height. */
+  .rn-session-table tbody tr > :is([data-label='Waktu'], [data-label='Sampel'], [data-label='Kondisi'], [data-label='Kelengkapan'], [data-label='Catatan'], [data-label='Valid'])::before { content: none; }
+  .rn-session-list .session-scroll-note { display: none; }
   .rn-session-table tr[data-selected='true'] { background: var(--secondary-container); }
   .rn-session-table tr[data-picked] { box-shadow: inset 0 0 0 2px var(--primary); }
 }
