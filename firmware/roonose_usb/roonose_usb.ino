@@ -121,11 +121,23 @@ void finishRun(bool clean) {
   phase = READY;
 }
 
+// Status limits from day-0 fresh bread (8 Dec 2026, samples K1-K5).
+// FRESH_MAX = highest value/clean-air-baseline ratio seen with fresh bread,
+// order MQ-2, MQ-3, MQ-4, MQ-5, MQ-8, MQ-9. Fresh bread stays SEGAR.
+// WASPADA/BERJAMUR factors are provisional: retune them once moldy-bread data exists.
+constexpr float FRESH_MAX[6] = {1.80f, 1.67f, 4.40f, 4.20f, 1.86f, 1.14f};
+constexpr float WARN_FACTOR = 1.10f, MOLD_FACTOR = 1.25f;
+constexpr int WARN_MIN_SENSORS = 2, MOLD_MIN_SENSORS = 3;
+
 const char* classification() {
-  int raised = 0;
-  for (int i = 0; i < 6; i++) if (values[i] / baseline[i] > 1.15f) raised++;
-  if (raised >= 3) return "BERJAMUR";
-  return values[1] / baseline[1] > 1.15f ? "WASPADA" : "SEGAR";
+  int warn = 0, mold = 0;
+  for (int i = 0; i < 6; i++) {
+    const float ratio = values[i] / baseline[i];
+    if (ratio > FRESH_MAX[i] * WARN_FACTOR) warn++;
+    if (ratio > FRESH_MAX[i] * MOLD_FACTOR) mold++;
+  }
+  if (mold >= MOLD_MIN_SENSORS) return "BERJAMUR";
+  return warn >= WARN_MIN_SENSORS ? "WASPADA" : "SEGAR";
 }
 
 void printValues() {
