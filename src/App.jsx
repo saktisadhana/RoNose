@@ -4,6 +4,8 @@ import ReadingLog from './ReadingLog.jsx';
 import UsbControls from './UsbControls.jsx';
 import SessionView from './SessionView.jsx';
 import SettingsPage from './SettingsPage.jsx';
+import SessionQueue from './SessionQueue.jsx';
+import { useQueue } from './useQueue.js';
 import { CursorCard, PhaseCard, SourceCard, StatusCard } from './MonitoringCards.jsx';
 import { CardHead, Footer, Icon, IconButton, Navigation, Pills } from './rn.jsx';
 import { formatNumber, prepareComparison, prepareSignal, sensors } from './readings.mjs';
@@ -59,6 +61,9 @@ export default function App({ cloud, account }) {
   const [requestedMode, setMode] = useState('delta');
   const [picked, setPicked] = useState(null);
   const [device, setDevice] = useState(null);
+  const [runs, setRuns] = useState(null);
+  const [fill, setFill] = useState(null);
+  const queue = useQueue(acquisition);
   const trendHeading = useRef(null);
   const { phase, data, exportUrl, reload, refreshFailed } = useReadings(source, hours, cloud);
   const rows = data?.rows ?? [];
@@ -141,10 +146,14 @@ export default function App({ cloud, account }) {
           {data?.truncated && <p className="rn-note" role="status">Batas jumlah rekaman tercapai. Tampilan dan CSV hanya berisi rekaman terbaru pada rentang ini.</p>}
         </div>
 
+        {queue.enabled && <SessionQueue hidden={workView !== 'sessions'} queue={queue} runs={runs} controlEvery={settings.controlEvery}
+          breadTypes={settings.breadTypes} defaultBreadType={settings.breadType} canFill={!device?.row}
+          onFill={item => { setFill({ item }); requestAnimationFrame(() => document.getElementById('usb-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} />}
         <UsbControls hidden={workView === 'settings' || (monitoring && source !== 'device')} saveReading={cloud?.save} acquisition={acquisition}
-          defaultBreadType={settings.breadType} onDeviceChange={setDevice} settings={settings}
+          defaultBreadType={settings.breadType} onDeviceChange={setDevice} settings={settings} queue={queue.enabled ? queue : null} fill={fill}
           onCaptureChange={id => setCaptureState(state => ({ id, revision: state.revision + 1 }))} />
-        {acquisition && <SessionView hidden={workView !== 'sessions'} backend={acquisition} captureState={captureState} separator={settings.csvSeparator} />}
+        {acquisition && <SessionView hidden={workView !== 'sessions'} backend={acquisition} captureState={captureState} separator={settings.csvSeparator}
+          exportInvalid={settings.exportInvalid} onRuns={setRuns} />}
 
         <div hidden={!monitoring} className="rn-stack">
           <section className="rn-card rn-trend measurements" data-view={view} aria-labelledby="trend-heading" aria-busy={phase === 'loading'}>

@@ -58,7 +58,7 @@ with sync_playwright() as playwright:
         for method in ('Email', 'Nomor HP'):
             page.get_by_role('button', name=method, exact=True).click()
             assert page.evaluate('document.documentElement.scrollWidth') == width
-            assert all(control.bounding_box()['height'] >= 44 for control in page.locator('.auth-card :is(button,input):visible').all())
+            assert all(control.bounding_box()['height'] >= 44 for control in page.locator('.rn-auth-card :is(button,input):visible').all())
             if width in (390, 1440):
                 page.screenshot(path=OUT / f'roonose-auth-{method.replace(" ", "-")}-{width}.png')
     page.get_by_role('button', name='Email', exact=True).click()
@@ -178,7 +178,8 @@ with sync_playwright() as playwright:
         monitor.set_viewport_size({'width': width, 'height': 900})
         monitor.emulate_media(color_scheme=scheme)
         assert monitor.evaluate('document.documentElement.scrollWidth') == width
-        assert all(item.bounding_box()['height'] >= 44 for item in board.get_by_role('button').all())
+        small = [item.evaluate('e => e.outerHTML.slice(0, 90)') for item in board.get_by_role('button').all() if item.bounding_box()['height'] < 44]
+        assert not small, small
         if width in (390, 1440):
             board.screenshot(path=OUT / f'roonose-worksheet-{width}.png')
         if width == 390:
@@ -241,7 +242,7 @@ with sync_playwright() as playwright:
     popup.locator('#display-name-input').fill('RoNose browser test')
     popup.get_by_role('button', name='Sign in with Google.com').click()
     expect(dashboard).to_be_visible(timeout=12000)
-    expect(page.locator('.account-line')).to_contain_text(google_email)
+    expect(page.locator('.rn-account')).to_contain_text(google_email)
     assert not errors, errors
     print('PASS: emulated Google popup signs in a separate Firebase account')
     browser.close()
