@@ -32,6 +32,10 @@ For reserved IDs coupled to `getAfter()` rules, test overlapping allocations fro
 
 Before a cloud deploy, verify that Hosting, the registered Web App, and Firestore all belong to `ronose-iot`. After deploying, read back the live release and compare the served build and `/__/firebase/init.json` against the expected app. Verify production sign-in and Firestore separately from provider flags; an OAuth popup is not a completed Google sign-in, and emulator phone verification does not send real SMS.
 
+If another local build replaces `dist` after a Firebase release, verify the expected content-hashed entry and compare served files against the active Hosting version's file hashes, not the mutable working directory. The Hosting upload hashes cover gzip bytes; reproduce the upload's deterministic gzip parameters when hashing decompressed public responses.
+
+Test an offline outbox by cutting the browser connection during an in-flight serial write. Verify capture continues, queued frames stay separate from confirmations, and Firestore receives the same document IDs exactly once on reconnect.
+
 ## Verification
 
 - Exercise no data, loading, calibration, all three reported statuses, stale data, offline/reconnect, and error when supported. Include zero versus missing and valid data after a reconnect. Report states the implementation cannot represent yet.

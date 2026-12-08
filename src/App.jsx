@@ -2,24 +2,28 @@ import * as ToggleGroup from '@radix-ui/react-toggle-group';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import ReadingLog from './ReadingLog.jsx';
 import UsbControls from './UsbControls.jsx';
-import SessionView from './SessionView.jsx';
-import SettingsPage from './SettingsPage.jsx';
 import SessionQueue from './SessionQueue.jsx';
+import Background from './Background.jsx';
 import { useQueue } from './useQueue.js';
 import { CursorCard, PhaseCard, SourceCard, StatusCard } from './MonitoringCards.jsx';
 import { CardHead, Footer, Icon, IconButton, Navigation, Pills } from './rn.jsx';
 import { formatNumber, prepareComparison, prepareSignal, sensors } from './readings.mjs';
 import { downloadReadings } from './dataFormat.mjs';
 import { useReadings } from './useReadings.js';
-import { useSettings } from './useSettings.js';
+import { useMotion, useSettings } from './useSettings.js';
 
 const SignalPanel = lazy(() => import('./SignalPanel.jsx'));
+const SessionView = lazy(() => import('./SessionView.jsx'));
+const SettingsPage = lazy(() => import('./SettingsPage.jsx'));
+const ToolsPage = lazy(() => import('./ToolsPage.jsx'));
 const timeRanges = [['1', '1 jam'], ['6', '6 jam'], ['24', '24 jam']];
 const deviceTimeRanges = [['0.05', '3 menit'], ...timeRanges];
 const traceViews = [['compare', 'Enam kanal'], ['detail', 'Per kanal']];
-const workViews = [['monitoring', 'Monitoring'], ['sessions', 'Sesi']];
-const hashes = { sessions: '#sesi', settings: '#pengaturan' };
-const viewFromHash = (hash, acquisition) => hash === '#pengaturan' ? 'settings' : acquisition && hash === '#sesi' ? 'sessions' : 'monitoring';
+const workViews = [['monitoring', 'Monitoring'], ['sessions', 'Sesi'], ['tools', 'Alat']];
+const localViews = workViews.filter(([id]) => id !== 'sessions');
+const hashes = { sessions: '#sesi', settings: '#pengaturan', tools: '#alat' };
+const viewFromHash = (hash, acquisition) => hash === hashes.tools ? 'tools'
+  : hash === hashes.settings ? 'settings' : acquisition && hash === hashes.sessions ? 'sessions' : 'monitoring';
 
 function ChannelList({ channel, onChange, data }) {
   const rows = data?.rows ?? [];
@@ -50,6 +54,7 @@ function ChannelList({ channel, onChange, data }) {
 export default function App({ cloud, account }) {
   const acquisition = cloud?.acquisition;
   const { settings, save: saveSettings, status: settingsStatus } = useSettings(cloud);
+  const motion = useMotion(settings.motion);
   const [workView, setWorkView] = useState(() => viewFromHash(location.hash, acquisition));
   const [captureState, setCaptureState] = useState({ id: null, revision: 0 });
   const monitoring = workView === 'monitoring';
@@ -62,6 +67,8 @@ export default function App({ cloud, account }) {
   const [picked, setPicked] = useState(null);
   const [device, setDevice] = useState(null);
   const [runs, setRuns] = useState(null);
+  const [openedSessions, setOpenedSessions] = useState(false);
+  const [openedTools, setOpenedTools] = useState(false);
   const [fill, setFill] = useState(null);
   const queue = useQueue(acquisition);
   const trendHeading = useRef(null);
@@ -85,6 +92,11 @@ export default function App({ cloud, account }) {
     window.addEventListener('hashchange', syncView);
     return () => window.removeEventListener('hashchange', syncView);
   }, [acquisition]);
+
+  useEffect(() => {
+    if (workView === 'sessions') setOpenedSessions(true);
+    if (workView === 'tools') setOpenedTools(true);
+  }, [workView]);
 
   function downloadCsv() {
     downloadReadings(rows, `ronose-${source}-${hours === '0.05' ? '3menit' : `${hours}jam`}.csv`, settings.csvSeparator);
@@ -110,11 +122,12 @@ export default function App({ cloud, account }) {
 
   return (
     <>
+      <Background settings={settings} motion={motion} />
       <a className="skip-link" href="#utama">Ke konten utama</a>
       <Navigation actions={actions} />
       <main id="utama" className="rn-page">
         <div className="rn-top-row">
-          {acquisition && workView !== 'settings' && <Pills label="Ruang kerja" className="rn-work-nav" items={workViews} value={workView} onChange={changeWorkView} />}
+          {workView !== 'settings' && <Pills label="Ruang kerja" className="rn-work-nav" items={acquisition ? workViews : localViews} value={workView} onChange={changeWorkView} />}
           {workView === 'settings' && <button type="button" className="rn-button" onClick={() => changeWorkView('monitoring')}><Icon name="chevron" className="rn-back" />Kembali ke Monitoring</button>}
           {account && <div className="rn-account">
             <p><span className="rn-label">Riwayat akun</span> <b className="rn-data">{account.label}</b></p>
@@ -129,8 +142,13 @@ export default function App({ cloud, account }) {
         </div>}
         {workView === 'sessions' && <div className="rn-heading"><h1>Lembar Akuisisi</h1><p>Catat sampel, periksa kelengkapan sesi, dan ekspor bacaan sensor.</p></div>}
 
-        {workView === 'settings' && <SettingsPage settings={settings} save={saveSettings} status={settingsStatus} cloud={Boolean(cloud)} account={account} acquisition={acquisition}
-          device={device} onOpenDevice={() => { setSource('device'); changeWorkView(acquisition ? 'sessions' : 'monitoring'); }} />}
+        {workView === 'settings' && <Suspense fallback={<p className="rn-note" role="status">Memuat pengaturan…</p>}>
+          <SettingsPage settings={settings} save={saveSettings} status={settingsStatus} cloud={Boolean(cloud)} account={account} acquisition={acquisition}
+            device={device} onOpenDevice={() => { setSource('device'); changeWorkView(acquisition ? 'sessions' : 'monitoring'); }} />
+        </Suspense>}
+        {(openedTools || workView === 'tools') && <div hidden={workView !== 'tools'}><Suspense fallback={<p className="rn-note" role="status">Memuat halaman alat…</p>}>
+          <ToolsPage local={!cloud} deviceConnected={device != null && device.link !== 'closed'} />
+        </Suspense></div>}
 
         <div hidden={!monitoring} className="rn-stack">
           <p className="visually-hidden" role="status">{phase === 'loading' ? 'Memuat rekaman.' : phase === 'error' ? 'Rekaman gagal dimuat.' : source === 'demo' ? `${rows.length} rekaman simulasi dimuat.` : 'Tampilan perangkat.'}</p>
@@ -148,12 +166,14 @@ export default function App({ cloud, account }) {
 
         {queue.enabled && <SessionQueue hidden={workView !== 'sessions'} queue={queue} runs={runs} controlEvery={settings.controlEvery}
           breadTypes={settings.breadTypes} defaultBreadType={settings.breadType} canFill={!device?.row}
-          onFill={item => { setFill({ item }); requestAnimationFrame(() => document.getElementById('usb-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }} />}
-        <UsbControls hidden={workView === 'settings' || (monitoring && source !== 'device')} saveReading={cloud?.save} acquisition={acquisition}
+          onFill={item => { setFill({ item }); requestAnimationFrame(() => document.getElementById('usb-heading')?.scrollIntoView({ behavior: motion ? 'smooth' : 'auto', block: 'start' })); }} />}
+        <UsbControls hidden={workView !== 'sessions' && !(monitoring && source === 'device')} saveReading={cloud?.save} acquisition={acquisition} outbox={cloud?.outbox}
           defaultBreadType={settings.breadType} onDeviceChange={setDevice} settings={settings} queue={queue.enabled ? queue : null} fill={fill}
           onCaptureChange={id => setCaptureState(state => ({ id, revision: state.revision + 1 }))} />
-        {acquisition && <SessionView hidden={workView !== 'sessions'} backend={acquisition} captureState={captureState} separator={settings.csvSeparator}
-          exportInvalid={settings.exportInvalid} onRuns={setRuns} />}
+        {acquisition && (openedSessions || workView === 'sessions') && <Suspense fallback={<p className="rn-note" role="status">Memuat daftar sesi…</p>}>
+          <SessionView hidden={workView !== 'sessions'} backend={acquisition} captureState={captureState} separator={settings.csvSeparator}
+            exportInvalid={settings.exportInvalid} onRuns={setRuns} />
+        </Suspense>}
 
         <div hidden={!monitoring} className="rn-stack">
           <section className="rn-card rn-trend measurements" data-view={view} aria-labelledby="trend-heading" aria-busy={phase === 'loading'}>

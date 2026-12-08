@@ -5,6 +5,7 @@ import './material-theme.css';
 import '@fontsource-variable/bitcount-single';
 import './console.css';
 import './rn.css';
+import './motion.css';
 
 const CloudApp = lazy(() => import('./CloudApp.jsx'));
 const emulator = import.meta.env.DEV && import.meta.env.VITE_FIREBASE_EMULATOR === '1';

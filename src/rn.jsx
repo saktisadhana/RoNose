@@ -1,4 +1,5 @@
 import * as ToggleGroup from '@radix-ui/react-toggle-group';
+import { useLayoutEffect, useRef } from 'react';
 
 // Icons are the exported Figma assets, drawn as masks so they follow the theme color.
 const urls = import.meta.glob('./assets/rn/*.svg', { eager: true, query: '?url', import: 'default' });
@@ -20,9 +21,29 @@ export function CardHead({ icon = 'sampel', title, id, trailing, as: Tag = 'h2',
   return <div className={`rn-card-head ${className}`.trim()}>{label}{trailing}</div>;
 }
 
+// The ink indicator glides to the chosen pill; motion.css animates it, so it simply jumps when motion is off.
+function useGlide(value, count) {
+  const root = useRef(null);
+  useLayoutEffect(() => {
+    const element = root.current;
+    const place = () => {
+      const on = element.querySelector('[data-state="on"]');
+      element.style.setProperty('--glide-x', `${on?.offsetLeft ?? 0}px`);
+      element.style.setProperty('--glide-w', `${on?.offsetWidth ?? 0}px`);
+      element.toggleAttribute('data-glide', Boolean(on?.offsetWidth));
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [value, count]);
+  return root;
+}
+
 export function Pills({ label, items, value, onChange, tone, className = '', disabled = [] }) {
+  const root = useGlide(value, items.length);
   return (
-    <ToggleGroup.Root type="single" className={`rn-pills ${className}`.trim()} data-tone={tone} aria-label={label} value={value} onValueChange={next => next && onChange(next)}>
+    <ToggleGroup.Root ref={root} type="single" className={`rn-pills ${className}`.trim()} data-tone={tone} aria-label={label} value={value} onValueChange={next => next && onChange(next)}>
       {items.map(([id, name]) => <ToggleGroup.Item className="rn-pill" key={id} value={id} disabled={disabled.includes(id)}>{name}</ToggleGroup.Item>)}
     </ToggleGroup.Root>
   );

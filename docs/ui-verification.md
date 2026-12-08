@@ -1,5 +1,14 @@
 # Dashboard verification
 
+## V5 laptop handoff and production release
+
+- Verified release `1796713206110000` (Hosting version `07ec01ab67ac8388`) and active ruleset `6e1b63f7-78da-4c4a-8bb9-a619c26d234c` in `ronose-iot`. Both domains serve `index-4zlmHf9q.js`; all 54 files match the release hashes. The Firebase bootstrap matches the registered web app. The manifest and firmware images return `Cache-Control: no-cache`. The Firebase CLI had no active login, so deployment used the authenticated Google Cloud REST path. The public sign-in screen loaded; authenticated production verification is pending user sign-in. Later local changes were not included in this release.
+- Build and Node suite: **38 passed**, no skips with the emulator; isolated Firestore rules: **4 passed**. Main JS: **378.38 kB** versus **414.13 kB** before splitting. Threads, SessionView, SettingsPage, ToolsPage, DatasetDialog and OperatorMode have separate chunks. Only Firestore still exceeds the 500 kB warning threshold.
+- Chrome: `check_v5_browser.py` (4 checks) and `check_firebase_browser.py` (5 checks) passed, as did the legacy V4 and Blynk checks. The V5 checks cover the queue, session filter, dataset dialog and Operator focus return. Browser sweeps included light/dark, reduced motion, widths 320/375/390/768/1440 and a 390×600 viewport.
+- `check_tools_browser.py`: unsupported browser state, lazy loader, rejected corrupt image, and verified images reaching a mocked port's connect step. Arduino CLI compiled the bundled source for ESP32-C3 (1,058,023 bytes, 80% of program space); `build_firmware_manifest.mjs --check` verified all four image offsets, sizes and SHA-256 values. The board was not flashed.
+- `check_warmup_outbox_browser.py`: V5 reported 41 seconds (and zero), cleared on phase change, timeout or disconnect; network loss during a write did not stall capture; 11 queued IDs were confirmed exactly once after reconnect.
+- `check_sample_photos_browser.py`: three MQ-5 run dots matched the mV table (20, 40, 60) and day medians; fake camera overlay, JPEG readback, permission fallback and track cleanup passed. Physical camera and real SMS were not tested. Impeccable returned no findings; the Anti-Slop scan flagged two placeholders backed by wrapping labels and four color dots, including indicators paired with text.
+
 ## USB V5: session length and exploration
 
 - In cloud mode with RoNose USB V5, the acquisition form offers **Jenis sesi** (Dataset or Eksplorasi). A dataset run takes **Durasi sampling (detik)** (10–600, prefilled from the board's `CONFIG`). An exploration run has no duration and ends only with **Hentikan sampling**. Local SQLite mode and V1–V4 keep the fixed 60 s run.

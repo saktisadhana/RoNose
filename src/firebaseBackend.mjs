@@ -159,54 +159,86 @@ async function withDeadline(promise, ms, message = 'Penyimpanan belum dikonfirma
 function outbox(uid, write) {
   const key = `ronose.outbox.${uid}`;
   let items = [];
-  try { items = JSON.parse(localStorage.getItem(key)) ?? []; } catch { items = []; }
+  try {
+    const stored = JSON.parse(localStorage.getItem(key));
+    if (Array.isArray(stored)) items = stored;
+  } catch { /* The outbox can still run in memory. */ }
   const listeners = new Set();
+  let timer;
   let flushing = false;
   let sent = 0;
+  const snapshot = () => ({ waiting: items.length, sent });
   const persist = () => {
     try { localStorage.setItem(key, JSON.stringify(items)); } catch { /* storage full: keep in memory */ }
-    for (const listener of listeners) listener({ waiting: items.length, sent });
+    for (const listener of listeners) listener(snapshot());
   };
   async function flush() {
-    if (flushing || !items.length || !navigator.onLine) return;
+    if (flushing) return;
     flushing = true;
     try {
-      while (items.length) {
-        try { await write(items[0]); sent++; }
+      while (items.length && listeners.size && navigator.onLine) {
+        const item = items[0];
+        let confirmed = false;
+        try { await write(item); confirmed = true; sent++; }
         catch (error) { if (error.code !== 'permission-denied') break; }
         items.shift();
         persist();
+        item.settle?.(confirmed);
       }
     } finally { flushing = false; }
   }
-  const timer = setInterval(flush, 5000);
-  addEventListener('online', flush);
   return {
-    add(item) { items.push(item); persist(); },
-    subscribe(listener) { listeners.add(listener); listener({ waiting: items.length, sent }); return () => listeners.delete(listener); },
-    flush,
-    stop() { clearInterval(timer); removeEventListener('online', flush); },
+    hasWaiting: () => items.length > 0,
+    add(item, settle) {
+      items.push({ ...item, settle });
+      persist();
+      void flush(); // Reconnection may have happened before the write reached the outbox.
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      listener(snapshot());
+      if (listeners.size === 1) {
+        timer = setInterval(flush, 5000);
+        addEventListener('online', flush);
+        void flush();
+      }
+      return () => {
+        listeners.delete(listener);
+        if (!listeners.size) {
+          clearInterval(timer);
+          removeEventListener('online', flush);
+        }
+      };
+    },
   };
 }
 
 export function firebaseReadings({ auth, db }, uid) {
   const readings = collection(db, 'users', uid, 'readings');
   const settingsRef = doc(db, 'users', uid, 'settings', 'app');
+  const inFlight = new Map();
 
-  async function writeReading({ id, payload }) {
+  async function commitReading({ id, payload }) {
     if (auth.currentUser?.uid !== uid) throw Error('Akun sudah berubah');
     const data = { ...payload, time: Timestamp.fromDate(new Date(payload.time)) };
     const ref = doc(readings, id);
     try {
-      await withDeadline(setDoc(ref, { ...data, storedAt: serverTimestamp() }), 4000);
+      await setDoc(ref, { ...data, storedAt: serverTimestamp() });
     } catch (error) {
-      const saved = await withDeadline(getDocFromServer(ref), 2500).catch(() => null);
-      if (!saved?.exists() || saved.metadata.hasPendingWrites) throw error;
+      if (error.code !== 'permission-denied') throw error;
+      const saved = await withDeadline(getDocFromServer(ref), 2500);
+      if (saved.metadata.hasPendingWrites) throw Error('Penyimpanan belum dikonfirmasi');
+      if (!saved.exists()) throw error;
       const stored = saved.data();
       if (!Object.entries(data).every(([key, value]) => key === 'time' ? value.isEqual(stored.time) : stored[key] === value)) {
         throw Object.assign(Error('Data tersimpan berbeda untuk detik yang sama.'), { code: 'permission-denied' });
       }
     }
+  }
+  function writeReading(item) {
+    // Firestore can still confirm an SDK write after the foreground timeout.
+    if (!inFlight.has(item.id)) inFlight.set(item.id, commitReading(item).finally(() => inFlight.delete(item.id)));
+    return inFlight.get(item.id);
   }
   const pending = outbox(uid, writeReading);
 
@@ -239,19 +271,25 @@ export function firebaseReadings({ auth, db }, uid) {
       });
       return () => { clearTimeout(initialTimeout); unwatch(); };
     },
-    // Resolves 'saved' or 'queued'. A queued reading is retried with the same ID until Firestore confirms it.
-    async save({ time, device, unit, status, values, serial, sample, runId }) {
+    // Only queued writes call settle, after confirmation or permanent rejection.
+    async save({ time, device, unit, status, values, serial, sample, runId }, settle) {
       if (auth.currentUser?.uid !== uid) throw Error('Akun sudah berubah');
       const payload = { time, device, unit, status, ...values, ...serial,
         sampleId: sample?.id ?? null, breadType: sample?.breadType ?? null, storageDays: sample?.storageDays ?? null };
       if (runId) payload.runId = runId;
       const item = { id: runId ? `${runId}_${serial.elapsed}` : doc(readings).id, payload };
-      try { await writeReading(item); return 'saved'; }
-      catch (error) {
-        if (error.code === 'permission-denied') throw error;
-        pending.add(item);
-        return 'queued';
+      if (navigator.onLine && !pending.hasWaiting()) {
+        const watch = new AbortController();
+        const offline = new Promise((_, reject) => addEventListener('offline', () => reject(Error('Offline')), { signal: watch.signal }));
+        try {
+          await withDeadline(Promise.race([writeReading(item), offline]), 4000);
+          return 'saved';
+        } catch (error) {
+          if (error.code === 'permission-denied') throw error;
+        } finally { watch.abort(); }
       }
+      pending.add(item, settle);
+      return 'queued';
     },
   };
 }

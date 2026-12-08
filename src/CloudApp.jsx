@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GoogleAuthProvider, RecaptchaVerifier, createUserWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPhoneNumber, signInWithPopup, signOut } from 'firebase/auth';
 import App from './App.jsx';
+import Background from './Background.jsx';
 import { Notice } from './rn.jsx';
+import { localSettings } from './settings.mjs';
+import { useMotion } from './useSettings.js';
 import { firebaseReadings, startFirebase } from './firebaseBackend.mjs';
 import './firebase.css';
 
@@ -38,6 +41,8 @@ function SignIn({ auth, emulator }) {
   const captcha = useRef(null);
   const emailInput = useRef(null);
   const codeInput = useRef(null);
+  const [saved] = useState(() => localSettings.load());
+  const motion = useMotion(saved.motion);
 
   useEffect(() => { if (confirmation) codeInput.current?.focus(); }, [confirmation]);
 
@@ -75,7 +80,8 @@ function SignIn({ auth, emulator }) {
     });
   }
 
-  return (
+  return (<>
+    <Background settings={saved} motion={motion} />
     <main className="rn-auth" id="utama">
       <div className="rn-auth-card">
         <p className="rn-auth-brand"><span aria-hidden="true" />RoNose</p>
@@ -121,7 +127,7 @@ function SignIn({ auth, emulator }) {
         {error && <Notice tone="error" icon="berjamur" role="alert">{error}</Notice>}
       </div>
     </main>
-  );
+  </>);
 }
 
 function SignedIn({ services, user }) {

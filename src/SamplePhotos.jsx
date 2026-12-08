@@ -1,34 +1,59 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Icon, Notice } from './rn.jsx';
+import SampleCamera from './SampleCamera.jsx';
+import SampleTrend from './SampleTrend.jsx';
 import { compressPhoto } from './workbench.mjs';
+import './sample-photos.css';
 
 const day = condition => condition.replace('Roti ', '');
 
-// Picks a photo (camera on phones), shrinks it in the browser, and stores it with the sample.
-export function PhotoAdd({ backend, sampleId, condition, onAdded, className = '' }) {
+export function PhotoAdd({ backend, sampleId, condition, reference, onAdded, className = '' }) {
   const [state, setState] = useState(null);
+  const [camera, setCamera] = useState(false);
+  const [cameraError, setCameraError] = useState(false);
+  const fileInput = useRef(null);
+  const title = `Ambil foto ${day(condition)}`;
+  const busy = state === 'busy';
+  const closeCamera = useCallback(() => setCamera(false), []);
+  const cameraUnavailable = useCallback(() => {
+    setCamera(false);
+    setCameraError(true);
+    fileInput.current?.focus();
+  }, []);
 
-  async function pick(event) {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
+  async function save(source) {
+    if (!source || busy) return;
+    setCamera(false);
+    setCameraError(false);
     setState('busy');
     try {
-      const data = await compressPhoto(file);
+      const data = await compressPhoto(source);
       await backend.addPhoto({ sampleId, condition, data });
       setState('done');
       onAdded?.();
     } catch (error) {
-      setState({ error: error.message?.startsWith('Foto') ? error.message : 'Foto belum tersimpan. Coba lagi.' });
+      setState({ error: error?.message?.startsWith('Foto') ? error.message : 'Foto belum tersimpan. Coba lagi.' });
     }
   }
 
   return <div className={`rn-photo-add ${className}`.trim()}>
-    <label className="rn-button" data-busy={state === 'busy' || undefined}>
-      <input type="file" accept="image/*" capture="environment" disabled={state === 'busy'} onChange={pick} />
-      <Icon name="kamera" size={18} />{state === 'busy' ? 'Mengirim foto…' : `Ambil foto ${day(condition)}`}
+    {typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getUserMedia === 'function' && <button type="button" className="rn-button" data-tone="outline"
+      aria-haspopup="dialog" aria-disabled={busy} onClick={() => {
+        if (!busy) { setCameraError(false); setState(null); setCamera(true); }
+      }}><Icon name="kamera" size={18} />{title}</button>}
+    <label className="rn-button" data-busy={busy || undefined}>
+      <input ref={fileInput} type="file" accept="image/*" capture="environment" disabled={busy} onChange={event => {
+        const file = event.currentTarget.files?.[0];
+        event.currentTarget.value = '';
+        void save(file);
+      }} />
+      Pilih berkas foto
     </label>
+    {camera && <SampleCamera title={title} sampleId={sampleId} reference={reference} backend={backend}
+      onClose={closeCamera} onUnavailable={cameraUnavailable} onCapture={save} />}
+    {busy && <p className="rn-note" role="status">Mengirim foto…</p>}
     {state === 'done' && <p className="rn-note" role="status">Foto tersimpan untuk {sampleId}.</p>}
+    {cameraError && <p className="rn-note rn-photo-error" role="alert">Kamera tidak dapat dibuka. Gunakan Pilih berkas foto.</p>}
     {state?.error && <p className="rn-note rn-photo-error" role="alert">{state.error}</p>}
   </div>;
 }
@@ -49,7 +74,8 @@ export function SampleTimeline({ backend, sampleId, runs, notes, conditions, cur
   return <section className="rn-timeline" aria-labelledby="timeline-title">
     <div className="rn-timeline-head">
       <h4 id="timeline-title">Linimasa sampel · foto dan label pengamat</h4>
-      <PhotoAdd backend={backend} sampleId={sampleId} condition={current} onAdded={() => setRevision(value => value + 1)} />
+      <PhotoAdd backend={backend} sampleId={sampleId} condition={current} reference={list.at(-1) ?? null}
+        onAdded={() => setRevision(value => value + 1)} />
     </div>
     {photos?.error && <Notice tone="error" role="alert">Foto sampel gagal dimuat.</Notice>}
     <ol className="rn-timeline-days">
@@ -68,5 +94,6 @@ export function SampleTimeline({ backend, sampleId, runs, notes, conditions, cur
       })}
     </ol>
     {Array.isArray(photos) && <p className="rn-note">{list.length} foto untuk {sampleId}. Foto disimpan di Firestore akun, dikompres ke ±150 KB.</p>}
+    {backend.sampleReadings && <SampleTrend backend={backend} sampleId={sampleId} runs={runs} notes={notes} />}
   </section>;
 }

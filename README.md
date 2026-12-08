@@ -46,7 +46,7 @@ npm run dev
 
 Use Node.js 24 or later. Open `http://127.0.0.1:5173`. Vite serves both the React UI and the local API in development. `npm start` builds the UI and serves it with Express on `http://127.0.0.1:4180`. `npm test` builds the site and runs the Node checks.
 
-**Simulasi** uses seeded ADC data. Locally, **Perangkat** checks for new device records every two seconds. It opens on a three-minute window to fit the two-minute sampling/purge run. Hourly ranges are available for longer history. The chart supports six-channel comparison and single-channel inspection. WIB is used on screen and UTC in storage and CSV. The selected range ends at the latest stored timestamp, not the wall clock.
+**Simulasi** uses seeded ADC data. Locally, **Perangkat** checks for new device records every two seconds. Select a longer window if a V5 session exceeds the three-minute default. The chart supports six-channel comparison and single-channel inspection. WIB is used on screen and UTC in storage and CSV. The selected range ends at the latest stored timestamp, not the wall clock.
 
 ## Connect `sketch_dec6c.ino`
 
@@ -67,28 +67,36 @@ The bridge stores readings in **mV**, with the computer's UTC receive time (the 
 
 Keep the Blynk firmware installed. On desktop Chrome or Edge, open the dashboard, choose **Perangkat → Mode USB → CSV Blynk lewat USB**, then connect the ESP32. Start the session in Blynk as usual. The dashboard saves the sampling and purge rows printed at 115200 baud under `ronose-blynk-usb` (Firestore on Hosting, SQLite locally). It does not use a Blynk API token or send commands to the device. Sample ID and storage age are not present in the legacy CSV. Close Arduino Serial Monitor and the Python bridge before connecting the browser.
 
-## Compile and upload a local sketch
+## Install packaged firmware or upload a local sketch
 
-On the lab computer, run `python scripts/firmware_uploader.py` with Python/Tk and Arduino IDE or Arduino CLI installed. Install the ESP32 board core and the sketch's Arduino libraries first. Paste a single-file sketch or open a `.ino` file. Click **Kompilasi**, enter the ESP32's serial port, then explicitly confirm **Upload ke ESP32**. The app uses the ESP32-C3 target with USB CDC enabled and only reports upload success after Arduino CLI's verification succeeds. Multi-file sketches such as the repo's USB V4 should still be opened as a project in Arduino IDE. The sketch is not sent to Firebase. Close the dashboard's USB connection before uploading.
+On desktop Chrome or Edge, open **Alat** (`#alat`) in Hosting or local mode. Close the dashboard's acquisition port and Arduino Serial Monitor. Select **Pasang firmware** and choose the ESP32-C3. The browser checks all four image sizes and SHA-256 digests before writing, then requests a hard reset. It does not erase the whole flash; it leaves NVS untouched on the RoNose partition layout. Installing firmware replaces the existing program. Do not disconnect while writing.
+
+For a custom single-file sketch, the local **Alat** page points to `python scripts/firmware_uploader.py`. It compiles locally and uploads only after explicit confirmation. Open a multi-file sketch as a project in Arduino IDE instead. The sketch is not sent to Firebase.
 
 ## Direct USB without Blynk
 
-Use the separate [RoNose USB V4 sketch](firmware/roonose_usb/roonose_usb.ino) with `device_wifi.h` in the same folder. Upload it to the ESP32-C3 with **Board: ESP32C3 Dev Module**, **USB CDC On Boot: Enabled**, and **Adafruit ADS1X15** installed. Flashing replaces the program on the board. V4 does not depend on Blynk, a token, or a Wi-Fi connection for USB acquisition. Leave the chamber empty for initial warm-up and automatic baseline calibration.
+Use the [RoNose USB V5 sketch](firmware/roonose_usb/roonose_usb.ino) with its local headers, or install the packaged build via **Alat**. For an Arduino build use **Board: ESP32C3 Dev Module**, **USB CDC On Boot: Enabled**, and **Adafruit ADS1X15**. USB acquisition does not depend on Blynk or on the ESP32 having Wi-Fi. Leave the chamber empty during warm-up and baseline calibration.
 
 Close the Python bridge and Arduino Serial Monitor so the browser can open the port. Open `http://127.0.0.1:5173` in desktop **Chrome or Edge**, choose **Perangkat → Sambungkan USB**, and select the board. Fill **ID sampel**, **Jenis roti**, **Kondisi pengamatan**, **Lama penyimpanan (hari)**, and **Ulangan ke-** while the instrument warms up. Storage duration is independent of the observation day. For the clean-air control, bread type and storage duration can stay blank.
 
 If the port opens but the dashboard waits for firmware, check the selected port and USB CDC setting. The Blynk sketch can open a serial port but does not announce a RoNose USB phase or accept web commands. The dashboard can identify Blynk if it receives the Blynk banner or legacy CSV header.
 
-Once the board reports **Siap**, you can click **Kalibrasi baseline** with the chamber empty (RoNose USB V2 or later), or start recording with **Mulai sesi**. Day 5 through day 7 require firmware V3. Idle readings in mV are not stored. Keep the tab and local server open through 60 seconds of sampling and 60 seconds of purge; the control card shows the board's phase and how many rows the server saved.
+Once the board reports **Siap**, you can click **Kalibrasi baseline** with the chamber empty (V2 or later), or choose **Mulai sesi**. Day 5 through day 7 require V3 or later. Idle live readings in mV are not stored. V5 dataset sampling is configurable from 10–600 seconds; purge follows minimum/maximum durations and a return-to-baseline threshold. Older managed firmware uses fixed timing. Keep the tab open until the confirmed count catches up. In cloud mode, readings waiting for a connection do not count as confirmed.
 
-- **Pump:** V4 drives the PCB's active-high GPIO10 relay during sampling only. It switches off for purge and has a separate 60-second cutoff. The dashboard reports the relay pin, not whether the pump is turning or producing airflow. Verify the first session on the bench before using this with a sample.
-- **Network:** While the tool is ready, choose **Atur Wi-Fi alat** and enter the SSID and password for a 2.4 GHz network. The browser sends credentials through the selected USB port. The ESP32 tests the connection before saving in local NVS, retaining the previous settings on failure. V4 does not upload directly over ESP32 Wi-Fi; continue using the USB-connected browser for cloud acquisition.
+- **Pump:** GPIO10 is driven during sampling only. V5 has an independent cutoff using the selected sampling duration (one-hour limit for exploration). The reported relay pin is not an airflow measurement. Verify pump behavior on the bench.
+- **Network:** In **Atur Wi-Fi alat**, the browser sends Wi-Fi settings only over the selected USB port. The ESP32 tests the connection before saving to NVS. Continue using the USB-connected browser for cloud acquisition.
 
-After a complete run, the form advances the numeric suffix (for example, `H201` to `H202`) and resets the repeat number to `1`. It never starts a run automatically or advances after an incomplete capture. **Siapkan ulangan** restores the previous sample's ID and details and prepares its next repeat. Review the editable ID and condition before starting. The suggested ID is local to the tab, not reserved across operators.
+In SQLite mode, the numeric suffix is only a local suggestion after a complete run. Cloud mode instead reserves sample IDs transactionally at **Mulai sesi**. Preparing a repeat never starts the device automatically.
 
 Rows from a session started in the tab get its sample fields in SQLite and CSV (`sampleId`, `breadType`, `storageDays`). Older rows remain unchanged. If the tab rejoins a run after it has started, it does not guess the sample ID.
 
-Web Serial needs permission from a user gesture and cannot open a USB device attached to a different computer. If the embedded preview cannot show the port chooser, open the same address in Chrome or Edge. The old Blynk sketch is still supported through the local Python bridge above, not through Firebase.
+Web Serial needs permission from a user gesture and cannot open a device attached to a different computer. If the embedded preview cannot show the port chooser, open the same address in Chrome or Edge. The Blynk sketch can be read via the opt-in browser mode or the local Python bridge; RoNose does not issue Blynk commands.
+
+### V5 USB protocol
+
+At 115200 baud, send one command per line: `START c t s` (condition `0` for control or `1`–`8` for observation day `0`–`7`, repeat `1`–`999`, sampling seconds `10`–`600`); `EXPLORE c t` for open-ended exploration with a one-hour cap; `STOP` to end exploration sampling and start purge. `CONFIG_GET` reads the current timing and `CONFIG_SET s min max recover` sets sampling seconds, purge minimum/maximum seconds and recovery threshold (% of baseline).
+
+The board reports `WARMUP,<seconds>` and `BASELINE,<mq2>,<mq3>,<mq4>,<mq5>,<mq8>,<mq9>` (mV). `DONE,<session>,<samplingSeconds>,<purgeSeconds>,<recovered>` reports that purge ended; `recovered` is `0` or `1`. These readings do not measure gas concentration or determine food safety.
 
 ### ESP32 compile on Windows
 
@@ -99,8 +107,11 @@ prelink='cmd /d /c call "{runtime.platform.path}/tools/configure_link_libs.cmd" 
 arduino-cli compile --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc \
   --build-property "recipe.hooks.linking.prelink.1.pattern=$prelink" \
   --build-property "recipe.hooks.linking.prelink.1.pattern.windows=$prelink" \
+  --output-dir firmware-build \
   firmware/roonose_usb
 ```
+
+Copy `firmware-build/roonose_usb.ino.bootloader.bin` as `public/firmware/bootloader.bin` (`0x0`), `roonose_usb.ino.partitions.bin` as `partitions.bin` (`0x8000`), the same ESP32 core's `tools/partitions/boot_app0.bin` as `boot_app0.bin` (`0xe000`), and `roonose_usb.ino.bin` as `roonose-usb-v5.bin` (`0x10000`). Do not substitute the merged image. Run `node scripts/build_firmware_manifest.mjs` to regenerate sizes and SHA-256, then run it again with `--check`. The manifest describes the DIO, 80 MHz, 4 MB build.
 
 ## Code map
 

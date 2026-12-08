@@ -117,4 +117,33 @@ with sync_playwright() as playwright:
     expect(board).to_contain_text('Semua detik sampling terekam.')
     assert not errors, errors
     print('PASS: Sesi lists the 12 s dataset run as complete and the exploration run without a completeness verdict')
+
+    page.get_by_role('button', name='Tambah kontrol').click()
+    expect(page.get_by_role('region', name='Antrean sesi')).to_contain_text('Kontrol · Udara bersih')
+    expect(board).to_contain_text('500 sesi terbaru')
+    board.get_by_role('radio', name='Valid', exact=True).click()
+    expect(dataset_row).to_be_visible()
+    page.get_by_role('button', name='Paket dataset').click()
+    dialog = page.get_by_role('dialog', name='Paket dataset')
+    expect(dialog).to_contain_text('1 sesi')
+    expect(dialog).to_contain_text('Sesi eksplorasi tidak pernah disertakan')
+    for width, height in [(320, 680), (390, 600), (768, 840), (1440, 900)]:
+        page.set_viewport_size({'width': width, 'height': height})
+        for theme in ['light', 'dark']:
+            page.emulate_media(color_scheme=theme)
+            assert page.evaluate('document.documentElement.scrollWidth === innerWidth'), (width, theme)
+            rect = dialog.bounding_box()
+            assert 0 <= rect['x'] and rect['x'] + rect['width'] <= width
+    dialog.get_by_role('button', name='Batal').click()
+    expect(dialog).to_have_count(0)
+    page.evaluate('emitUsb(["RONOSE_USB_V5,SIAP,OFF,UNSET"])')
+    operator = card.get_by_role('button', name='Mode operator')
+    operator.click()
+    panel = page.get_by_role('dialog', name='Masukkan sampel')
+    expect(panel).to_be_visible()
+    expect(panel.get_by_text('Siap', exact=True)).to_be_visible()
+    page.keyboard.press('Escape')
+    expect(operator).to_be_focused()
+    assert not errors, errors
+    print('PASS: session queue and filter, lazy dataset dialog at four widths in both themes, and Operator mode focus return')
     browser.close()

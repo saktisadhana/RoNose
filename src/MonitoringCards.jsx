@@ -104,7 +104,7 @@ const phaseOrder = { PEMANASAN: 0, KALIBRASI: 0, SIAP: 1, SAMPLING: 2, PURGE: 3 
 const segments = ['Kalibrasi', 'Siap', 'Sampling', 'Purge'];
 
 export function PhaseCard({ device }) {
-  const { row, sampling, purge } = device;
+  const { row, sampling, purge, warmup } = device;
   const current = phaseOrder[device.phase] ?? -1;
   const limit = row?.phase === 'SAMPLING' ? sampling : row?.phase === 'PURGE' ? purge : null;
   const share = row?.elapsed == null ? (current === 1 ? 1 : .5) : limit ? Math.min(row.elapsed / limit, 1) : .5;
@@ -117,18 +117,20 @@ export function PhaseCard({ device }) {
       </div>
       <div className="rn-phase-time">
         {row ? <p className="rn-phase-count"><b className="numeric">{row.elapsed ?? '–'}</b><span className="numeric">{limit ? `/${limit} ` : ''}detik {row.phase === 'PURGE' ? 'purge' : 'sampling'}</span></p>
-          : <p className="rn-phase-count"><b>{device.label}</b></p>}
+          : warmup != null ? <p className="rn-phase-count"><b className="numeric">{warmup}</b><span>detik pemanasan tersisa</span></p>
+            : <p className="rn-phase-count"><b>{device.label}</b></p>}
         <p className="rn-note">{row?.phase === 'SAMPLING' ? purge ? `Purge ${purge} detik setelah sampling selesai.` : 'Purge berhenti saat sensor pulih.' : device.instruction}</p>
       </div>
       <div className="rn-phase-steps">
         <ol aria-label="Urutan fase">
           {segments.map((name, i) => <li key={name} data-state={i < current ? 'done' : i === current ? 'now' : undefined} aria-current={i === current ? 'step' : undefined}
-            style={i === current ? { '--share': `${share * 100}%` } : undefined}><span aria-hidden="true" /><span>{name}</span></li>)}
+            style={i === current ? { '--share': `${share * 100}%` } : undefined}><span aria-hidden="true" /><span>{i === 0 && device.phase === 'PEMANASAN' ? 'Pemanasan' : name}</span></li>)}
         </ol>
       </div>
       <dl className="rn-phase-confirm">
         <div><dt>Tersimpan di server</dt><dd className="numeric">{device.saved ?? '–'}{device.saved != null && expected ? `/${expected}` : ''}</dd></div>
-        <div><dt>Belum dikonfirmasi</dt><dd className="numeric">{device.lost}</dd></div>
+        {device.waiting > 0 && <div><dt>Menunggu internet</dt><dd className="numeric">{device.waiting}</dd></div>}
+        {(!device.waiting || device.lost > 0) && <div><dt>Belum dikonfirmasi</dt><dd className="numeric">{device.lost}</dd></div>}
       </dl>
     </section>
   );

@@ -105,7 +105,7 @@ function BreadTypes({ settings, update }) {
 export default function SettingsPage({ settings, save, status, cloud, account, acquisition, device, onOpenDevice }) {
   const [result, setResult] = useState('');
   const [reset, setReset] = useState('');
-  const [steps, setSteps] = useState(false);
+
   const [current, setCurrent] = useState('akun');
   const [permission, setPermission] = useState(() => typeof Notification === 'undefined' ? 'unsupported' : Notification.permission);
   const pending = useRef(Promise.resolve());
@@ -187,18 +187,16 @@ export default function SettingsPage({ settings, save, status, cloud, account, a
               <span className="rn-set-inline">{device?.wifi && <span className="rn-set-value" data-tone={device.wifi === 'Tersambung' ? 'ok' : undefined}>{device.wifi}</span>}
                 <button type="button" className="rn-button" onClick={onOpenDevice}>Buka Kontrol akuisisi</button></span>
             </Row>
-            <Row name="Unggah sketch ke ESP32" note={steps ? null : 'Jalankan pengunggah lokal di komputer yang tersambung ke ESP32.'}>
-              <button type="button" className="rn-button" aria-expanded={steps} aria-controls="sketch-steps" onClick={() => setSteps(!steps)}>{steps ? 'Tutup langkah' : 'Lihat langkah'}</button>
+            <Row name="Firmware RoNose USB V5" note="Pasang firmware dari komputer yang tersambung ke ESP32.">
+              <a className="rn-button" href="#alat">Buka halaman Alat</a>
             </Row>
-            {steps && <ol className="rn-set-steps" id="sketch-steps">
-              <li>Di folder proyek, jalankan <code>python scripts/firmware_uploader.py</code>.</li>
-              <li>Tempel kode atau buka berkas .ino, lalu pilih port ESP32.</li>
-              <li>Kompilasi dan unggah dari aplikasi lokal. Kode tidak dikirim ke Firebase.</li>
-            </ol>}
           </Section>
 
           <Section id="tampilan" icon="info" title="Tampilan" note="Tampilan awal saat halaman Monitoring dibuka.">
             <Row name="Tema">{() => <Pills label="Tema" items={themes} value={settings.theme} onChange={value => update('theme', value)} />}</Row>
+            <Row name="Animasi latar" note="Dimatikan juga saat sistem meminta gerakan dikurangi.">
+              {id => <Switch checked={settings.motion !== 'off'} labelledBy={id} onChange={value => update('motion', value ? 'auto' : 'off')} />}
+            </Row>
             <Row name="Sumber data awal">{() => <Pills label="Sumber data awal" items={sources} value={settings.defaultSource} onChange={value => update('defaultSource', value)} />}</Row>
             <Row name="Tampilan jejak">{() => <Pills label="Tampilan jejak awal" items={views} value={settings.defaultView} onChange={value => update('defaultView', value)} />}</Row>
             <Row name="Rentang waktu perangkat">{() => <Pills label="Rentang waktu perangkat" items={ranges} value={settings.defaultRange} onChange={value => update('defaultRange', value)} />}</Row>

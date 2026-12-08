@@ -31,7 +31,8 @@ Manrope for headings, labels, and controls, sized to Material title, headline, b
 ## Motion
 
 - One 420 ms left-to-right sweep reveals stored geometry when the source, channel, window, or representation changes. The comparison reveal starts at the same time coordinate in every lane, even for a trace with gaps. Scrubbing moves only the time cursor and readouts. The sweep is not live acquisition.
-- A short classification ink transition and control feedback acknowledge the user's action. No scroll choreography or loops. Reduced-motion users get the full static plot and the same inspection controls.
+- A short classification ink transition and control feedback acknowledge the user's action. No scroll choreography.
+- User-approved interface motion lives in `src/motion.css`. The authored moment: opening a workspace settles its heading and cards into place (rise, blur-to-sharp, 640 ms expo-out, 70 ms stagger). Supporting feedback: the chosen-pill indicator glides, pressed controls dip to 97%, notices drop in, dialogs pop, phase progress fills, and the phase-chip dot breathes only while the board reports a live link. Sensor values never animate or count up. Everything is gated by `prefers-reduced-motion` and the Pengaturan "Animasi latar" switch (`<html data-motion>`). The user-approved Threads backdrop (React Bits, MIT + Commons Clause) is decorative, loads after idle, and stays outside the instrument bay. It is not loaded with reduced motion enabled or when `settings.motion === 'off'`. The static plot and the same inspection controls remain available.
 
 ## Do's and Don'ts
 

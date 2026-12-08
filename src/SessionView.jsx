@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { missingRanges, runState } from './acquisition.mjs';
 import { downloadReadings } from './dataFormat.mjs';
 import { formatDate, sensors } from './readings.mjs';
@@ -6,7 +6,7 @@ import { formatStorage, usbConditions } from './sampleMeta.mjs';
 import { Icon, Notice, Pills } from './rn.jsx';
 import { cleanNote, labels } from './workbench.mjs';
 import { SampleTimeline } from './SamplePhotos.jsx';
-import DatasetDialog from './DatasetDialog.jsx';
+const DatasetDialog = lazy(() => import('./DatasetDialog.jsx'));
 
 const stateLabels = { none: 'Tidak dimulai', partial: 'Tidak lengkap', complete: 'Lengkap', explore: 'Eksplorasi' };
 const explored = run => run.mode === 'eksplorasi';
@@ -167,7 +167,7 @@ export default function SessionView({ backend, hidden, captureState, separator =
   return <section hidden={hidden} className="rn-sessions" aria-labelledby="session-title" id="sesi">
     <div className="rn-card rn-session-list">
       <div className="rn-section-head">
-        <div className="rn-section-title"><h2 id="session-title">Daftar sesi</h2><p>100 sesi terbaru, berdasarkan waktu penetapan ID (WIB).</p></div>
+        <div className="rn-section-title"><h2 id="session-title">Daftar sesi</h2><p>500 sesi terbaru, berdasarkan waktu penetapan ID (WIB).</p></div>
         <div className="rn-section-actions">
           <button type="button" className="rn-button" onClick={() => setRequest(value => value + 1)}><Icon name="muat-ulang-18" size={18} />Muat ulang sesi</button>
           {backend.listNotes && <button type="button" className="rn-button" data-tone="ink" disabled={!rows?.length} onClick={() => setPackaging(true)}><Icon name="unduh" size={18} />Paket dataset</button>}
@@ -221,7 +221,9 @@ export default function SessionView({ backend, hidden, captureState, separator =
     </div>
     {current && <RunDetail key={current.id} run={current} backend={backend} revision={key} active={captureState.id === current.id} heading={detailHeading} separator={separator}
       notes={notes} sampleRuns={current.sampleId ? rows.filter(run => run.sampleId === current.sampleId) : []} />}
-    {backend.listNotes && <DatasetDialog open={packaging} onClose={() => setPackaging(false)} backend={backend} runs={visible} notes={notes} separator={separator}
-      exportInvalid={exportInvalid} filterLabel={filters.find(([id]) => id === filter)[1]} />}
+    {backend.listNotes && packaging && <Suspense fallback={<p className="rn-note" role="status">Memuat paket dataset…</p>}>
+      <DatasetDialog open onClose={() => setPackaging(false)} backend={backend} runs={visible} notes={notes} separator={separator}
+        exportInvalid={exportInvalid} filterLabel={filters.find(([id]) => id === filter)[1]} />
+    </Suspense>}
   </section>;
 }
