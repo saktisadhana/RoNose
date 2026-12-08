@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Icon, Notice } from './rn.jsx';
 
 const failures = {
   FAILED: 'Alat tidak tersambung. Periksa nama jaringan atau kata sandi Wi-Fi 2,4 GHz.',
@@ -26,22 +27,24 @@ export default function UsbWifiSettings({ ready, saving, configure }) {
     }
   }
 
-  return <div className="usb-wifi">
-    <button type="button" className="button quiet" aria-controls="usb-wifi-form" aria-expanded={open}
-      disabled={!ready && !open} onClick={() => { setOpen(!open); setMessage(null); }}>Atur Wi-Fi alat</button>
+  return <div className="rn-usb-wifi">
+    <button type="button" className="rn-usb-wifi-head" aria-controls="usb-wifi-form" aria-expanded={open}
+      disabled={!ready && !open} onClick={() => { setOpen(!open); setMessage(null); }}>
+      <Icon name="wifi" /><span className="rn-card-title">Atur Wi-Fi alat</span><Icon name="chevron" className={open ? 'rn-flip' : undefined} />
+    </button>
     <div id="usb-wifi-form" hidden={!open}>
       {open && <>
-        <p className="sample-note usb-calibration-note" id="usb-wifi-help">Gunakan jaringan 2,4 GHz. Kosongkan kata sandi hanya untuk jaringan terbuka. Pengaturan dikirim lewat USB dan disimpan di ESP32 setelah tersambung. Perekaman ke Firebase tetap lewat browser.</p>
+        <p className="rn-note" id="usb-wifi-help">Gunakan jaringan 2,4 GHz. Kosongkan kata sandi hanya untuk jaringan terbuka. Pengaturan dikirim lewat USB dan disimpan di ESP32 setelah tersambung. Perekaman ke Firebase tetap lewat browser.</p>
         <form onSubmit={submit} aria-describedby="usb-wifi-help">
-          <fieldset className="usb-form usb-wifi-fields" disabled={!ready} aria-label="Jaringan Wi-Fi alat">
-            <label>Nama jaringan (SSID)<input name="network" required maxLength={32} autoComplete="off" spellCheck={false} /></label>
-            <label>Kata sandi Wi-Fi<input type="password" name="wifiPassword" maxLength={63} autoComplete="new-password" /></label>
-            <button type="submit" className="button quiet">{saving ? 'Menyambungkan…' : 'Sambungkan dan simpan'}</button>
+          <fieldset className="rn-usb-wifi-fields" disabled={!ready} aria-label="Jaringan Wi-Fi alat">
+            <label className="rn-field"><span>Nama jaringan (SSID)</span><input className="numeric" name="network" required maxLength={32} autoComplete="off" spellCheck={false} /></label>
+            <label className="rn-field"><span>Kata sandi Wi-Fi</span><input className="numeric" type="password" name="wifiPassword" maxLength={63} autoComplete="new-password" /></label>
+            <button type="submit" className="rn-button" data-tone="outline">{saving ? 'Menyambungkan…' : 'Sambungkan dan simpan'}</button>
           </fieldset>
         </form>
-        {!ready && !saving && <p className="sample-note usb-calibration-note">Tunggu sampai fase alat Siap untuk mengubah Wi-Fi.</p>}
-        {saving && <p className="sample-note usb-calibration-note" role="status">Menunggu konfirmasi dari alat…</p>}
-        {message && <p role={message.error ? 'alert' : 'status'} className={message.error ? 'usb-error' : 'usb-receipt'}>{message.text}</p>}
+        {!ready && !saving && <Notice>Tunggu sampai fase alat Siap untuk mengubah Wi-Fi.</Notice>}
+        {saving && <p className="rn-note" role="status">Menunggu konfirmasi dari alat…</p>}
+        {message && <Notice tone={message.error ? 'error' : 'ok'} role={message.error ? 'alert' : 'status'}>{message.text}</Notice>}
       </>}
     </div>
   </div>;

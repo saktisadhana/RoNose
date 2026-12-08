@@ -1,8 +1,7 @@
-import * as ToggleGroup from '@radix-ui/react-toggle-group';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { CartesianGrid, Line, LineChart, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import ComparisonTimeline from './ComparisonTimeline.jsx';
-import { formatDate, formatNumber, formatTime, prepareComparison, prepareSignal } from './readings.mjs';
+import { formatDate, formatNumber, formatTime } from './readings.mjs';
 
 const preciseTime = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const stamp = time => `${formatDate(time)} ${preciseTime.format(time)} WIB`;
@@ -52,9 +51,9 @@ function Inspection({ signal, cursor, index, onSelect, unit, overview = false })
   return (
     <div className={`inspection${overview ? ' inspection-overview' : ''}`}>
       <div className="inspection-slider">
-        <label htmlFor="sample-cursor">Titik sampel <b className="numeric" aria-hidden="true">{index + 1}/{signal.points.length}</b></label>
-        <input id="sample-cursor" type="range" min="0" max={signal.points.length - 1} value={index} disabled={signal.points.length < 2} aria-valuetext={sampleValue} aria-describedby="sample-announcement" onFocus={() => setSliderFocused(true)} onBlur={() => setSliderFocused(false)} onChange={event => onSelect(Number(event.target.value))} />
-        <p id="sample-announcement" className="visually-hidden" aria-live={sliderFocused ? 'polite' : 'off'} aria-atomic="true">{sampleValue}{overview || delta == null ? '' : `, selisih ${signed(delta)} ΔADC`}</p>
+        <label htmlFor="detail-cursor">Titik sampel <b className="numeric" aria-hidden="true">{index + 1}/{signal.points.length}</b></label>
+        <input id="detail-cursor" type="range" min="0" max={signal.points.length - 1} value={index} disabled={signal.points.length < 2} aria-valuetext={sampleValue} aria-describedby="detail-announcement" onFocus={() => setSliderFocused(true)} onBlur={() => setSliderFocused(false)} onChange={event => onSelect(Number(event.target.value))} />
+        <p id="detail-announcement" className="visually-hidden" aria-live={sliderFocused ? 'polite' : 'off'} aria-atomic="true">{sampleValue}{overview || delta == null ? '' : `, selisih ${signed(delta)} ΔADC`}</p>
       </div>
       <dl className="inspection-values">
         <div><dt>Waktu (WIB)</dt><dd id="cursor-time" className="numeric"><time dateTime={new Date(cursor.time).toISOString()}>{preciseTime.format(cursor.time)}<small>{formatDate(cursor.time)}</small></time></dd></div>
@@ -88,19 +87,8 @@ function SignalFigure({ data, signal, sensor, index, onSelect }) {
   );
 }
 
-export default function SignalPanel({ data, phase, sensor, view, viewControl, onOpenSensor }) {
-  const [requestedMode, setMode] = useState('delta');
-  const [picked, setPicked] = useState(null);
-  const signal = useMemo(() => data && prepareSignal(data, sensor.key, requestedMode), [data, sensor.key, requestedMode]);
+export default function SignalPanel({ data, phase, sensor, view, signal, comparison, index, onSelect, onOpenSensor }) {
   const overview = view === 'compare';
-  const comparison = useMemo(() => overview && prepareComparison(data, requestedMode), [data, overview, requestedMode]);
-  const canCompare = overview ? comparison?.canCompare : signal?.baseline != null && signal.count > 0;
-  const mode = (overview ? comparison?.mode : signal?.mode) ?? 'raw';
-  const windowKey = data && `${data.source}:${data.hours}`;
-  const retained = picked?.windowKey === windowKey ? signal?.points.findIndex(point => point.time === picked.time) : -1;
-  const index = retained >= 0 ? retained : (signal?.points.length ?? 1) - 1;
-  const select = index => setPicked({ windowKey, time: signal.points[index].time });
-  const unit = data?.unit ?? 'ADC';
   let message;
   if (phase === 'loading') message = 'Membaca rekaman untuk grafik…';
   else if (phase === 'error') message = 'Grafik tidak tersedia. Muat ulang untuk mencoba lagi.';
@@ -108,25 +96,8 @@ export default function SignalPanel({ data, phase, sensor, view, viewControl, on
   else if (!signal) message = 'Rentang ini memuat beberapa perangkat atau satuan. Lihat pembacaan terpisah di riwayat.';
   else if (overview && !comparison?.domain) message = 'Tidak ada pembacaan dalam rentang ini. Ubah rentang untuk mencari rekaman lain.';
   else if (!overview && !signal.count) message = `Tidak ada nilai ${sensor.name} dalam rentang ini. Pilih kanal lain atau ubah rentang.`;
-
-  return (
-    <>
-      <div className="instrument-controls">
-        {viewControl}
-        <div className="signal-controls">
-          <span>Skala</span>
-          <ToggleGroup.Root type="single" value={mode} onValueChange={value => value && setMode(value)} className="choices scale-choices" aria-label="Skala grafik">
-            <ToggleGroup.Item value="raw" className="choice">{unit === 'mV' ? 'Tegangan (mV)' : 'ADC mentah'}</ToggleGroup.Item>
-            {unit !== 'mV' && <ToggleGroup.Item value="delta" className="choice" disabled={!canCompare}>Δ dari acuan</ToggleGroup.Item>}
-          </ToggleGroup.Root>
-        </div>
-      </div>
-      {message ? <p className="chart-message">{message}</p> : overview ? (
-        <>
-          <Inspection signal={signal} cursor={signal.points[index]} index={index} onSelect={select} unit={unit} overview />
-          <ComparisonTimeline data={data} comparison={comparison} index={index} onSelect={select} onOpenSensor={onOpenSensor} />
-        </>
-      ) : <SignalFigure data={data} signal={signal} sensor={sensor} index={index} onSelect={select} />}
-    </>
-  );
+  if (message) return <p className="chart-message">{message}</p>;
+  return overview
+    ? <ComparisonTimeline data={data} comparison={comparison} index={index} onSelect={onSelect} onOpenSensor={onOpenSensor} />
+    : <SignalFigure data={data} signal={signal} sensor={sensor} index={index} onSelect={onSelect} />;
 }

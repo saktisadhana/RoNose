@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { CardHead, Icon, Notice, PhaseChip } from './rn.jsx';
 import { sensors, formatNumber } from './readings.mjs';
 import { openUsbSession } from './webSerial.mjs';
 import { formatStorage, legacyUsbMaxCondition, nextSampleId, usbConditions, validSample } from './sampleMeta.mjs';
@@ -17,7 +18,15 @@ const phases = {
 const wifiLabels = { UNSET: 'Belum diatur', CONNECTING: 'Menyambungkan', CONNECTED: 'Tersambung', OFFLINE: 'Tidak tersambung' };
 const signalTimeout = 5_000;
 
-export default function UsbControls({ hidden, saveReading, acquisition, onCaptureChange }) {
+function Field({ label, children, className = '' }) {
+  return <label className={`rn-field ${className}`.trim()}><span>{label}</span>{children}</label>;
+}
+
+function Select({ children, ...props }) {
+  return <span className="rn-select"><select {...props}>{children}</select><Icon name="chevron" /></span>;
+}
+
+export default function UsbControls({ hidden, saveReading, acquisition, onCaptureChange, onDeviceChange, defaultBreadType = 'Roti tawar' }) {
   const session = useRef(null);
   const lastSignal = useRef(0);
   const mounted = useRef(false);
@@ -38,7 +47,7 @@ export default function UsbControls({ hidden, saveReading, acquisition, onCaptur
   const [series, setSeries] = useState(null);
   const [sampleOptions, setSampleOptions] = useState([]);
   const [catalogRevision, refreshCatalog] = useState(0);
-  const [breadType, setBreadType] = useState('Roti tawar');
+  const [breadType, setBreadType] = useState(defaultBreadType);
   const [storage, setStorage] = useState('');
   const [condition, setCondition] = useState('');
   const [trial, setTrial] = useState('1');
@@ -328,95 +337,129 @@ export default function UsbControls({ hidden, saveReading, acquisition, onCaptur
           ? 'Menyiapkan sesi di Firestore…' : pending
         ? 'Menunggu konfirmasi alat…' : phase === 'SIAP' && control
           ? 'Biarkan ruang uji kosong untuk sesi kontrol.' : phases[phase][1];
+  const chipLabel = isBlynk && link === 'open' ? phase ? 'Menerima CSV' : 'Menunggu CSV' : phaseLabel;
+  const baselineLabel = phase === 'KALIBRASI' ? 'Sedang diukur' : ['SIAP', 'SAMPLING', 'PURGE'].includes(phase) ? 'Siap' : '–';
+  const pumpLabel = !phase || !deviceStatus ? 'Tidak diketahui' : deviceStatus.pump ? 'Menyala' : 'Mati';
+  const device = {
+    link, phase, label: chipLabel, version, blynk: isBlynk, baseline: isBlynk ? null : baselineLabel,
+    pump: isV4 ? pumpLabel : null, wifi: isV4 ? wifiLabels[wifi] ?? 'Tidak diketahui' : null, locked: disconnectLocked,
+    row: activeRow && { phase: activeRow.phase, elapsed: activeRow.phase === 'SAMPLING' ? activeRow.elapsed + 1 : runPurgeStart === null ? null : activeRow.elapsed - runPurgeStart + 1 },
+    sampling: runSampling, purge: version < 5 ? defaultSampling : null, saved: activeCapture?.armed ? activeRow?.saved ?? activeCapture.saved : null,
+    lost: lostRows, sample: activeCapture?.armed ? activeCapture.sample.id ?? 'Kontrol' : null, instruction,
+  };
+  const deviceKey = JSON.stringify(device);
+  useEffect(() => { onDeviceChange?.(JSON.parse(deviceKey)); }, [deviceKey, onDeviceChange]);
+
+  const connectButton = supported && (link === 'open'
+    ? <button type="button" className="rn-button" data-tone="outline" aria-disabled={disconnectLocked} onClick={() => !disconnectLocked && void session.current?.close()}>Putuskan USB</button>
+    : <button type="button" className="rn-button" data-tone="ink" disabled={link === 'opening'} onClick={connect}><Icon name="usb" />Sambungkan USB</button>);
+  const headButton = link === 'open' && !isBlynk;
+  const side = !isBlynk && supported && (live && phase === 'SIAP' || isV4 || (version && !isV4));
+
   return (
-    <section className="usb-panel" aria-labelledby="usb-heading" hidden={hidden}>
-      <div className="section-title usb-title">
-        <div><h2 id="usb-heading">Kontrol akuisisi</h2><p role="status">{instruction}</p></div>
-        {supported && (link === 'open' ? <button type="button" className="button quiet" aria-disabled={disconnectLocked} onClick={() => !disconnectLocked && void session.current?.close()}>Putuskan USB</button> :
-          <button type="button" className="button quiet" disabled={link === 'opening'} onClick={connect}>Sambungkan USB</button>)}
+    <section className="rn-card rn-usb" aria-labelledby="usb-heading" hidden={hidden}>
+      <div className="rn-card-row rn-usb-head">
+        <CardHead icon="usb" title="Kontrol akuisisi" id="usb-heading" />
+        <PhaseChip phase={phase} link={link} label={chipLabel} blynk={isBlynk} />
+        {headButton && connectButton}
       </div>
-      {supported && <div className="usb-form usb-mode">
-        <label>Mode USB<select value={mode} disabled={link !== 'closed'} onChange={event => {
+      <p className="rn-usb-instruction" role="status">{instruction}</p>
+      {supported && !headButton && <div className="rn-usb-mode">
+        <Field label="Mode USB"><Select value={mode} disabled={link !== 'closed'} onChange={event => {
           setMode(event.target.value);
           setFault('');
           setReceipt(null);
         }}>
           <option value="roonose">RoNose USB (kontrol dari web)</option>
           <option value="blynk">CSV Blynk lewat USB</option>
-        </select></label>
+        </Select></Field>
+        {connectButton}
       </div>}
-      <dl className="usb-status">
+      {!supported && <Notice>Buka di Chrome atau Edge desktop untuk mengontrol ESP32 lewat USB.</Notice>}
+      {link !== 'closed' && !isBlynk && <dl className="usb-status rn-usb-status">
         <div><dt>Fase alat</dt><dd>{phaseLabel}</dd></div>
         <div><dt>{phase === 'PURGE' ? 'Status akhir sampling' : 'Status roti'}</dt><dd>{['SAMPLING', 'PURGE'].includes(phase) ? sampleStatus ?? '–' : '–'}</dd></div>
-        {!isBlynk && <div><dt>Baseline udara bersih</dt><dd>{phase === 'KALIBRASI' ? 'Sedang diukur' : ['SIAP', 'SAMPLING', 'PURGE'].includes(phase) ? 'Siap' : '–'}</dd></div>}
+        <div><dt>Baseline udara bersih</dt><dd>{baselineLabel}</dd></div>
         {isV4 && <>
-          <div><dt>Pompa (relay)</dt><dd>{!phase || !deviceStatus ? 'Tidak diketahui' : deviceStatus.pump ? 'Menyala' : 'Mati'}</dd></div>
+          <div><dt>Pompa (relay)</dt><dd>{pumpLabel}</dd></div>
           <div><dt>Wi-Fi alat</dt><dd>{wifiLabels[wifi] ?? 'Tidak diketahui'}</dd></div>
         </>}
         {activeRow && <div><dt>Detik {phase === 'PURGE' ? 'purge' : 'sampling'}</dt><dd className="numeric">{progress}</dd></div>}
-      </dl>
-      {activeCapture?.armed && <p className="usb-receipt"><b>{activeCapture.sample.id ?? 'Kontrol'}</b> · {activeCapture.condition} · Ulangan {activeCapture.trial} · {formatStorage(activeCapture.sample.storageDays)}{activeRow?.saved != null && ` · ${activeRow.saved} tersimpan`}</p>}
-      {activeRow && !activeCapture?.armed && <p className="usb-receipt">Sesi {activeRow.session} · Ulangan {activeRow.trial} · Tanpa ID sampel dari tab ini</p>}
-      {receipt && <p className="usb-receipt" role="status"><b>{receipt.sample.id ?? 'Kontrol'}</b> · Ulangan {receipt.trial} · {receipt.mode === 'eksplorasi' ? 'Sesi eksplorasi selesai' : receipt.complete ? 'Sesi selesai' : 'Rekaman tidak lengkap'}: {receipt.sampled}{receipt.mode === 'eksplorasi' ? '' : `/${receipt.samplingSeconds}`} detik sampling dan {receipt.saved - receipt.sampled} detik purge tersimpan.{receipt.complete && !acquisition && (receipt.nextId ? ` ID berikutnya: ${receipt.nextId}.` : ' Isi ID sampel berikutnya.')}</p>}
-      {fault && <p role="alert" className="usb-error">{fault}</p>}
-      {link === 'open' && !phase && !isBlynk && <p className="usb-receipt">{legacy
+      </dl>}
+      {fault && <Notice tone="error" role="alert">{fault}</Notice>}
+      {lostRows > 0 && <Notice tone="warn" role="status">{lostRows} pembacaan belum dikonfirmasi. {saveReading ? 'Periksa internet dan riwayat sebelum mengulang sesi.' : 'Biarkan situs dan server tetap terbuka selama sesi.'}</Notice>}
+      {link === 'open' && !phase && !isBlynk && <Notice tone={legacy ? 'warn' : 'info'}>{legacy
         ? 'Putuskan USB untuk mengganti mode. Untuk kontrol dari web, gunakan firmware RoNose USB V4.'
-        : 'Port USB terbuka, tetapi alat belum mengirim status. Cek port ESP32, firmware RoNose USB, dan USB CDC On Boot.'}</p>}
-      {isBlynk && <p className="usb-receipt">{blynkSaved} pembacaan tersimpan lewat USB pada sambungan terakhir. Mode ini tidak mengontrol alat atau menetapkan ID sampel.</p>}
-      {supported && !isBlynk && <>
-        {acquisition && <SampleSeries backend={acquisition} revision={catalogRevision} show={!control && !existing} busy={busy}
-          setSeries={setSeries} setSamples={setSampleOptions} />}
-        <form ref={form} onSubmit={event => event.preventDefault()}>
-          <fieldset className="usb-form" disabled={busy} aria-label="Data sampel untuk sesi berikutnya">
-            {!acquisition && <label>ID sampel<input required value={sampleId} maxLength={40} placeholder="H201" autoComplete="off" spellCheck={false} onChange={event => { setSampleId(event.target.value); setTrial('1'); }} /></label>}
-            {(!acquisition || (!control && !existing)) && <label>Jenis roti<input required={!control} value={breadType} maxLength={60} onChange={event => setBreadType(event.target.value)} /></label>}
-            <label>Kondisi pengamatan<select required value={condition} aria-describedby={oldFirmware ? 'condition-note' : undefined} onChange={event => {
-              const next = event.target.value;
-              if ((next === '0') !== control) { setBreadType(next === '0' ? '' : 'Roti tawar'); setStorage(''); }
-              setCondition(next);
-            }}>
-              <option value="">Pilih kondisi</option>{usbConditions.map((label, index) => <option key={label} value={index} disabled={oldFirmware && index > legacyUsbMaxCondition}>{label}</option>)}
-            </select></label>
-            {acquisition && !control && <label>Pilihan sampel<select value={sampleMode} onChange={event => {
-              setSampleMode(event.target.value);
-              setSampleId('');
-              setTrial('1');
-              if (event.target.value === 'existing') refreshCatalog(value => value + 1);
-            }}><option value="new">Sampel baru (ID otomatis)</option><option value="existing">Sampel yang ada</option></select></label>}
-            {existing && !control && <label>ID sampel<select required value={sampleId} onChange={event => { setSampleId(event.target.value); setTrial('1'); }}>
-              <option value="">{sampleOptions.length ? 'Pilih sampel' : 'Belum ada sampel'}</option>
-              {sampleOptions.map(item => <option key={item.id} value={item.id}>{item.id} · {item.breadType}</option>)}
-            </select></label>}
-            {(!acquisition || !control) && <label>Lama penyimpanan (hari)<input required={!control} type="number" min="0" max="10000" step="any" inputMode="decimal" value={storage} onChange={event => setStorage(event.target.value)} /></label>}
-            {timed && <label>Jenis sesi<select value={runMode} aria-describedby="run-mode-note" onChange={event => setRunMode(event.target.value)}>
-              <option value="dataset">Dataset</option><option value="eksplorasi">Eksplorasi</option>
-            </select></label>}
-            {timed && !exploring && <label>Durasi sampling (detik)<input required name="sampling" type="number" min="10" max="600" step="1" inputMode="numeric"
-              value={samplingInput} onChange={event => { samplingEdited.current = true; setSamplingInput(event.target.value); }} /></label>}
-            <label>Ulangan ke-<input required name="trial" type="number" min="1" max="999" step="1" value={trial} onChange={event => setTrial(event.target.value)} /></label>
-          </fieldset>
-        </form>
-        {timed && <p className="sample-note usb-calibration-note" id="run-mode-note">{exploring
-          ? 'Eksplorasi: berjalan sampai Anda menekan Hentikan sampling (paling lama 60 menit) dan tidak dinilai lengkap atau tidak lengkap.'
-          : 'Dataset: durasi tetap, dinilai lengkap bila setiap detik sampling terekam. Purge berhenti saat sensor pulih.'}</p>}
-        {oldFirmware && <p className="sample-note usb-calibration-note" id="condition-note">Hari ke-5 sampai ke-7 memerlukan firmware RoNose USB V3.</p>}
-        <div className="usb-actions">
-          {canStop && <button type="button" className="button export" disabled={pending === 'stop'} onClick={stopExploration}>{pending === 'stop' ? 'Menghentikan…' : 'Hentikan sampling'}</button>}
-          {!canStop && <button type="button" className="button export" aria-disabled={!ready || needsUpgrade || needsSeries} onClick={start}>{pending === 'reserve' ? 'Menyiapkan sesi…' : pending === 'start' ? 'Memulai…' : 'Mulai sesi'}</button>}
-          <button type="button" className="button quiet" aria-disabled={!ready || version < 2} aria-describedby="calibration-note" onClick={calibrate}>{pending === 'calibrate' ? 'Meminta kalibrasi…' : 'Kalibrasi baseline'}</button>
-          {acquisition ? receipt?.sample.id && (!receipt.complete || receipt.trial < 999) && <button type="button" className="button quiet" disabled={busy} onClick={prepareRepeat}>Ulangi sampel</button>
-            : receipt?.complete && receipt.trial < 999 && <button type="button" className="button quiet" disabled={busy} onClick={prepareRepeat}>Siapkan ulangan {receipt.trial + 1}</button>}
-        </div>
-        <p className="sample-note usb-calibration-note" id="calibration-note">{version === 1 ? 'Kalibrasi manual memerlukan firmware RoNose USB V2 atau lebih baru.' : 'Kosongkan ruang uji sebelum kalibrasi baseline.'}</p>
-        {isV4 && <UsbWifiSettings ready={ready} saving={savingWifi} configure={configureWifi} />}
-        {version && !isV4 && <p className="sample-note usb-calibration-note">Status pompa dan pengaturan Wi-Fi memerlukan RoNose USB V4 atau lebih baru.</p>}
+        : 'Port USB terbuka, tetapi alat belum mengirim status. Cek port ESP32, firmware RoNose USB, dan USB CDC On Boot.'}</Notice>}
+      {isBlynk && <>
+        <div className="rn-usb-count"><b className="numeric">{blynkSaved}</b><p>pembacaan tersimpan lewat USB pada sambungan terakhir.</p></div>
+        <Notice>Mode ini tidak mengontrol alat atau menetapkan ID sampel.</Notice>
       </>}
-      {live && phase === 'SIAP' && <div className="usb-live"><p>Bacaan USB sekarang (mV), belum disimpan</p><dl>{sensors.map(({ key, name }) => <div key={key}><dt>{name}</dt><dd className="numeric">{formatNumber(live[key])}</dd></div>)}</dl></div>}
-      {lostRows > 0 && <p role="status" className="usb-error">{lostRows} pembacaan belum dikonfirmasi. {saveReading ? 'Periksa internet dan riwayat sebelum mengulang sesi.' : 'Biarkan situs dan server tetap terbuka selama sesi.'}</p>}
-      {link === 'closed' && <details className="usb-firmware">
-        <summary>Unggah sketch ke ESP32</summary>
-        <p>Di komputer yang tersambung ke ESP32, jalankan <code>python scripts/firmware_uploader.py</code> dari folder proyek. Tempel kode atau buka berkas .ino, lalu kompilasi dan unggah dari aplikasi lokal. Kode tidak dikirim ke Firebase.</p>
-      </details>}
+      {supported && !isBlynk && <div className="rn-usb-body" data-side={side ? 'true' : undefined}>
+        <div className="rn-usb-main">
+          {activeCapture?.armed && <p className="rn-usb-active"><b className="numeric">{activeCapture.sample.id ?? 'Kontrol'}</b> · {activeCapture.condition} · Ulangan {activeCapture.trial}{activeCapture.sample.storageDays != null && ` · ${formatStorage(activeCapture.sample.storageDays)}`}{activeRow?.saved != null && ` · ${activeRow.saved} tersimpan`}</p>}
+          {activeRow && !activeCapture?.armed && <Notice>Sesi {activeRow.session} · Ulangan {activeRow.trial} · Tanpa ID sampel dari tab ini</Notice>}
+          {receipt && <Notice tone={receipt.complete || receipt.mode === 'eksplorasi' ? 'ok' : 'warn'} role="status" className="rn-usb-receipt"
+            action={(acquisition ? receipt.sample.id && (!receipt.complete || receipt.trial < 999) : receipt.complete && receipt.trial < 999)
+              && <button type="button" className="rn-button" disabled={busy} onClick={prepareRepeat}>{acquisition ? 'Ulangi sampel' : `Siapkan ulangan ${receipt.trial + 1}`}</button>}>
+            <b className="numeric">{receipt.sample.id ?? 'Kontrol'}</b> · Ulangan {receipt.trial} · {receipt.mode === 'eksplorasi' ? 'Sesi eksplorasi selesai' : receipt.complete ? 'Sesi selesai' : 'Rekaman tidak lengkap'}: {receipt.sampled}{receipt.mode === 'eksplorasi' ? '' : `/${receipt.samplingSeconds}`} detik sampling dan {receipt.saved - receipt.sampled} detik purge tersimpan.{receipt.complete && !acquisition && (receipt.nextId ? ` ID berikutnya: ${receipt.nextId}.` : ' Isi ID sampel berikutnya.')}
+          </Notice>}
+          {acquisition && <SampleSeries backend={acquisition} revision={catalogRevision} show={!control && !existing} busy={busy}
+            setSeries={setSeries} setSamples={setSampleOptions} />}
+          <form ref={form} onSubmit={event => event.preventDefault()}>
+            <fieldset className="rn-usb-form" disabled={busy} aria-label="Data sampel untuk sesi berikutnya">
+              {!acquisition && <Field label="ID sampel"><input required value={sampleId} maxLength={40} placeholder="H201" autoComplete="off" spellCheck={false} onChange={event => { setSampleId(event.target.value); setTrial('1'); }} /></Field>}
+              {(!acquisition || (!control && !existing)) && <Field label="Jenis roti"><input required={!control} value={breadType} maxLength={60} onChange={event => setBreadType(event.target.value)} /></Field>}
+              <Field label="Kondisi pengamatan" className="rn-field-wide"><Select required value={condition} aria-describedby={oldFirmware ? 'condition-note' : undefined} onChange={event => {
+                const next = event.target.value;
+                if ((next === '0') !== control) { setBreadType(next === '0' ? '' : defaultBreadType); setStorage(''); }
+                setCondition(next);
+              }}>
+                <option value="">Pilih kondisi</option>{usbConditions.map((label, index) => <option key={label} value={index} disabled={oldFirmware && index > legacyUsbMaxCondition}>{label}</option>)}
+              </Select></Field>
+              {acquisition && !control && <Field label="Pilihan sampel" className="rn-field-wide"><Select value={sampleMode} onChange={event => {
+                setSampleMode(event.target.value);
+                setSampleId('');
+                setTrial('1');
+                if (event.target.value === 'existing') refreshCatalog(value => value + 1);
+              }}><option value="new">Sampel baru (ID otomatis)</option><option value="existing">Sampel yang ada</option></Select></Field>}
+              {existing && !control && <Field label="ID sampel" className="rn-field-wide"><Select required value={sampleId} onChange={event => { setSampleId(event.target.value); setTrial('1'); }}>
+                <option value="">{sampleOptions.length ? 'Pilih sampel' : 'Belum ada sampel'}</option>
+                {sampleOptions.map(item => <option key={item.id} value={item.id}>{item.id} · {item.breadType}</option>)}
+              </Select></Field>}
+              {(!acquisition || !control) && <Field label="Lama penyimpanan (hari)"><input className="numeric" required={!control} type="number" min="0" max="10000" step="any" inputMode="decimal" value={storage} onChange={event => setStorage(event.target.value)} /></Field>}
+              {timed && <Field label="Jenis sesi"><Select value={runMode} aria-describedby="run-mode-note" onChange={event => setRunMode(event.target.value)}>
+                <option value="dataset">Dataset</option><option value="eksplorasi">Eksplorasi</option>
+              </Select></Field>}
+              {timed && !exploring && <Field label="Durasi sampling (detik)"><input className="numeric" required name="sampling" type="number" min="10" max="600" step="1" inputMode="numeric"
+                value={samplingInput} onChange={event => { samplingEdited.current = true; setSamplingInput(event.target.value); }} /></Field>}
+              <Field label="Ulangan ke-"><input className="numeric" required name="trial" type="number" min="1" max="999" step="1" value={trial} onChange={event => setTrial(event.target.value)} /></Field>
+            </fieldset>
+          </form>
+          {timed && <p className="rn-note" id="run-mode-note">{exploring
+            ? 'Eksplorasi: berjalan sampai Anda menekan Hentikan sampling (paling lama 60 menit) dan tidak dinilai lengkap atau tidak lengkap.'
+            : 'Dataset: durasi tetap, dinilai lengkap bila setiap detik sampling terekam. Purge berhenti saat sensor pulih.'}</p>}
+          {oldFirmware && <Notice id="condition-note">Hari ke-5 sampai ke-7 memerlukan firmware RoNose USB V3.</Notice>}
+          <div className="rn-usb-actions">
+            {canStop && <button type="button" className="rn-button" data-tone="ink" disabled={pending === 'stop'} onClick={stopExploration}>{pending === 'stop' ? 'Menghentikan…' : 'Hentikan sampling'}</button>}
+            {!canStop && <button type="button" className="rn-button" data-tone="ink" aria-disabled={!ready || needsUpgrade || needsSeries} onClick={start}><Icon name="mulai" />{pending === 'reserve' ? 'Menyiapkan sesi…' : pending === 'start' ? 'Memulai…' : 'Mulai sesi'}</button>}
+            <button type="button" className="rn-button" aria-disabled={!ready || version < 2} aria-describedby="calibration-note" onClick={calibrate}><Icon name="kalibrasi" />{pending === 'calibrate' ? 'Meminta kalibrasi…' : 'Kalibrasi baseline'}</button>
+            <p className="rn-note" id="calibration-note">{version === 1 ? 'Kalibrasi manual memerlukan firmware RoNose USB V2 atau lebih baru.' : 'Kosongkan ruang uji sebelum kalibrasi baseline.'}</p>
+          </div>
+          {link === 'closed' && <details className="rn-usb-firmware">
+            <summary><Icon name="chevron" />Unggah sketch ke ESP32</summary>
+            <p>Di komputer yang tersambung ke ESP32, jalankan <code>python scripts/firmware_uploader.py</code> dari folder proyek. Tempel kode atau buka berkas .ino, lalu kompilasi dan unggah dari aplikasi lokal. Kode tidak dikirim ke Firebase.</p>
+          </details>}
+        </div>
+        {side && <div className="rn-usb-side">
+          {live && phase === 'SIAP' && <div className="rn-usb-live">
+            <div className="rn-usb-live-head"><h3 className="rn-card-title">Bacaan USB sekarang</h3><span className="rn-data">mV · belum disimpan</span></div>
+            <dl>{sensors.map(({ key, name }) => <div key={key}><dt>{name}</dt><dd className="numeric">{formatNumber(live[key])}</dd></div>)}</dl>
+          </div>}
+          {isV4 && <UsbWifiSettings ready={ready} saving={savingWifi} configure={configureWifi} />}
+          {version && !isV4 && <Notice>Status pompa dan pengaturan Wi-Fi memerlukan RoNose USB V4 atau lebih baru.</Notice>}
+        </div>}
+      </div>}
     </section>
   );
 }

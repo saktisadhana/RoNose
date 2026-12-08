@@ -1,4 +1,3 @@
-import { ArrowRight } from '@phosphor-icons/react';
 import { useId, useMemo } from 'react';
 import { formatDate, formatNumber, formatTime } from './readings.mjs';
 
@@ -65,36 +64,40 @@ export default function ComparisonTimeline({ data, comparison, index, onSelect, 
     onSelect(nearest);
   }
 
+  const ticks = [0, 1, 2, 3, 4].map(step => start + (end - start) * step / 4);
+  const hasReference = channels.some(channel => channel.count && channel.baselineLine !== null);
+
   return (
     <figure className="comparison" aria-labelledby="comparison-caption">
       <figcaption id="comparison-caption" className="compare-caption">
-        <span>Skala tiap jejak: <b className="numeric">{valueLabel(domain[0])} sampai {valueLabel(domain[1])} {units}</b></span>
-        <span>{channels.some(channel => channel.count && channel.baselineLine !== null) ? <><i className="ref-key" aria-hidden="true" />Acuan udara bersih</> : data.unit === 'mV' ? 'USB tidak mengirim acuan' : 'Acuan belum tersedia'}</span>
+        <span className="numeric">Skala tiap jejak: {valueLabel(domain[0])} sampai {valueLabel(domain[1])} {units}</span>
+        <span>{hasReference ? <><i className="ref-key" aria-hidden="true" />Acuan udara bersih</> : data.unit === 'mV' ? 'USB tidak mengirim acuan' : 'Acuan belum tersedia'}</span>
       </figcaption>
-      <div className="compare-header" aria-hidden="true"><span>Kanal</span><span>Jejak terhadap waktu</span><span>{units} di kursor</span></div>
-      <div className="compare-lanes" key={`${mode}:${data.source}:${data.hours}`}>
-        {channels.map(channel => {
-          const { sensor, points, baseline, count } = channel;
-          const cursor = points[index];
-          const noReference = mode === 'delta' && baseline === null;
-          return (
-            <div className="compare-lane" key={sensor.key}>
-              <button type="button" className="lane-label" onClick={() => onOpenSensor(sensor.key)} aria-label={`Buka detail ${sensor.name}`}>
-                <strong className="numeric">{sensor.name}<ArrowRight size={13} aria-hidden="true" /></strong>
-                <span>{sensor.sensitivity}</span>
-              </button>
-              {count ? <TraceLane channel={channel} start={start} end={end} cursor={cursor} domain={domain} onPick={pickNearest} /> : (
-                <p className="lane-empty">{noReference ? 'Acuan belum tersedia' : 'Tidak ada pembacaan'}</p>
-              )}
-              <div className="lane-value">
-                <span className="visually-hidden">{sensor.name}: </span><strong className="numeric">{valueLabel(cursor.value)}</strong>
-                <span className={cursor.value == null ? undefined : 'visually-hidden'}>{cursor.value != null ? units : noReference ? 'Tanpa acuan' : 'Hilang'}</span>
+      <div className="compare-scope">
+        <div className="compare-header" aria-hidden="true"><span>Kanal</span><span>Jejak terhadap waktu</span><span>{units} di kursor</span></div>
+        <div className="compare-lanes" key={`${mode}:${data.source}:${data.hours}`}>
+          {channels.map(channel => {
+            const { sensor, points, baseline, count } = channel;
+            const cursor = points[index];
+            const noReference = mode === 'delta' && baseline === null;
+            return (
+              <div className="compare-lane" key={sensor.key}>
+                <button type="button" className="lane-label" onClick={() => onOpenSensor(sensor.key)} aria-label={`Buka detail ${sensor.name}`}>
+                  <strong>{sensor.name}</strong><span>{sensor.sensitivity}</span>
+                </button>
+                {count ? <TraceLane channel={channel} start={start} end={end} cursor={cursor} domain={domain} onPick={pickNearest} /> : (
+                  <p className="lane-empty">{noReference ? 'Acuan belum tersedia' : 'Tidak ada pembacaan'}</p>
+                )}
+                <div className="lane-value">
+                  <span className="visually-hidden">{sensor.name}: </span><strong>{valueLabel(cursor.value)}</strong>
+                  <span className={cursor.value == null ? undefined : 'visually-hidden'}>{cursor.value != null ? units : noReference ? 'Tanpa acuan' : 'Hilang'}</span>
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
+        <div className="compare-axis numeric"><span aria-hidden="true" /><div>{ticks.map((tick, i) => <span key={i}>{i === 0 && <span className="visually-hidden">Dari </span>}{i === 4 && <span className="visually-hidden">sampai </span>}{timeLabel(tick)}</span>)}</div><span>WIB</span></div>
       </div>
-      <div className="compare-axis"><div className="numeric"><span><span className="visually-hidden">Dari </span>{timeLabel(start)}</span><span><span className="visually-hidden">sampai </span>{timeLabel(end)}</span></div><span>WIB</span></div>
       <p className="compare-note">Kursor memilih waktu yang sama di semua kanal. Jeda pada garis menandai data yang tidak berurutan. {data.unit ?? 'ADC'} bukan konsentrasi gas.</p>
     </figure>
   );

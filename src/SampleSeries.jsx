@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { maxSeriesNumber } from './acquisition.mjs';
+import { Notice } from './rn.jsx';
 
 export default function SampleSeries({ backend, revision, show, busy, setSeries, setSamples }) {
   const [catalog, setCatalog] = useState(undefined);
@@ -35,25 +36,26 @@ export default function SampleSeries({ backend, revision, show, busy, setSeries,
     } finally { setSaving(false); }
   }
 
-  if (loadFailed) return <div className="usb-actions">
-    <p className="usb-error" role="alert">Seri dan sampel gagal dimuat.</p>
-    <button type="button" className="button quiet" disabled={busy} onClick={() => { setError(''); setLoadFailed(false); setRequest(n => n + 1); }}>Muat ulang pengaturan</button>
+  if (loadFailed) return <div className="rn-usb-series">
+    <Notice tone="error" role="alert">Seri dan sampel gagal dimuat.</Notice>
+    <button type="button" className="rn-button" disabled={busy} onClick={() => { setError(''); setLoadFailed(false); setRequest(n => n + 1); }}>Muat ulang pengaturan</button>
   </div>;
   if (!show) return null;
-  if (catalog === undefined) return <p className="usb-receipt" role="status">Memuat seri ID sampel…</p>;
-  if (catalog) return <p className="usb-receipt">{catalog.next <= maxSeriesNumber
-    ? <>Perkiraan ID berikutnya: <b className="numeric">{catalog.prefix}{catalog.next}</b>. ID ditetapkan saat Mulai sesi.</>
-    : 'Nomor seri habis. Pilih sampel tersimpan atau sesi kontrol.'}</p>;
-  return <form className="series-setup" onSubmit={submit}>
-    <p>Tentukan seri sekali untuk akun ini. Awalan H dan nomor awal 201 menghasilkan H201.</p>
-    <fieldset className="usb-form series-fields" disabled={busy || saving} aria-label="Seri ID sampel">
-      <label>Awalan ID<input name="prefix" required pattern="[A-Za-z]{1,8}" maxLength={8} autoComplete="off" spellCheck={false} /></label>
-      <label>Nomor awal<input name="next" required type="number" min="1" max={maxSeriesNumber} step="1" /></label>
-      <button type="submit" className="button quiet">{saving ? 'Menyimpan…' : 'Simpan seri'}</button>
+  if (catalog === undefined) return <Notice role="status">Memuat seri ID sampel…</Notice>;
+  if (catalog) return catalog.next <= maxSeriesNumber
+    ? <p className="rn-usb-next">Perkiraan ID berikutnya: <b className="numeric">{catalog.prefix}{catalog.next}</b>. ID ditetapkan saat Mulai sesi.</p>
+    : <Notice tone="warn">Nomor seri habis. Pilih sampel tersimpan atau sesi kontrol.</Notice>;
+  return <form className="rn-usb-series" onSubmit={submit}>
+    <p className="rn-label">Seri belum diatur</p>
+    <p className="rn-note">Tentukan seri sekali untuk akun ini. Awalan H dan nomor awal 201 menghasilkan H201.</p>
+    <fieldset className="rn-usb-series-fields" disabled={busy || saving} aria-label="Seri ID sampel">
+      <label className="rn-field"><span>Awalan ID</span><input name="prefix" required pattern="[A-Za-z]{1,8}" maxLength={8} autoComplete="off" spellCheck={false} /></label>
+      <label className="rn-field"><span>Nomor awal</span><input className="numeric" name="next" required type="number" min="1" max={maxSeriesNumber} step="1" /></label>
+      <button type="submit" className="rn-button" data-tone="outline">{saving ? 'Menyimpan…' : 'Simpan seri'}</button>
     </fieldset>
-    {error && <div className="usb-actions">
-      <p className="usb-error" role="alert">{error}</p>
-      <button type="button" className="button quiet" onClick={() => { setError(''); setRequest(n => n + 1); }}>Muat ulang pengaturan</button>
-    </div>}
+    {error && <>
+      <Notice tone="error" role="alert">{error}</Notice>
+      <button type="button" className="rn-button" onClick={() => { setError(''); setRequest(n => n + 1); }}>Muat ulang pengaturan</button>
+    </>}
   </form>;
 }
