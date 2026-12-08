@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GoogleAuthProvider, RecaptchaVerifier, createUserWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPhoneNumber, signInWithPopup, signOut } from 'firebase/auth';
 import App from './App.jsx';
+import { Notice } from './rn.jsx';
 import { firebaseReadings, startFirebase } from './firebaseBackend.mjs';
 import './firebase.css';
 
@@ -75,25 +76,26 @@ function SignIn({ auth, emulator }) {
   }
 
   return (
-    <main className="auth-page wrap" id="utama">
-      <div className="auth-card">
+    <main className="rn-auth" id="utama">
+      <div className="rn-auth-card">
+        <p className="rn-auth-brand"><span aria-hidden="true" />RoNose</p>
         <h1>Masuk ke RoNose</h1>
-        <p className="auth-help">Gunakan akun yang sama untuk membuka riwayat pengukuran di perangkat lain.</p>
-        <button type="button" className="button quiet auth-google" disabled={busy} onClick={() => void run(() => signInWithPopup(auth, new GoogleAuthProvider()))}>Masuk dengan Google</button>
-        <div className="choices auth-method" role="group" aria-label="Metode masuk">
-          <button type="button" className="choice" disabled={busy} aria-pressed={method === 'email'} data-state={method === 'email' ? 'on' : 'off'} onClick={() => changeMethod('email')}>Email</button>
-          <button type="button" className="choice" disabled={busy} aria-pressed={method === 'phone'} data-state={method === 'phone' ? 'on' : 'off'} onClick={() => changeMethod('phone')}>Nomor HP</button>
+        <p className="rn-auth-lead">Gunakan akun yang sama untuk membuka riwayat pengukuran di perangkat lain.</p>
+        <button type="button" className="rn-button rn-auth-wide" disabled={busy} onClick={() => void run(() => signInWithPopup(auth, new GoogleAuthProvider()))}>Masuk dengan Google</button>
+        <div className="rn-pills rn-auth-method" role="group" aria-label="Metode masuk">
+          <button type="button" className="rn-pill" disabled={busy} aria-pressed={method === 'email'} data-state={method === 'email' ? 'on' : 'off'} onClick={() => changeMethod('email')}>Email</button>
+          <button type="button" className="rn-pill" disabled={busy} aria-pressed={method === 'phone'} data-state={method === 'phone' ? 'on' : 'off'} onClick={() => changeMethod('phone')}>Nomor HP</button>
         </div>
         {method === 'email' ? (
-          <form className="auth-form" onSubmit={event => { event.preventDefault(); void run(() => create
+          <form className="rn-auth-form" onSubmit={event => { event.preventDefault(); void run(() => create
             ? createUserWithEmailAndPassword(auth, email.trim(), password)
             : signInWithEmailAndPassword(auth, email.trim(), password)); }}>
-            <label>Email<input ref={emailInput} type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} /></label>
-            <label>Kata sandi<input type="password" autoComplete={create ? 'new-password' : 'current-password'} required minLength={create ? 6 : undefined} value={password} onChange={event => setPassword(event.target.value)} /></label>
-            <button className="button export" disabled={busy} type="submit">{create ? 'Buat akun dengan email' : 'Masuk dengan email'}</button>
-            <div className="auth-links">
-              <button className="button quiet" type="button" disabled={busy} onClick={() => { setCreate(!create); setError(''); setMessage(''); }}>{create ? 'Sudah punya akun' : 'Daftar dengan email'}</button>
-              {!create && <button className="button quiet" type="button" disabled={busy} onClick={() => {
+            <label className="rn-field"><span>Email</span><input ref={emailInput} type="email" autoComplete="email" required value={email} aria-invalid={error === errorMessages['auth/email-already-in-use'] || undefined} onChange={event => setEmail(event.target.value)} /></label>
+            <label className="rn-field"><span>Kata sandi</span><input type="password" autoComplete={create ? 'new-password' : 'current-password'} required minLength={create ? 6 : undefined} value={password} onChange={event => setPassword(event.target.value)} /></label>
+            <button className="rn-button rn-auth-wide" data-tone="ink" disabled={busy} type="submit">{create ? 'Buat akun dengan email' : 'Masuk dengan email'}</button>
+            <div className="rn-auth-links">
+              <button className="rn-auth-link" type="button" disabled={busy} onClick={() => { setCreate(!create); setError(''); setMessage(''); }}>{create ? 'Sudah punya akun' : 'Daftar dengan email'}</button>
+              {!create && <button className="rn-auth-link" type="button" disabled={busy} onClick={() => {
                 if (!emailInput.current.reportValidity()) return;
                 void run(async () => {
                   try { await sendPasswordResetEmail(auth, email.trim()); }
@@ -104,19 +106,19 @@ function SignIn({ auth, emulator }) {
             </div>
           </form>
         ) : (
-          <form className="auth-form" onSubmit={submitPhone}>
+          <form className="rn-auth-form" onSubmit={submitPhone}>
             {!confirmation ? <>
-              <label>Nomor HP<input type="tel" autoComplete="tel" placeholder="+62" required value={number} onChange={event => setNumber(event.target.value)} /></label>
-              <p className="auth-help">Firebase menggunakan nomor ini untuk verifikasi. {emulator ? 'Emulator tidak mengirim SMS.' : 'Pengiriman SMS memerlukan paket Blaze.'}</p>
-            </> : <label>Kode SMS<input ref={codeInput} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required value={code} onChange={event => setCode(event.target.value)} /></label>}
+              <label className="rn-field"><span>Nomor HP</span><input className="numeric" type="tel" autoComplete="tel" placeholder="+62" required value={number} onChange={event => setNumber(event.target.value)} /></label>
+              <p className="rn-note">Firebase menggunakan nomor ini untuk verifikasi. {emulator ? 'Emulator tidak mengirim SMS.' : 'Pengiriman SMS memerlukan paket Blaze.'}</p>
+            </> : <label className="rn-field"><span>Kode SMS</span><input className="numeric" ref={codeInput} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required value={code} onChange={event => setCode(event.target.value)} /></label>}
             <div ref={captcha} />
-            <button className="button export" disabled={busy} type="submit">{confirmation ? 'Verifikasi kode' : 'Kirim kode SMS'}</button>
-            {confirmation && <button className="button quiet" disabled={busy} type="button" onClick={() => changeMethod('phone')}>Ganti nomor atau minta kode baru</button>}
+            <button className="rn-button rn-auth-wide" data-tone="ink" disabled={busy} type="submit">{confirmation ? 'Verifikasi kode' : 'Kirim kode SMS'}</button>
+            {confirmation && <div className="rn-auth-links"><button className="rn-auth-link" disabled={busy} type="button" onClick={() => changeMethod('phone')}>Ganti nomor atau minta kode baru</button></div>}
           </form>
         )}
-        {busy && <p className="auth-help" role="status">Memproses…</p>}
-        {message && <p className="auth-help" role="status">{message}</p>}
-        {error && <p className="usb-error" role="alert">{error}</p>}
+        {busy && <p className="rn-auth-busy" role="status"><span aria-hidden="true" />Memproses…</p>}
+        {message && <Notice tone="ok" role="status">{message}</Notice>}
+        {error && <Notice tone="error" icon="berjamur" role="alert">{error}</Notice>}
       </div>
     </main>
   );
@@ -125,9 +127,13 @@ function SignIn({ auth, emulator }) {
 function SignedIn({ services, user }) {
   const cloud = useMemo(() => firebaseReadings(services, user.uid), [services, user.uid]);
   const [error, setError] = useState(false);
+  const passwordUser = user.providerData.some(provider => provider.providerId === 'password');
   return <App cloud={cloud} account={{
     label:user.email || user.phoneNumber || 'Akun Firebase',
     signOut: () => signOut(services.auth).catch(() => setError(true)),
+    email: user.email,
+    method: passwordUser ? 'email' : user.phoneNumber ? 'phone' : 'google',
+    resetPassword: passwordUser && user.email ? () => sendPasswordResetEmail(services.auth, user.email) : null,
     error,
   }} />;
 }
@@ -146,8 +152,8 @@ export default function CloudApp({ emulator }) {
     return () => { disposed = true; unsubscribe?.(); };
   }, [emulator]);
 
-  if (error) return <main className="wrap auth-page"><p role="alert">Firebase tidak dapat dimuat.</p><button className="button quiet" type="button" onClick={() => window.location.reload()}>Muat ulang</button></main>;
-  if (!session) return <main className="wrap auth-page"><p role="status">Memeriksa sesi masuk…</p></main>;
+  if (error) return <main className="rn-auth rn-auth-state" id="utama"><Notice tone="error" icon="berjamur" role="alert">Firebase tidak dapat dimuat.</Notice><button className="rn-button" type="button" onClick={() => window.location.reload()}>Muat ulang</button></main>;
+  if (!session) return <main className="rn-auth rn-auth-state" id="utama"><span className="rn-auth-bar" aria-hidden="true" /><p role="status">Memeriksa sesi masuk…</p></main>;
   return session.user ? <SignedIn key={session.user.uid} services={session.services} user={session.user} />
     : <SignIn auth={session.services.auth} emulator={emulator} />;
 }

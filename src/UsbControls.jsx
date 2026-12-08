@@ -6,6 +6,7 @@ import { formatStorage, legacyUsbMaxCondition, nextSampleId, usbConditions, vali
 import UsbWifiSettings from './UsbWifiSettings.jsx';
 import SampleSeries from './SampleSeries.jsx';
 import { defaultSampling, maxSeriesNumber } from './acquisition.mjs';
+import { beep, notify } from './alerts.mjs';
 
 const phases = {
   PEMANASAN: ['Pemanasan', 'Kosongkan ruang uji untuk kalibrasi awal.'],
@@ -26,7 +27,10 @@ function Select({ children, ...props }) {
   return <span className="rn-select"><select {...props}>{children}</select><Icon name="chevron" /></span>;
 }
 
-export default function UsbControls({ hidden, saveReading, acquisition, onCaptureChange, onDeviceChange, defaultBreadType = 'Roti tawar' }) {
+export default function UsbControls({ hidden, saveReading, acquisition, onCaptureChange, onDeviceChange, settings, defaultBreadType = 'Roti tawar' }) {
+  const prefs = useRef(settings);
+  prefs.current = settings;
+  const lastPhase = useRef(null);
   const session = useRef(null);
   const lastSignal = useRef(0);
   const mounted = useRef(false);
@@ -37,7 +41,7 @@ export default function UsbControls({ hidden, saveReading, acquisition, onCaptur
   const [phase, setPhase] = useState(null);
   const [version, setVersion] = useState(null);
   const [legacy, setLegacy] = useState(false);
-  const [mode, setMode] = useState('roonose');
+  const [mode, setMode] = useState(settings?.usbMode ?? 'roonose');
   const [blynkSaved, setBlynkSaved] = useState(0);
   const [deviceStatus, setDeviceStatus] = useState(null);
   const [savingWifi, setSavingWifi] = useState(false);
@@ -74,6 +78,7 @@ export default function UsbControls({ hidden, saveReading, acquisition, onCaptur
   function finishCapture(current, complete = false) {
     const nextId = complete && !acquisition ? nextSampleId(current.sample.id) : '';
     setReceipt({ ...current, complete, nextId });
+    if (complete && prefs.current?.notifyDone) notify('Sesi selesai', `${current.sample.id ?? 'Kontrol'} · ${current.sampled}${current.mode === 'eksplorasi' ? '' : `/${current.samplingSeconds}`} detik sampling tersimpan.`);
     if (complete) {
       setSampleId(nextId);
       setSampleMode('new');
@@ -82,6 +87,11 @@ export default function UsbControls({ hidden, saveReading, acquisition, onCaptur
     capture.current = null;
     if (current.runId) onCaptureChange?.(null);
   }
+
+  const preferredMode = settings?.usbMode;
+  useEffect(() => {
+    if (preferredMode && !session.current) setMode(preferredMode);
+  }, [preferredMode]);
 
   useEffect(() => {
     mounted.current = true;
@@ -118,6 +128,11 @@ export default function UsbControls({ hidden, saveReading, acquisition, onCaptur
         if (current.runId) finishCapture(current);
         else capture.current = null;
       }
+      if (lastPhase.current && lastPhase.current !== event.phase) {
+        if (prefs.current?.operatorSound) beep();
+        if (event.phase === 'PURGE' && prefs.current?.notifyPurge) notify('Purge dimulai', 'Keluarkan sampel dan buka ruang uji.');
+      }
+      lastPhase.current = event.phase;
       setPhase(event.phase);
       setVersion(event.version);
       setLegacy(false);
@@ -184,6 +199,7 @@ export default function UsbControls({ hidden, saveReading, acquisition, onCaptur
         session.current = null;
         if (!mounted.current) return;
         setLink('closed');
+        lastPhase.current = null;
         setPhase(null);
         setVersion(null);
         setLegacy(false);
@@ -409,7 +425,8 @@ export default function UsbControls({ hidden, saveReading, acquisition, onCaptur
           <form ref={form} onSubmit={event => event.preventDefault()}>
             <fieldset className="rn-usb-form" disabled={busy} aria-label="Data sampel untuk sesi berikutnya">
               {!acquisition && <Field label="ID sampel"><input required value={sampleId} maxLength={40} placeholder="H201" autoComplete="off" spellCheck={false} onChange={event => { setSampleId(event.target.value); setTrial('1'); }} /></Field>}
-              {(!acquisition || (!control && !existing)) && <Field label="Jenis roti"><input required={!control} value={breadType} maxLength={60} onChange={event => setBreadType(event.target.value)} /></Field>}
+              {(!acquisition || (!control && !existing)) && <Field label="Jenis roti"><input required={!control} value={breadType} maxLength={60} list={settings?.breadTypes?.length ? 'bread-types' : undefined} onChange={event => setBreadType(event.target.value)} />
+                {settings?.breadTypes?.length > 0 && <datalist id="bread-types">{settings.breadTypes.map(item => <option key={item} value={item} />)}</datalist>}</Field>}
               <Field label="Kondisi pengamatan" className="rn-field-wide"><Select required value={condition} aria-describedby={oldFirmware ? 'condition-note' : undefined} onChange={event => {
                 const next = event.target.value;
                 if ((next === '0') !== control) { setBreadType(next === '0' ? '' : defaultBreadType); setStorage(''); }

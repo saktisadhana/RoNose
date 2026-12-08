@@ -136,10 +136,17 @@ service cloud.firestore {
     }
 
     function validSettings(d) {
-      return d.keys().hasOnly(['theme','motion','csvSeparator','controlEvery','operatorSound','defaultRange','breadType','updatedAt']) &&
+      return d.keys().hasOnly(['theme','motion','csvSeparator','controlEvery','operatorSound','defaultRange','breadType',
+          'breadTypes','usbMode','defaultSource','defaultView','notifyPurge','notifyDone','exportInvalid','updatedAt']) &&
         d.theme in ['system','light','dark'] && d.motion in ['auto','off'] && d.csvSeparator in [',', ';'] &&
         d.controlEvery is int && d.controlEvery >= 0 && d.controlEvery <= 50 && d.operatorSound is bool &&
-        d.defaultRange in ['0.05','1','6','24'] && validBread(d.breadType) && d.updatedAt == request.time;
+        d.defaultRange in ['0.05','1','6','24'] && validBread(d.breadType) && d.updatedAt == request.time &&
+        (!('breadTypes' in d) || (d.breadTypes is list && d.breadTypes.size() <= 12)) &&
+        (!('usbMode' in d) || d.usbMode in ['roonose','blynk']) &&
+        (!('defaultSource' in d) || d.defaultSource in ['device','demo']) &&
+        (!('defaultView' in d) || d.defaultView in ['compare','detail']) &&
+        (!('notifyPurge' in d) || d.notifyPurge is bool) && (!('notifyDone' in d) || d.notifyDone is bool) &&
+        (!('exportInvalid' in d) || d.exportInvalid is bool);
     }
 
     function validNote(d) {

@@ -11,7 +11,7 @@ const samplingCount = (run, count) => explored(run) ? `${count} detik` : `${coun
 const sessionClock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const group = run => JSON.stringify([run.sampleId, run.condition, run.trial]);
 
-function RunDetail({ run, backend, revision, active, heading }) {
+function RunDetail({ run, backend, revision, active, heading, separator }) {
   const [detail, setDetail] = useState(null);
   const [sampleExport, setSampleExport] = useState(null);
 
@@ -45,11 +45,11 @@ function RunDetail({ run, backend, revision, active, heading }) {
         <p>{run.condition} · Ulangan {run.trial}{run.storageDays != null && ` · ${formatStorage(run.storageDays)}`} · {explored(run) ? 'Eksplorasi' : `Dataset ${run.samplingSeconds} detik`}</p>
       </div>
       <div className="rn-section-actions">
-        <button className="rn-button" data-tone="ink" type="button" disabled={!rows?.length} onClick={() => downloadReadings(rows, `ronose-sesi-${run.id}.csv`)}>
+        <button className="rn-button" data-tone="ink" type="button" disabled={!rows?.length} onClick={() => downloadReadings(rows, `ronose-sesi-${run.id}.csv`, separator)}>
           <Icon name="unduh" size={18} />Ekspor sesi{rows ? ` (${rows.length} baris)` : ''}
         </button>
         {run.sampleId && <button className="rn-button" type="button" disabled={prepared?.loading || (prepared?.rows && !prepared.rows.length)}
-          onClick={prepared?.rows ? () => downloadReadings(prepared.rows, `ronose-sampel-${run.sampleId}.csv`) : prepareExport}>
+          onClick={prepared?.rows ? () => downloadReadings(prepared.rows, `ronose-sampel-${run.sampleId}.csv`, separator) : prepareExport}>
           {prepared?.loading ? 'Menghitung baris…' : prepared?.rows ? `Unduh CSV sampel (${prepared.rows.length} baris)` : 'Ekspor semua sesi sampel'}
         </button>}
       </div>
@@ -77,7 +77,7 @@ function RunDetail({ run, backend, revision, active, heading }) {
   </section>;
 }
 
-export default function SessionView({ backend, hidden, captureState }) {
+export default function SessionView({ backend, hidden, captureState, separator = ',' }) {
   const [result, setResult] = useState(null);
   const [selected, setSelected] = useState(null);
   const [request, setRequest] = useState(0);
@@ -151,6 +151,6 @@ export default function SessionView({ backend, hidden, captureState }) {
           <p className="rn-note">{!current && 'Pilih waktu sesi untuk melihat data mentah dan ekspor CSV.'}<span className="session-scroll-note"> Geser tabel untuk melihat kolom lain.</span></p>
         </>}
     </div>
-    {current && <RunDetail key={current.id} run={current} backend={backend} revision={key} active={captureState.id === current.id} heading={detailHeading} />}
+    {current && <RunDetail key={current.id} run={current} backend={backend} revision={key} active={captureState.id === current.id} heading={detailHeading} separator={separator} />}
   </section>;
 }

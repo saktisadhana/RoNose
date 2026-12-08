@@ -126,6 +126,11 @@ test('timing follows each run; workbench documents are owner-only and validated'
   await assertSucceeds(setDoc(settings, good));
   await assertFails(setDoc(settings, { ...good, theme: 'neon' }));
   await assertFails(setDoc(settings, { ...good, admin: true }));
+  const full = { ...good, breadTypes: ['Roti tawar', 'Roti gandum'], usbMode: 'blynk', defaultSource: 'demo', defaultView: 'detail', notifyPurge: false, notifyDone: true, exportInvalid: true };
+  await assertSucceeds(setDoc(settings, full));
+  await assertFails(setDoc(settings, { ...full, usbMode: 'serial' }));
+  await assertFails(setDoc(settings, { ...full, breadTypes: Array.from({ length: 13 }, (_, i) => `Roti ${i}`) }));
+  await assertFails(setDoc(settings, { ...full, notifyDone: 'ya' }));
   await assertFails(setDoc(doc(db, 'users', uid, 'settings', 'other'), good));
   await assertFails(getDoc(doc(outsider, 'users', uid, 'settings', 'app')));
 

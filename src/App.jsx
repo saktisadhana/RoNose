@@ -51,11 +51,11 @@ export default function App({ cloud, account }) {
   const [workView, setWorkView] = useState(() => viewFromHash(location.hash, acquisition));
   const [captureState, setCaptureState] = useState({ id: null, revision: 0 });
   const monitoring = workView === 'monitoring';
-  const [source, setSource] = useState(cloud ? 'device' : 'demo');
+  const [source, setSource] = useState(() => settings.defaultSource);
   const [rangeBySource, setRangeBySource] = useState(() => ({ demo: '6', device: settings.defaultRange }));
   const hours = rangeBySource[source];
   const [channel, setChannel] = useState(sensors[0].key);
-  const [view, setView] = useState('compare');
+  const [view, setView] = useState(() => settings.defaultView);
   const [requestedMode, setMode] = useState('delta');
   const [picked, setPicked] = useState(null);
   const [device, setDevice] = useState(null);
@@ -124,7 +124,8 @@ export default function App({ cloud, account }) {
         </div>}
         {workView === 'sessions' && <div className="rn-heading"><h1>Lembar Akuisisi</h1><p>Catat sampel, periksa kelengkapan sesi, dan ekspor bacaan sensor.</p></div>}
 
-        {workView === 'settings' && <SettingsPage settings={settings} save={saveSettings} status={settingsStatus} cloud={Boolean(cloud)} account={account} />}
+        {workView === 'settings' && <SettingsPage settings={settings} save={saveSettings} status={settingsStatus} cloud={Boolean(cloud)} account={account} acquisition={acquisition}
+          device={device} onOpenDevice={() => { setSource('device'); changeWorkView(acquisition ? 'sessions' : 'monitoring'); }} />}
 
         <div hidden={!monitoring} className="rn-stack">
           <p className="visually-hidden" role="status">{phase === 'loading' ? 'Memuat rekaman.' : phase === 'error' ? 'Rekaman gagal dimuat.' : source === 'demo' ? `${rows.length} rekaman simulasi dimuat.` : 'Tampilan perangkat.'}</p>
@@ -141,9 +142,9 @@ export default function App({ cloud, account }) {
         </div>
 
         <UsbControls hidden={workView === 'settings' || (monitoring && source !== 'device')} saveReading={cloud?.save} acquisition={acquisition}
-          defaultBreadType={settings.breadType} onDeviceChange={setDevice}
+          defaultBreadType={settings.breadType} onDeviceChange={setDevice} settings={settings}
           onCaptureChange={id => setCaptureState(state => ({ id, revision: state.revision + 1 }))} />
-        {acquisition && <SessionView hidden={workView !== 'sessions'} backend={acquisition} captureState={captureState} />}
+        {acquisition && <SessionView hidden={workView !== 'sessions'} backend={acquisition} captureState={captureState} separator={settings.csvSeparator} />}
 
         <div hidden={!monitoring} className="rn-stack">
           <section className="rn-card rn-trend measurements" data-view={view} aria-labelledby="trend-heading" aria-busy={phase === 'loading'}>
