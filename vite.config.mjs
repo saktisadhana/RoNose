@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createApp } from './api.mjs';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
@@ -22,6 +23,12 @@ export default defineConfig({
   plugins: [react(), {
     name: 'ronose-version',
     generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify(release) }); },
+    // The release stamp is read once at startup, so a version bump restarts the dev server to show it.
+    configureServer(server) {
+      const file = fileURLToPath(new URL('./package.json', import.meta.url));
+      server.watcher.add(file);
+      server.watcher.on('change', path => { if (path === file) void server.restart(); });
+    },
   }, {
     name: 'ronose-api',
     configureServer(server) {

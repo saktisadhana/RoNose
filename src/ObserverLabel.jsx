@@ -1,12 +1,17 @@
 import { useState } from 'react';
 import { Icon, Notice } from './rn.jsx';
 import { PhotoAdd } from './SamplePhotos.jsx';
+import { labelOptions } from './workbench.mjs';
+import { isPlainBread } from './sampleMeta.mjs';
 
-export const labelOptions = [
-  ['Segar', 'segar', 'Tidak ada bintik atau bau asing'],
-  ['Waspada', 'waspada', 'Permukaan berubah, belum ada jamur jelas'],
-  ['Berjamur', 'berjamur', 'Ada bintik jamur terlihat'],
-];
+// Whether the session can teach the model, told right after the label is saved.
+function mlUse(run) {
+  if (run.mode === 'eksplorasi') return 'Sesi eksplorasi tidak dipakai melatih model.';
+  if (!isPlainBread(run.sample.breadType)) return 'Hanya sesi Roti tawar yang dipakai melatih model.';
+  if (run.samplingSeconds < 60 || run.sampled < 60) return 'Sampling kurang dari 60 detik, jadi sesi ini tidak dipakai melatih model.';
+  return 'Masuk antrean pelatihan; model dilatih ulang otomatis dalam beberapa detik. Lihat tab Model.';
+}
+
 
 // Asked once a sample session ends. The human label is stored apart from the device classification.
 export default function ObserverLabel({ backend, run }) {
@@ -18,13 +23,13 @@ export default function ObserverLabel({ backend, run }) {
     if (!label) return;
     setState('saving');
     try {
-      await backend.saveNote(run.runId, { label, invalid: false, note: '' });
+      await backend.saveLabel(run.runId, label);
       setState('saved');
     } catch { setState('error'); }
   }
 
   if (state === 'later') return null;
-  if (state === 'saved') return <Notice tone="ok" role="status">Label pengamat <b>{label}</b> tersimpan untuk sesi ini. Ubah kapan saja di Lembar sesi.</Notice>;
+  if (state === 'saved') return <Notice tone="ok" role="status">Label pengamat <b>{label}</b> tersimpan. {mlUse(run)} Ubah kapan saja di tab Sesi.</Notice>;
 
   return <fieldset className="rn-observer" disabled={state === 'saving'}>
     <legend>Label pengamat</legend>

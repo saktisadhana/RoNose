@@ -1,5 +1,7 @@
 export const usbConditions = ['Udara bersih (kontrol)', ...Array.from({ length: 8 }, (_, i) => `Roti hari ke-${i}`)];
 export const legacyUsbMaxCondition = 5;
+// ML trains on plain white bread only; typed names differ in case and spacing.
+export const isPlainBread = type => typeof type === 'string' && type.trim().toLowerCase() === 'roti tawar';
 
 export function nextSampleId(id) {
   const match = /^(.*?)([0-9]+)$/.exec(id);

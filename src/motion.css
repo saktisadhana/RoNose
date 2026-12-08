@@ -13,6 +13,9 @@
 @keyframes rn-pop { from { opacity: 0; transform: translateY(12px) scale(.97); filter: blur(4px); } }
 @keyframes rn-fade { from { opacity: 0; } }
 @keyframes rn-live { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--signal), transparent 30%); } to { box-shadow: 0 0 0 7px transparent; } }
+@keyframes rn-glow { from { background-color: color-mix(in srgb, var(--primary), transparent 70%); } }
+@keyframes rn-node { 0%, 100% { box-shadow: 0 0 0 6px var(--container), 0 0 0 6px color-mix(in srgb, var(--ink), transparent 70%); } 50% { box-shadow: 0 0 0 6px var(--container), 0 0 0 14px transparent; } }
+@keyframes rn-grow { from { transform: scaleX(0); } }
 @keyframes rn-scan { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -39,4 +42,21 @@
   :root:not([data-motion='off']) .rn-phase-chip[data-tone='ink'] > span { animation: rn-live 1.6s ease-out infinite; }
   :root:not([data-motion='off']) :is(.rn-phase-steps li > span:first-child, .rn-phase-steps li > span:first-child::before) { transition: width 600ms var(--ease-out), background-color 300ms ease; }
   :root:not([data-motion='off']) .rn-auth-bar { background: linear-gradient(90deg, var(--line) 0 35%, var(--primary) 50%, var(--line) 65% 100%) 0 0 / 200% 100%; animation: rn-scan 1.4s linear infinite; }
+
+  /* ML workflow: the pipeline fills as steps complete, the current step pulses, label changes glow where they landed. */
+  :root:not([data-motion='off']) .rn-pipe::after { transition: width 900ms var(--ease-out); }
+  :root:not([data-motion='off']) .rn-pipe-step[data-state='now'] .rn-pipe-node { animation: rn-node 2s ease-in-out infinite; }
+  :root:not([data-motion='off']) .rn-pipe-step { animation: rn-rise 560ms var(--ease-out) backwards; }
+  :root:not([data-motion='off']) .rn-pipe-step:nth-child(2) { animation-delay: 90ms; }
+  :root:not([data-motion='off']) .rn-pipe-step:nth-child(3) { animation-delay: 180ms; }
+  :root:not([data-motion='off']) .rn-pipe-step:nth-child(4) { animation-delay: 270ms; }
+  :root:not([data-motion='off']) .rn-pipe-bar i { transition: transform 700ms var(--ease-out); animation: rn-grow 900ms var(--ease-out) 300ms backwards; }
+  :root:not([data-motion='off']) .rn-pipe-step:hover .rn-pipe-body { transform: translateY(-2px); }
+  :root:not([data-motion='off']) .rn-pipe-body { transition: transform 220ms var(--ease-out), box-shadow 220ms ease; }
+  :root:not([data-motion='off']) .rn-ml-note, :root:not([data-motion='off']) .rn-compare-diff { animation: rn-glow 1.6s ease-out; border-radius: 6px; }
+  :root:not([data-motion='off']) :is(.rn-model-chip[data-tone='busy'], .rn-model-pill[data-busy]) > span:first-child { animation: rn-live 1.2s ease-out infinite; }
+  :root:not([data-motion='off']) :is(.rn-model-pill, .rn-snackbar, .rn-batch) { animation: rn-pop 380ms var(--ease-out); }
+  :root:not([data-motion='off']) .rn-dz-track i { transition: left 700ms var(--ease-out); }
+  :root:not([data-motion='off']) .rn-agree-big b { animation: rn-pop 700ms var(--ease-out) 200ms backwards; }
+  :root:not([data-motion='off']) .rn-legend dl { animation: rn-drop 240ms var(--ease-out); }
 }

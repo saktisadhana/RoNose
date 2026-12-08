@@ -12,20 +12,23 @@ import { downloadReadings } from './dataFormat.mjs';
 import { useReadings } from './useReadings.js';
 import { useMotion, useSettings } from './useSettings.js';
 import { useDayZeroModel } from './useDayZeroModel.js';
+import ModelView, { ModelPill, modelState } from './ModelView.jsx';
 
 const SignalPanel = lazy(() => import('./SignalPanel.jsx'));
 const SessionView = lazy(() => import('./SessionView.jsx'));
-const ModelPanel = lazy(() => import('./ModelPanel.jsx'));
 const SettingsPage = lazy(() => import('./SettingsPage.jsx'));
 const ToolsPage = lazy(() => import('./ToolsPage.jsx'));
 const timeRanges = [['1', '1 jam'], ['6', '6 jam'], ['24', '24 jam']];
 const deviceTimeRanges = [['0.05', '3 menit'], ...timeRanges];
 const traceViews = [['compare', 'Enam kanal'], ['detail', 'Per kanal']];
-const workViews = [['monitoring', 'Monitoring'], ['sessions', 'Sesi'], ['tools', 'Alat']];
-const localViews = workViews.filter(([id]) => id !== 'sessions');
-const hashes = { sessions: '#sesi', settings: '#pengaturan', tools: '#alat' };
-const viewFromHash = (hash, acquisition) => hash === hashes.tools ? 'tools'
-  : hash === hashes.settings ? 'settings' : acquisition && hash === hashes.sessions ? 'sessions' : 'monitoring';
+const workViews = [['monitoring', 'Monitoring'], ['sessions', 'Sesi'], ['model', 'Model'], ['tools', 'Alat']];
+const cloudViews = ['sessions', 'model'];
+const localViews = workViews.filter(([id]) => !cloudViews.includes(id));
+const hashes = { sessions: '#sesi', model: '#model', settings: '#pengaturan', tools: '#alat' };
+const viewFromHash = (hash, acquisition) => {
+  const view = Object.keys(hashes).find(id => hashes[id] === hash) ?? 'monitoring';
+  return cloudViews.includes(view) && !acquisition ? 'monitoring' : view;
+};
 
 function ChannelList({ channel, onChange, data }) {
   const rows = data?.rows ?? [];
@@ -60,6 +63,7 @@ export default function App({ cloud, account }) {
   const acquisition = useMemo(() => base && {
     ...base,
     saveNote: async (runId, note) => { const saved = await base.saveNote(runId, note); rememberNote(runId, note); schedule(); return saved; },
+    saveLabel: async (runId, label) => { const next = await base.saveLabel(runId, label); rememberNote(runId, next); schedule(); return next; },
     deleteRun: async id => { await base.deleteRun(id); forgetNote(id); schedule(); },
   }, [base, schedule, rememberNote, forgetNote]);
   const { settings, save: saveSettings, status: settingsStatus } = useSettings(cloud);
@@ -149,7 +153,11 @@ export default function App({ cloud, account }) {
           <h1><span>Pemantauan</span><span className="rn-title-chip" aria-hidden="true"><Icon name="grafik-judul" size={26} /></span><span>sampel roti</span></h1>
           <p>{source === 'device' ? 'Sesi dari RoNose USB. Fase dikonfirmasi alat, jumlah dikonfirmasi server.' : 'Enam sensor MQ terhadap acuan udara bersih.'}</p>
         </div>}
-        {workView === 'sessions' && <div className="rn-heading"><h1>Lembar Akuisisi</h1><p>Catat sampel, periksa kelengkapan sesi, dan ekspor bacaan sensor.</p></div>}
+        {workView === 'sessions' && <div className="rn-heading"><h1>Lembar Akuisisi</h1><p>Catat sampel, beri label pengamat, periksa kelengkapan sesi, dan ekspor bacaan sensor.</p>
+          <a className="rn-model-chip" data-tone={modelState(dayZero).tone} href={hashes.model} onClick={event => { event.preventDefault(); changeWorkView('model'); }}>
+            <span aria-hidden="true" />{modelState(dayZero).text} · lihat alur pelatihan</a></div>}
+        {workView === 'model' && <div className="rn-heading"><h1>Model ML</h1><p>Dari label pengamat ke tebakan otomatis: apa yang sudah dipelajari dan apa yang masih kurang.</p></div>}
+        {workView === 'model' && acquisition && <ModelView dayZero={dayZero} />}
 
         {workView === 'settings' && <Suspense fallback={<p className="rn-note" role="status">Memuat pengaturan…</p>}>
           <SettingsPage settings={settings} save={saveSettings} status={settingsStatus} cloud={Boolean(cloud)} account={account} acquisition={acquisition}
@@ -164,7 +172,7 @@ export default function App({ cloud, account }) {
           <div className="rn-now">
             <StatusCard source={source} phase={phase} rows={rows} reload={reload} model={dayZero.model}
               supervised={dayZero.supervised} notes={dayZero.notes}
-              onSaveLabel={acquisition ? (runId, label) => acquisition.saveNote(runId, { ...(dayZero.notes[runId] ?? { invalid: false, note: '' }), label }) : null} />
+              onSaveLabel={acquisition ? acquisition.saveLabel : null} />
             {deviceLive ? <PhaseCard device={device} /> : <CursorCard points={signal?.count ? signal.points : null} index={index} onSelect={select} />}
             <SourceCard source={source} onSource={setSource} count={phase === 'ready' ? rows.length : null} hours={hours} cloud={Boolean(cloud)} device={device} />
           </div>
@@ -184,7 +192,6 @@ export default function App({ cloud, account }) {
         {acquisition && (openedSessions || workView === 'sessions') && <Suspense fallback={<p className="rn-note" role="status">Memuat daftar sesi…</p>}>
           <SessionView hidden={workView !== 'sessions'} backend={acquisition} captureState={captureState} separator={settings.csvSeparator}
             exportInvalid={settings.exportInvalid} onRuns={setRuns} dayZero={dayZero} />
-          {workView === 'sessions' && <ModelPanel dayZero={dayZero} />}
         </Suspense>}
 
         <div hidden={!monitoring} className="rn-stack">
@@ -208,6 +215,7 @@ export default function App({ cloud, account }) {
           <ReadingLog key={`${source}:${hours}`} rows={rows} source={source} phase={phase} reload={reload} notes={dayZero.notes} />
         </div>
       </main>
+      {acquisition && workView !== 'model' && <ModelPill dayZero={dayZero} onOpen={() => changeWorkView('model')} />}
       <Footer />
     </>
   );

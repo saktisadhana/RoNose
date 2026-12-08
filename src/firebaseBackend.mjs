@@ -178,6 +178,18 @@ export function firestoreAcquisition(db, uid) {
     async saveNote(runId, note) {
       await withDeadline(setDoc(doc(notes, runId), { ...cleanNote(note), updatedAt: serverTimestamp() }), 8000);
     },
+    // Changes only the label, keeping a note or invalid mark saved elsewhere in the meantime.
+    async saveLabel(runId, label) {
+      const current = cleanNote((await getDocFromServer(doc(notes, runId))).data());
+      const next = { ...current, label };
+      await withDeadline(setDoc(doc(notes, runId), { ...next, updatedAt: serverTimestamp() }), 8000);
+      return next;
+    },
+    // Device classification at the last sampling second of a dataset run (one document read).
+    async runStatus(run) {
+      if (run.mode === 'eksplorasi' || !run.samplingSeconds) return null;
+      return (await getDocFromServer(doc(readings, `${run.id}_${run.samplingSeconds - 1}`))).get('status') ?? null;
+    },
     watchQueue(receive, fail) {
       return onSnapshot(queueRef, snap => receive(cleanQueue(snap.data()?.items)), fail);
     },

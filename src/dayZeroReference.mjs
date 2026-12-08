@@ -1,4 +1,5 @@
 import { sensors } from './readings.mjs';
+import { isPlainBread } from './sampleMeta.mjs';
 
 const channels = sensors.map(({ key }) => key);
 const seconds = 60;
@@ -11,7 +12,7 @@ const median = values => {
 };
 
 const eligible = row => row?.device === 'ronose-usb' && row.source === 'device' && row.unit === 'mV'
-  && row.breadType === 'Roti tawar' && Boolean(row.runId && row.sampleId);
+  && isPlainBread(row.breadType) && Boolean(row.runId && row.sampleId);
 
 function features(rows, anchor) {
   const window = Array(seconds).fill(null);

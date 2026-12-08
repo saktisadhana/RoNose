@@ -7,6 +7,7 @@ import { Icon, Notice, Pills } from './rn.jsx';
 import { cleanNote, labels } from './workbench.mjs';
 import { explainRunTraining } from './dayZeroTraining.mjs';
 import { SampleTimeline } from './SamplePhotos.jsx';
+import { LabelLegend } from './MonitoringCards.jsx';
 const DatasetDialog = lazy(() => import('./DatasetDialog.jsx'));
 
 const stateLabels = { none: 'Tidak dimulai', partial: 'Tidak lengkap', complete: 'Lengkap', explore: 'Eksplorasi' };
@@ -130,6 +131,10 @@ export default function SessionView({ backend, hidden, captureState, separator =
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
   const [packaging, setPackaging] = useState(false);
+  const [undo, setUndo] = useState(null);
+  const [picked, setPicked] = useState(() => new Set());
+  const [batchBusy, setBatchBusy] = useState(false);
+  const undoTimer = useRef();
   const detailHeading = useRef(null);
   const key = `${request}:${captureState.revision}`;
 
@@ -146,7 +151,9 @@ export default function SessionView({ backend, hidden, captureState, separator =
         const rows = [];
         for (let start = 0; start < runs.length && !ignore; start += 10) {
           rows.push(...await Promise.all(runs.slice(start, start + 10).map(async run => ({
-            ...run, count: await backend.countRun(run.id).catch(() => null),
+            ...run,
+            ...await Promise.all([backend.countRun(run.id).catch(() => null), backend.runStatus?.(run).catch(() => null) ?? null])
+              .then(([count, deviceStatus]) => ({ count, deviceStatus })),
           }))));
         }
         if (!ignore) { setResult({ key, rows }); onRuns?.(rows); }
@@ -174,11 +181,46 @@ export default function SessionView({ backend, hidden, captureState, separator =
     const next = { ...previous, ...patch };
     setNotes(value => ({ ...value, [run.id]: next }));
     setNoteError(null);
-    try { await backend.saveNote(run.id, next); }
+    try { await backend.saveNote(run.id, next); return previous; }
     catch {
       setNotes(value => ({ ...value, [run.id]: previous }));
       setNoteError(run.sampleId ?? 'kontrol');
+      return null;
     }
+  }
+
+  // Label and Valid change in one tap, so each change offers a short undo instead of a confirm step.
+  function offerUndo(text, items) {
+    clearTimeout(undoTimer.current);
+    setUndo({ text, items });
+    undoTimer.current = setTimeout(() => setUndo(null), 8000);
+  }
+  async function change(run, patch, text) {
+    const previous = await saveNote(run, patch);
+    if (previous) offerUndo(text, [[run, { label: previous.label, invalid: previous.invalid }]]);
+  }
+  async function revert() {
+    const items = undo.items;
+    setUndo(null);
+    for (const [run, patch] of items) await saveNote(run, patch);
+  }
+  useEffect(() => () => clearTimeout(undoTimer.current), []);
+
+  const pickable = visible.filter(run => run.sampleId);
+  const chosen = pickable.filter(run => picked.has(run.id));
+  function toggle(id, on) {
+    setPicked(value => { const next = new Set(value); if (on) next.add(id); else next.delete(id); return next; });
+  }
+  async function labelMany(label) {
+    setBatchBusy(true);
+    const items = [];
+    for (const run of chosen) {
+      const previous = await saveNote(run, { label });
+      if (previous) items.push([run, { label: previous.label, invalid: previous.invalid }]);
+    }
+    setBatchBusy(false);
+    setPicked(new Set());
+    if (items.length) offerUndo(`${items.length} sesi diberi label ${label ?? 'Belum dinilai'}`, items);
   }
   const finished = new Map();
   for (const run of rows ?? []) {
@@ -214,38 +256,56 @@ export default function SessionView({ backend, hidden, captureState, separator =
           <div className="table-scroll rn-session-scroll" role="region" tabIndex={0} aria-label="Tabel sesi akuisisi">
             <table className="rn-session-table">
               <caption className="visually-hidden">Sesi akuisisi dari yang terbaru. Pilih waktu sesi untuk melihat data mentah.</caption>
-              <thead><tr>{['Waktu (WIB)', 'Sampel', 'Kelengkapan', 'Kondisi pengamatan', 'Ulangan', 'Penyimpanan', 'Label pengamat', 'Catatan', 'Valid'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+              <thead><tr>
+                <th scope="col" className="rn-pick-col"><input type="checkbox" aria-label="Pilih semua sesi bersampel yang tampil" disabled={!pickable.length}
+                  checked={pickable.length > 0 && chosen.length === pickable.length} onChange={event => setPicked(event.target.checked ? new Set(pickable.map(run => run.id)) : new Set())} /></th>
+                {['Waktu (WIB)', 'Sampel', 'Kondisi', 'Kelengkapan', 'Alat'].map(label => <th key={label} scope="col">{label}</th>)}
+                <th scope="col"><span className="rn-th-legend">Label pengamat <LabelLegend /></span></th>
+                {['Catatan', 'Valid'].map(label => <th key={label} scope="col">{label}</th>)}
+              </tr></thead>
               <tbody>{visible.map(run => {
                 const note = noteOf(run);
                 const name = `${run.sampleId ?? 'kontrol'} ${sessionClock.format(new Date(run.time))}`;
                 const state = run.count === null ? null : runState(run.count.sampling, run);
                 const duplicate = (finished.get(group(run)) ?? 0) > Number(state === 'complete');
                 const active = captureState.id === run.id;
-                const trainingInfo = explainRunTraining(run, note, { dayZeroModel: dayZero?.stored, supervisedModel: dayZero?.supervised });
-                return <tr key={run.id} data-selected={run.id === selected} data-invalid={note.invalid || undefined}>
-                  <th scope="row"><button className="rn-session-pick" type="button" aria-current={run.id === selected ? 'true' : undefined} onClick={() => open(run)}>
+                const trainingInfo = explainRunTraining(run, note, { dayZeroModel: dayZero?.stored, supervisedModel: dayZero?.supervised, coverage: dayZero?.coverage });
+                const disagree = run.deviceStatus && note.label && run.deviceStatus !== note.label;
+                return <tr key={run.id} data-selected={run.id === selected} data-invalid={note.invalid || undefined} data-picked={picked.has(run.id) || undefined}>
+                  <td className="rn-pick-col">{run.sampleId && <input type="checkbox" checked={picked.has(run.id)} aria-label={`Pilih sesi ${name}`} onChange={event => toggle(run.id, event.target.checked)} />}</td>
+                  <th scope="row" data-label="Waktu"><button className="rn-session-pick" type="button" aria-current={run.id === selected ? 'true' : undefined} onClick={() => open(run)}>
                     <time dateTime={run.time}><span>{formatDate(run.time)}</span> <b>{sessionClock.format(new Date(run.time))}</b></time>
                   </button></th>
-                  <td><strong className="numeric">{run.sampleId ?? 'Kontrol'}</strong>{run.breadType && <span className="rn-cell-note">{run.breadType}</span>}</td>
-                  <td><span className="rn-run-line"><span className="rn-run-state" data-state={active ? 'active' : state ?? 'unknown'}>{active && <i aria-hidden="true" />}{active ? 'Sedang direkam di tab ini' : state ? stateLabels[state] : 'Belum diperiksa'}</span>
-                    <span className="rn-data rn-run-count">{run.count === null ? '–' : samplingCount(run, run.count.sampling)}</span></span>
-                    {duplicate && <span className="rn-cell-note">Ulangan sudah tercatat</span>}</td>
-                  <td>{run.condition}</td><td className="numeric">{run.trial}</td><td>{formatStorage(run.storageDays)}</td>
-                  <td>{run.sampleId ? <><span className="rn-select rn-label-select" data-label={note.label ?? undefined}>
-                    <select value={note.label ?? ''} aria-label={`Label pengamat ${name}`} onChange={event => saveNote(run, { label: event.target.value || null })}>
+                  <td data-label="Sampel"><strong className="numeric">{run.sampleId ?? 'Kontrol'}</strong>{run.breadType && <span className="rn-cell-note">{run.breadType}</span>}</td>
+                  <td data-label="Kondisi">{run.condition}<span className="rn-cell-note">Ulangan {run.trial} · {formatStorage(run.storageDays)}</span>
+                    {duplicate && <span className="rn-cell-note" data-tone="warn">Ulangan sudah tercatat</span>}</td>
+                  <td data-label="Kelengkapan"><span className="rn-run-line"><span className="rn-run-state" data-state={active ? 'active' : state ?? 'unknown'}>{active && <i aria-hidden="true" />}{active ? 'Sedang direkam di tab ini' : state ? stateLabels[state] : 'Belum diperiksa'}</span>
+                    <span className="rn-data rn-run-count">{run.count === null ? '–' : samplingCount(run, run.count.sampling)}</span></span></td>
+                  <td data-label="Alat">{run.deviceStatus ? <span className="rn-label-chip" data-label={run.deviceStatus}>{run.deviceStatus}</span> : <span className="rn-cell-note">–</span>}
+                    {disagree && <span className="rn-cell-note" data-tone="warn">Beda dari pengamat</span>}</td>
+                  <td data-label="Label pengamat">{run.sampleId ? <><span className="rn-select rn-label-select" data-label={note.label ?? undefined}>
+                    <select value={note.label ?? ''} aria-label={`Label pengamat ${name}`} onChange={event => change(run, { label: event.target.value || null }, `Label ${run.sampleId} diubah ke ${event.target.value || 'Belum dinilai'}`)}>
                       <option value="">Belum dinilai</option>{labels.map(label => <option key={label}>{label}</option>)}
-                    </select><Icon name="chevron" /></span>{trainingInfo && <span className="rn-cell-note" data-tone={trainingInfo.tone}>{trainingInfo.text}</span>}</> : <span className="rn-cell-note">Kontrol</span>}</td>
-                  <td><NoteInput run={run} note={note} onSave={patch => saveNote(run, patch)} /></td>
-                  <td><label className="rn-valid"><input type="checkbox" checked={!note.invalid} onChange={event => saveNote(run, { invalid: !event.target.checked })} />
+                    </select><Icon name="chevron" /></span>{trainingInfo && <span className="rn-cell-note rn-ml-note" key={trainingInfo.text} data-tone={trainingInfo.tone}>{trainingInfo.text}</span>}</> : <span className="rn-cell-note">Kontrol</span>}</td>
+                  <td data-label="Catatan"><NoteInput run={run} note={note} onSave={patch => saveNote(run, patch)} /></td>
+                  <td data-label="Valid"><label className="rn-valid"><input type="checkbox" checked={!note.invalid} onChange={event => change(run, { invalid: !event.target.checked }, `${run.sampleId ?? 'Kontrol'} ditandai ${event.target.checked ? 'valid' : 'tidak valid'}`)} />
                     <span>{note.invalid ? 'Tidak' : 'Valid'}</span><span className="visually-hidden"> {name}</span></label></td>
                 </tr>;
               })}</tbody>
             </table>
           </div>
+          {chosen.length > 0 && <div className="rn-batch" role="group" aria-label="Aksi sesi terpilih">
+            <p><b className="numeric">{chosen.length}</b> sesi terpilih</p>
+            <span className="rn-select"><select aria-label="Beri label sesi terpilih" value="" disabled={batchBusy} onChange={event => labelMany(event.target.value === 'none' ? null : event.target.value)}>
+              <option value="" disabled>{batchBusy ? 'Menyimpan…' : 'Beri label terpilih…'}</option>{labels.map(label => <option key={label}>{label}</option>)}<option value="none">Belum dinilai</option>
+            </select><Icon name="chevron" /></span>
+            <button type="button" className="rn-button" onClick={() => setPicked(new Set())}>Batal pilih</button>
+          </div>}
           {!visible.length && <Notice>Tidak ada sesi yang cocok. Ubah pencarian atau saringan.</Notice>}
           <p className="rn-note">{visible.length} dari {rows.length} sesi. {!current && 'Pilih waktu sesi untuk melihat data mentah dan ekspor CSV.'} Label, catatan, dan Valid tersimpan saat diubah; sesi tidak valid tidak masuk Paket dataset.<span className="session-scroll-note"> Geser tabel untuk melihat kolom lain.</span></p>
         </>}
     </div>
+    {undo && <div className="rn-snackbar" role="status"><p>{undo.text}</p><button type="button" className="rn-button" onClick={revert}>Batalkan</button></div>}
     {current && <RunDetail key={current.id} run={current} backend={backend} revision={key} active={captureState.id === current.id} heading={detailHeading} separator={separator}
       notes={notes} sampleRuns={current.sampleId ? rows.filter(run => run.sampleId === current.sampleId) : []}
       onDeleted={() => { setSelected(null); setRequest(value => value + 1); }} />}

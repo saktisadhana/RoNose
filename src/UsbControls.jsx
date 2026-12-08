@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { CardHead, Icon, Notice, PhaseChip } from './rn.jsx';
 import { sensors, formatNumber } from './readings.mjs';
 import { currentFwBuild, openUsbSession } from './webSerial.mjs';
-import { formatStorage, legacyUsbMaxCondition, nextSampleId, usbConditions, validSample } from './sampleMeta.mjs';
+import { formatStorage, isPlainBread, legacyUsbMaxCondition, nextSampleId, usbConditions, validSample } from './sampleMeta.mjs';
 import UsbWifiSettings from './UsbWifiSettings.jsx';
 import DeviceConfig from './DeviceConfig.jsx';
 import SampleSeries from './SampleSeries.jsx';
@@ -105,6 +105,9 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
   // Session length and exploration need V5 and a cloud run that records them.
   const timed = Boolean(acquisition && version === 5);
   const exploring = timed && runMode === 'eksplorasi';
+  const chosenBread = existing ? sampleOptions.find(item => item.id === sampleId)?.breadType : breadType;
+  const mlBlock = exploring ? 'sesi eksplorasi' : chosenBread && !isPlainBread(chosenBread) ? `jenis roti "${chosenBread}"`
+    : timed && Number(samplingInput) < 60 ? 'sampling kurang dari 60 detik' : null;
 
   function showReceipt(current) {
     const complete = current.ended && !current.waiting && (current.mode === 'eksplorasi' ? current.sampled > 0 : current.sampled === current.samplingSeconds);
@@ -556,7 +559,7 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
               && <button type="button" className="rn-button" disabled={busy || receipt.waiting > 0} onClick={prepareRepeat}>{acquisition ? 'Ulangi sampel' : `Siapkan ulangan ${receipt.trial + 1}`}</button>}>
             <b className="numeric">{receipt.sample.id ?? 'Kontrol'}</b> · Ulangan {receipt.trial} · {receipt.waiting ? 'Menunggu konfirmasi' : receipt.mode === 'eksplorasi' ? 'Sesi eksplorasi selesai' : receipt.complete ? 'Sesi selesai' : 'Rekaman tidak lengkap'}: {receipt.sampled}{receipt.mode === 'eksplorasi' ? '' : `/${receipt.samplingSeconds}`} detik sampling dan {receipt.saved - receipt.sampled} detik purge tersimpan.{receipt.complete && !acquisition && (receipt.nextId ? ` ID berikutnya: ${receipt.nextId}.` : ' Isi ID sampel berikutnya.')}
           </Notice>}
-          {receipt?.runId && receipt.sample.id && receipt.saved > 0 && acquisition?.saveNote && <ObserverLabel key={receipt.runId} backend={acquisition} run={receipt} />}
+          {receipt?.runId && receipt.sample.id && receipt.saved > 0 && acquisition?.saveLabel && <ObserverLabel key={receipt.runId} backend={acquisition} run={receipt} />}
           {queue?.next && !activeCapture && !busy && !receipt?.waiting && <div className="rn-usb-queue">
             <p><span className="rn-label">Berikutnya dari antrean</span> <b>{queueTitle(queue.next)}</b> · Ulangan {queue.next.trial}</p>
             <button type="button" className="rn-button" onClick={() => fillFrom(queue.next)}>Isi form</button>
@@ -597,6 +600,8 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
           {timed && <p className="rn-note" id="run-mode-note">{exploring
             ? 'Eksplorasi: berjalan sampai Anda menekan Hentikan sampling (paling lama 60 menit) dan tidak dinilai lengkap atau tidak lengkap.'
             : 'Dataset: durasi tetap, dinilai lengkap bila setiap detik sampling terekam. Purge berhenti saat sensor pulih.'}</p>}
+          {acquisition && !control && <p className="rn-note rn-ml-hint" data-tone={mlBlock ? 'warn' : undefined}>
+            {mlBlock ? `Sesi ini tidak akan dipakai melatih model: ${mlBlock}.` : 'Sesi ini bisa dipakai melatih model setelah diberi label pengamat.'} Model memakai sesi Roti tawar, Dataset, 60 detik.</p>}
           {oldFirmware && <Notice id="condition-note">Hari ke-5 sampai ke-7 memerlukan firmware RoNose USB V3.</Notice>}
           {outdatedV5 && <Notice tone="warn">Firmware V5 di alat belum versi terbaru ({currentFwBuild}). Perbarui firmware di halaman Alat dengan Bawaan situs.</Notice>}
           {driftedChannels.length > 0 && <Notice tone="warn">Bacaan saat ini bergeser dari baseline udara bersih ({driftedChannels.join(', ')}). Bila ruang uji masih kosong, tunggu sensor stabil lalu tekan Kalibrasi baseline sebelum memasukkan sampel.</Notice>}

@@ -39,14 +39,17 @@ test('keeps the current model when fewer than five samples are usable', async ()
   assert.deepEqual(await trainDayZero(groups, async id => rows(`K${id.slice(1)}`, id)), { outcome: 'short', samples: 4, labelled: 4 });
 });
 
-test('explains why a session is used, queued for 3-class training, or skipped', () => {
+test('explains in plain words why a session is used, waiting, or skipped', () => {
   const dayZeroModel = { runs: [{ runId: 'r1', sampleId: 'K1', score: 0.8 }] };
   const supervisedModel = { runs: [{ runId: 'r1', sampleId: 'K1', label: 'Segar' }, { runId: 'r3', sampleId: 'K2', label: 'Waspada' }] };
+  const coverage = { Segar: { samples: 4, runs: 4 }, Waspada: { samples: 1, runs: 1 }, Berjamur: { samples: 0, runs: 0 } };
   assert.equal(explainRunTraining(run('c', null, 't'), { label: 'Segar' }), null);
-  assert.match(explainRunTraining(run('r1', 'K1', 't'), { label: 'Segar' }, { dayZeroModel, supervisedModel }).text, /hari ke-0 & model 3-kelas/);
-  assert.match(explainRunTraining(run('r2', 'K1', 't2'), { label: 'Segar' }, { dayZeroModel }).text, /Ulangan K1/);
-  assert.match(explainRunTraining(run('r3', 'K2', 't3', { condition: 'Roti hari ke-2' }), { label: 'Waspada' }, { dayZeroModel, supervisedModel }).text, /Dipakai model 3-kelas/);
-  assert.match(explainRunTraining(run('r4', 'K3', 't4', { condition: 'Roti hari ke-1' }), { label: 'Segar' }, { dayZeroModel }).text, /bukan hari ke-0/);
-  assert.match(explainRunTraining(run('r5', 'K4', 't5', { count: { sampling: 42 } }), { label: 'Segar' }, { dayZeroModel }).text, /60 dtk/);
-  assert.match(explainRunTraining(run('r6', 'K5', 't6'), { label: 'Segar', invalid: true }, { dayZeroModel }).text, /tidak valid/);
+  assert.equal(explainRunTraining(run('r1', 'K1', 't'), { label: 'Segar' }, { dayZeroModel, supervisedModel }).text, 'Dipakai kedua model');
+  assert.equal(explainRunTraining(run('r3', 'K2', 't3', { condition: 'Roti hari ke-2' }), { label: 'Waspada' }, { supervisedModel }).text, 'Dipakai penebak label');
+  assert.match(explainRunTraining(run('r7', 'K7', 't7'), { label: 'Waspada' }, { coverage }).text, /Waspada perlu 2 roti lagi/);
+  assert.match(explainRunTraining(run('r2', 'K1', 't2'), { label: 'Segar' }, { dayZeroModel, coverage }).text, /^Ulangan/);
+  assert.match(explainRunTraining(run('r5', 'K4', 't5', { count: { sampling: 42 } }), { label: 'Segar' }).text, /60 dtk/);
+  assert.match(explainRunTraining(run('r8', 'K8', 't8', { breadType: ' roti TAWAR ' }), { label: 'Segar' }, { coverage }).text, /^Ulangan/);
+  assert.match(explainRunTraining(run('r9', 'K9', 't9', { breadType: 'Roti manis' }), { label: 'Segar' }).text, /bukan roti tawar/);
+  assert.match(explainRunTraining(run('r6', 'K5', 't6'), { label: 'Segar', invalid: true }).text, /tidak valid/);
 });

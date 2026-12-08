@@ -1,9 +1,10 @@
 import { fitReferenceModel, runFeatures } from './dayZeroReference.mjs';
+import { isPlainBread } from './sampleMeta.mjs';
 
 export const minSamples = 5;
 
 // Training data is what the observer confirmed: day-0 plain bread labelled Segar and not marked invalid.
-const freshDayZero = (run, note) => run.mode !== 'eksplorasi' && run.condition === 'Roti hari ke-0' && run.breadType === 'Roti tawar'
+const freshDayZero = (run, note) => run.mode !== 'eksplorasi' && run.condition === 'Roti hari ke-0' && isPlainBread(run.breadType)
   && Boolean(run.sampleId) && note?.label === 'Segar' && !note.invalid;
 
 // Labelled runs grouped by sample, oldest first.
@@ -32,33 +33,23 @@ export async function trainDayZero(groups, load) {
   return { outcome: 'trained', model: { ...model, runs: chosen.map(({ run }, i) => ({ runId: run.id, sampleId: run.sampleId, score: heldOutScores[i] })) } };
 }
 
-// Explains how a session's manual observer label feeds into ML training, or why it was skipped.
-export function explainRunTraining(run, note, { dayZeroModel, supervisedModel } = {}) {
+// One short line per labelled session: is it used by a model, waiting, or skipped and why.
+// Model names follow the question each answers: "penebak label" (3 classes) and "pemeriksa kemiripan" (day 0).
+export function explainRunTraining(run, note, { dayZeroModel, supervisedModel, coverage } = {}) {
   if (!run?.sampleId) return null;
-  if (note?.invalid) return { tone: 'muted', text: 'Dilewati ML: ditandai tidak valid' };
+  if (note?.invalid) return { tone: 'muted', text: 'Tidak dipakai ML · ditandai tidak valid' };
   if (!note?.label) return null;
-  if (run.mode === 'eksplorasi') return { tone: 'muted', text: 'Dilewati ML: sesi eksplorasi' };
-  if (run.breadType !== 'Roti tawar') return { tone: 'muted', text: 'Dilewati ML: khusus roti tawar' };
-  const expected = run.samplingSeconds ?? 60;
-  if (expected < 60 || (run.count && run.count.sampling < 60)) {
-    return { tone: 'warn', text: 'Dilewati ML: butuh 60 dtk sampling' };
+  if (run.mode === 'eksplorasi') return { tone: 'muted', text: 'Tidak dipakai ML · sesi eksplorasi' };
+  if (!isPlainBread(run.breadType)) return { tone: 'muted', text: 'Tidak dipakai ML · bukan roti tawar' };
+  if ((run.samplingSeconds ?? 60) < 60 || (run.count && run.count.sampling < 60)) {
+    return { tone: 'warn', text: 'Tidak dipakai ML · sampling kurang dari 60 dtk' };
   }
   const inDayZero = Boolean(dayZeroModel?.runs?.some(item => item.runId === run.id));
   const inSupervised = Boolean(supervisedModel?.runs?.some(item => item.runId === run.id));
-  if (inDayZero && inSupervised) return { tone: 'ok', text: 'Dipakai acuan hari ke-0 & model 3-kelas' };
-  if (inDayZero) return { tone: 'ok', text: 'Dipakai acuan hari ke-0 (antrean 3-kelas)' };
-  if (inSupervised) {
-    if (note.label === 'Segar' && run.condition === 'Roti hari ke-0' && dayZeroModel?.runs?.some(item => item.sampleId === run.sampleId)) {
-      return { tone: 'ok', text: `Dipakai model 3-kelas (ulangan ${run.sampleId})` };
-    }
-    return { tone: 'ok', text: 'Dipakai model 3-kelas' };
-  }
-  if (note.label === 'Segar' && run.condition === 'Roti hari ke-0') {
-    if (dayZeroModel?.runs?.some(item => item.sampleId === run.sampleId)) {
-      return { tone: 'muted', text: `Ulangan ${run.sampleId} (sesi awal sudah dipakai)` };
-    }
-    return { tone: 'info', text: 'Siap dilatih (butuh minimal 5 sampel hari ke-0)' };
-  }
-  if (note.label === 'Segar') return { tone: 'info', text: 'Antrean model 3-kelas (bukan hari ke-0)' };
-  return { tone: 'info', text: `Antrean model 3-kelas (${note.label})` };
+  if (inDayZero && inSupervised) return { tone: 'ok', text: 'Dipakai kedua model' };
+  if (inSupervised) return { tone: 'ok', text: 'Dipakai penebak label' };
+  if (inDayZero) return { tone: 'ok', text: 'Dipakai pemeriksa kemiripan' };
+  const ready = coverage?.[note.label]?.samples ?? 0;
+  if (ready < 3) return { tone: 'info', text: `Menunggu · label ${note.label} perlu ${3 - ready} roti lagi` };
+  return { tone: 'info', text: 'Ulangan · sesi pertama roti ini di hari yang sama yang dipakai' };
 }

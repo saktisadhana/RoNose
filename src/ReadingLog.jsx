@@ -11,6 +11,9 @@ function StatusChip({ status }) {
   return <span className="rn-status-chip" data-tone={tone}>{icon && <Icon name={icon} size={16} />}{status ?? 'Belum diklasifikasi'}</span>;
 }
 
+// Frames from one run share a timestamp when seeded or batched, so the run position keeps keys unique.
+const rowKey = row => row.runId ? `${row.runId}:${row.phase}:${row.elapsed}` : `${row.device}:${row.time}`;
+
 export default function ReadingLog({ rows, source, phase, reload, notes = {} }) {
   const [expanded, setExpanded] = useState(false);
   const newestFirst = rows.toReversed();
@@ -37,7 +40,7 @@ export default function ReadingLog({ rows, source, phase, reload, notes = {} }) 
                 {shown.map(row => {
                   const observer = source === 'device' && row.runId ? notes[row.runId]?.label : null;
                   return (
-                  <tr key={`${row.device}:${row.time}`}>
+                  <tr key={rowKey(row)}>
                     <th scope="row"><time dateTime={row.time}>{formatTime(row.time)}  {formatDate(row.time)}</time></th>
                     <td>{row.sampleId && <b className="numeric">{row.sampleId} · </b>}<span className="numeric">{row.device}</span>{row.condition && <small className="reading-phase">{row.condition} · Ulangan {row.trial}{row.storageDays != null && ` · ${formatStorage(row.storageDays)} disimpan`}</small>}</td>
                     <td>{row.status ?? 'Belum diklasifikasi'}{observer && <small className="reading-observer">Label pengamat: <b>{observer}</b></small>}{row.phase && <small className="reading-phase">{row.phase === 'PURGE' ? 'Purge' : 'Sampling'} · Sesi {row.session} · {row.elapsed} dtk</small>}</td>
@@ -52,7 +55,7 @@ export default function ReadingLog({ rows, source, phase, reload, notes = {} }) 
             {shown.map(row => {
               const observer = source === 'device' && row.runId ? notes[row.runId]?.label : null;
               return (
-              <li key={`${row.device}:${row.time}`} className="rn-log-card">
+              <li key={rowKey(row)} className="rn-log-card">
                 <div className="rn-log-card-head">
                   <time className="rn-data" dateTime={row.time}>{formatTime(row.time)} WIB · {formatDate(row.time)}</time>
                   <StatusChip status={row.status} />

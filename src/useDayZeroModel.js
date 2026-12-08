@@ -16,6 +16,8 @@ export function useDayZeroModel(backend) {
   const [coverage, setCoverage] = useState(null);
   const [status, setStatus] = useState(backend ? 'loading' : 'off');
   const [last, setLast] = useState(null);
+  // True between a label change and the delayed auto retrain it schedules.
+  const [pending, setPending] = useState(false);
   const current = useRef(null);
   const currentSup = useRef(null);
   const running = useRef(false);
@@ -26,6 +28,7 @@ export function useDayZeroModel(backend) {
 
   const train = useCallback(async trigger => {
     if (!backend) return;
+    setPending(false);
     if (running.current) { queued.current = queued.current === 'manual' ? 'manual' : trigger; return; }
     running.current = true;
     setStatus('training');
@@ -122,6 +125,7 @@ export function useDayZeroModel(backend) {
 
   const schedule = useCallback(() => {
     clearTimeout(timer.current);
+    setPending(true);
     timer.current = setTimeout(() => void train('auto'), 2500);
   }, [train]);
 
@@ -143,6 +147,6 @@ export function useDayZeroModel(backend) {
   return {
     model: stored ?? bundled, stored, bundled, supervised, progress, coverage,
     notes: notesByRun, runs: knownRuns, rememberNote, forgetNote,
-    status, last, train, schedule,
+    status, pending, last, train, schedule,
   };
 }

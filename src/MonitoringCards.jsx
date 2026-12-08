@@ -5,59 +5,66 @@ import { describeSample, formatDate, formatTime } from './readings.mjs';
 import { formatStorage } from './sampleMeta.mjs';
 import { compareWithReference } from './dayZeroReference.mjs';
 import { predictSupervised } from './supervisedModel.mjs';
-import { labels } from './workbench.mjs';
+import { labelOptions, labels } from './workbench.mjs';
 import dayZeroModel from './dayZeroModel.json';
 
-const referenceMessages = {
-  similar: 'Mirip pola hari ke-0',
-  different: 'Di luar pola hari ke-0',
+const waitMessages = {
   waiting: 'Menunggu 60 detik sampling',
-  incomplete: '60 detik awal tidak lengkap dalam rentang ini',
+  incomplete: '60 detik awal tidak lengkap',
 };
 
-function InlineObserverLabel({ entry, note, onSave }) {
+export function LabelLegend() {
+  return <details className="rn-legend">
+    <summary aria-label="Arti label"><span aria-hidden="true">?</span></summary>
+    <dl>{labelOptions.map(([name, tone, hint]) => <div key={name} data-label={name}><dt className="rn-label-chip" data-label={name}>{name}</dt><dd>{hint}</dd></div>)}</dl>
+  </details>;
+}
+
+// Device, observer and ML side by side for the session on screen, so a disagreement is visible at a glance.
+function Comparison({ entry, note, onSave, reference, supervised, supervisedResult }) {
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
-  if (!entry?.runId || !entry.sampleId || (!onSave && !note?.label)) return null;
-  const current = note?.label ?? '';
+  if (!entry?.runId) return null;
+  const observer = note?.label ?? '';
+  const predicted = supervisedResult?.kind === 'predicted' ? supervisedResult.label : null;
+  const modelText = !supervised ? 'Belum aktif' : predicted ?? waitMessages[supervisedResult?.kind] ?? 'Belum ada tebakan';
+  const unknown = supervised && predicted ? labels.filter(name => !supervised.classes.includes(name)) : [];
+  const others = [['alat', entry.status], ['model', predicted]].filter(([, value]) => value && observer && value !== observer);
   async function change(event) {
-    const next = event.target.value || null;
     setSaving(true);
     setFailed(false);
-    try { await onSave(entry.runId, next); }
+    try { await onSave(entry.runId, event.target.value || null); }
     catch { setFailed(true); }
     finally { setSaving(false); }
   }
-  return <div className="rn-day-zero rn-observer-inline">
-    <div className="rn-observer-row">
-      <label htmlFor="status-observer-select" className="rn-label">Label pengamat</label>
-      {onSave ? <span className="rn-select rn-label-select" data-label={current || undefined}>
-        <select id="status-observer-select" value={current} disabled={saving} onChange={change}>
-          <option value="">Belum dinilai</option>
-          {labels.map(item => <option key={item} value={item}>{item}</option>)}
-        </select><Icon name="chevron" /></span>
-        : <p className="rn-day-zero-result">{current}</p>}
-    </div>
+  return <section className="rn-compare" aria-labelledby="compare-heading">
+    <div className="rn-compare-head"><h3 id="compare-heading" className="rn-label">Perbandingan</h3><LabelLegend /></div>
+    <dl className="rn-compare-rows">
+      <div><dt>Alat</dt><dd><span className="rn-label-chip" data-label={entry.status}>{entry.status ?? '–'}</span><span className="rn-note">aturan firmware</span></dd></div>
+      <div><dt><label htmlFor="status-observer-select">Pengamat</label></dt><dd>
+        {onSave && entry.sampleId ? <span className="rn-select rn-label-select" data-label={observer || undefined}>
+          <select id="status-observer-select" value={observer} disabled={saving} onChange={change}>
+            <option value="">Belum dinilai</option>
+            {labels.map(item => <option key={item} value={item}>{item}</option>)}
+          </select><Icon name="chevron" /></span>
+          : <span className="rn-label-chip" data-label={observer || undefined}>{observer || 'Belum dinilai'}</span>}
+        <span className="rn-note">{saving ? 'Menyimpan…' : 'penilaian mata'}</span></dd></div>
+      <div><dt>Model ML</dt><dd><span className="rn-label-chip" data-label={predicted ?? undefined}>{modelText}</span>
+        <span className="rn-note">{supervised ? `dari ${supervised.sampleCount} roti` : 'lihat tab Model'}</span></dd></div>
+    </dl>
+    {others.length > 0 && <p className="rn-compare-diff" key={others.map(([id]) => id).join()}>
+      {others.map(([id]) => id === 'alat' ? 'Alat' : 'Model ML').join(' dan ')} berbeda dari pengamat. Label pengamat yang dipakai untuk melatih model.</p>}
+    {unknown.length > 0 && <p className="rn-note">Model belum mengenal {unknown.join(', ')}, jadi tidak bisa menebaknya.</p>}
     {note?.invalid && <p className="rn-note">Sesi ini ditandai tidak valid dan dilewati pelatihan model.</p>}
     {failed && <p className="rn-note" role="alert">Label belum tersimpan. Periksa koneksi lalu coba lagi.</p>}
-    <p className="rn-note">Disimpan terpisah untuk evaluasi dan pelatihan model. Klasifikasi firmware berasal dari alat dan tidak diubah.</p>
-  </div>;
-}
-
-function DayZeroReference({ result, model, supervised, supervisedResult }) {
-  if (!result && !supervisedResult) return null;
-  return <section className="rn-day-zero" aria-labelledby="day-zero-heading">
-    <h3 id="day-zero-heading" className="rn-label">Acuan ML eksperimental</h3>
-    {result && <p className="rn-day-zero-result">{referenceMessages[result.kind]}</p>}
-    {supervisedResult?.kind === 'predicted' && <p className="rn-note"><b>Model 3-kelas eksperimental: {supervisedResult.label}</b> ({supervised.runCount} sesi berlabel pada {supervised.sampleCount} sampel).</p>}
-    <p className="rn-note">Acuan: {model.sampleCount} sesi roti tawar hari ke-0{model.trainedAt ? `, dilatih ${trained.format(new Date(model.trainedAt))} WIB` : ''}. Bukan deteksi jamur atau penilaian keamanan pangan.</p>
+    {reference && <p className="rn-note">Hari ke-0: {reference.kind === 'similar' ? 'mirip pola roti segar hari ke-0'
+      : reference.kind === 'different' ? `berbeda dari pola hari ke-0${entry.storageDays >= 3 ? `, wajar untuk hari ke-${entry.storageDays}` : ''}` : waitMessages[reference.kind].toLowerCase()}.</p>}
   </section>;
 }
 
 const scale = [['Segar', 'segar', 'fresh'], ['Waspada', 'waspada', 'warning'], ['Berjamur', 'berjamur', 'mold']];
 const seconds = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const longDate = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
-const trained = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'short' });
 const rangeLabels = { '0.05': '3 menit', 1: '1 jam', 6: '6 jam', 24: '24 jam' };
 
 export function StatusCard({ source, phase, rows, reload, model = dayZeroModel, supervised = null, notes = {}, onSaveLabel = null }) {
@@ -83,8 +90,7 @@ export function StatusCard({ source, phase, rows, reload, model = dayZeroModel, 
           <p className="rn-note">{source === 'device' && phase === 'ready' && !entry ? 'Rekaman akan muncul setelah sesi pengukuran dimulai.' : note}</p>
           {phase === 'error' && <button type="button" className="rn-button" onClick={reload}><Icon name="muat-ulang" size={18} />Coba lagi</button>}
           <dl className="rn-meta"><div><dt>Rekaman terakhir</dt><dd>{stamp ?? 'Belum tersedia'}</dd></div></dl>
-          {source === 'device' && <InlineObserverLabel entry={entry} note={observerNote} onSave={onSaveLabel} />}
-          <DayZeroReference result={reference} model={model} supervised={supervised} supervisedResult={supervisedResult} />
+          {source === 'device' && <Comparison entry={entry} note={observerNote} onSave={onSaveLabel} reference={reference} supervised={supervised} supervisedResult={supervisedResult} />}
         </div>
       </section>
     );
@@ -118,8 +124,7 @@ export function StatusCard({ source, phase, rows, reload, model = dayZeroModel, 
             </dl>
           </div>
         </div>
-        {source === 'device' && <InlineObserverLabel entry={entry} note={observerNote} onSave={onSaveLabel} />}
-        <DayZeroReference result={reference} model={model} supervised={supervised} supervisedResult={supervisedResult} />
+        {source === 'device' && <Comparison entry={entry} note={observerNote} onSave={onSaveLabel} reference={reference} supervised={supervised} supervisedResult={supervisedResult} />}
         <p className="rn-note">{note}</p>
         {entry.phase && <p className="rn-note">{entry.phase === 'PURGE' ? 'Purge' : 'Sampling'} · Sesi {entry.session} · {entry.condition} · Ulangan {entry.trial}</p>}
       </div>

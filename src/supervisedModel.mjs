@@ -1,11 +1,12 @@
 import { runFeatures, windowFeatures } from './dayZeroReference.mjs';
+import { isPlainBread } from './sampleMeta.mjs';
 
 export const classOrder = ['Segar', 'Waspada', 'Berjamur'];
 export const minSamplesPerClass = 3;
 const featureCount = 6;
 const stdFloor = 50;
 
-const eligibleRun = (run, note) => run.mode !== 'eksplorasi' && run.breadType === 'Roti tawar'
+const eligibleRun = (run, note) => run.mode !== 'eksplorasi' && isPlainBread(run.breadType)
   && Boolean(run.sampleId) && classOrder.includes(note?.label) && !note.invalid;
 
 // Group usable plain-bread runs by (sampleId, condition), oldest first, so repeating the same

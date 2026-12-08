@@ -4,6 +4,12 @@ import { sensors } from './readings.mjs';
 import { csvTable } from './dataFormat.mjs';
 
 export const labels = ['Segar', 'Waspada', 'Berjamur'];
+// What each observer label means. Shown wherever a label is chosen.
+export const labelOptions = [
+  ['Segar', 'segar', 'Tidak ada bintik atau bau asing'],
+  ['Waspada', 'waspada', 'Permukaan berubah, belum ada jamur jelas'],
+  ['Berjamur', 'berjamur', 'Ada bintik jamur terlihat'],
+];
 const text = (value, max) => typeof value === 'string' ? value.replace(/[\p{Cc}\p{Cf}]/gu, ' ').slice(0, max) : '';
 
 export function cleanNote(raw = {}) {
