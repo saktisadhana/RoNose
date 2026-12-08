@@ -1,16 +1,36 @@
 import * as ToggleGroup from '@radix-ui/react-toggle-group';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { CardHead, Icon, PhaseChip } from './rn.jsx';
 import { describeSample, formatDate, formatTime } from './readings.mjs';
 import { formatStorage } from './sampleMeta.mjs';
+import { compareWithReference } from './dayZeroReference.mjs';
+import dayZeroModel from './dayZeroModel.json';
+
+const referenceMessages = {
+  similar: 'Mirip pola hari ke-0',
+  different: 'Di luar pola hari ke-0',
+  waiting: 'Menunggu 60 detik sampling',
+  incomplete: '60 detik awal tidak lengkap dalam rentang ini',
+};
+
+function DayZeroReference({ result, model }) {
+  if (!result) return null;
+  return <section className="rn-day-zero" aria-labelledby="day-zero-heading">
+    <h3 id="day-zero-heading" className="rn-label">Acuan ML eksperimental</h3>
+    <p className="rn-day-zero-result">{referenceMessages[result.kind]}</p>
+    <p className="rn-note">Acuan: {model.sampleCount} sesi roti tawar hari ke-0{model.trainedAt ? `, dilatih ${trained.format(new Date(model.trainedAt))} WIB` : ''}. Bukan deteksi jamur atau penilaian keamanan pangan.</p>
+  </section>;
+}
 
 const scale = [['Segar', 'segar', 'fresh'], ['Waspada', 'waspada', 'warning'], ['Berjamur', 'berjamur', 'mold']];
 const seconds = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const longDate = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+const trained = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'short' });
 const rangeLabels = { '0.05': '3 menit', 1: '1 jam', 6: '6 jam', 24: '24 jam' };
 
-export function StatusCard({ source, phase, rows, reload }) {
+export function StatusCard({ source, phase, rows, reload, model = dayZeroModel }) {
   const { label, note, entry } = describeSample(source, phase, rows);
+  const reference = useMemo(() => source === 'device' ? compareWithReference(entry, rows, model) : null, [source, entry, rows, model]);
   const known = scale.find(([name]) => name === entry?.status);
   const sourceName = source === 'demo' ? 'Data simulasi' : 'Perangkat USB';
   const stamp = entry && <time dateTime={entry.time}>{formatDate(entry.time)} · {formatTime(entry.time)} WIB</time>;
@@ -29,6 +49,7 @@ export function StatusCard({ source, phase, rows, reload }) {
           <p className="rn-note">{source === 'device' && phase === 'ready' && !entry ? 'Rekaman akan muncul setelah sesi pengukuran dimulai.' : note}</p>
           {phase === 'error' && <button type="button" className="rn-button" onClick={reload}><Icon name="muat-ulang" size={18} />Coba lagi</button>}
           <dl className="rn-meta"><div><dt>Rekaman terakhir</dt><dd>{stamp ?? 'Belum tersedia'}</dd></div></dl>
+          <DayZeroReference result={reference} model={model} />
         </div>
       </section>
     );
@@ -48,7 +69,7 @@ export function StatusCard({ source, phase, rows, reload }) {
             })}
           </ol>
           <div className="rn-status-summary">
-            <p className="rn-label">Klasifikasi terakhir</p>
+            <p className="rn-label">{source === 'device' ? 'Klasifikasi firmware' : 'Klasifikasi terakhir'}</p>
             <p className="rn-status-value" key={label}>{label}</p>
             <dl className="rn-facts">
               <div className="rn-fact-source"><dt>Sumber</dt><dd>{sourceName}</dd></div>
@@ -62,6 +83,7 @@ export function StatusCard({ source, phase, rows, reload }) {
             </dl>
           </div>
         </div>
+        <DayZeroReference result={reference} model={model} />
         <p className="rn-note">{note}</p>
         {entry.phase && <p className="rn-note">{entry.phase === 'PURGE' ? 'Purge' : 'Sampling'} · Sesi {entry.session} · {entry.condition} · Ulangan {entry.trial}</p>}
       </div>

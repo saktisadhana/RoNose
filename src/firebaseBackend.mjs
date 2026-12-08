@@ -48,6 +48,7 @@ export function firestoreAcquisition(db, uid) {
   const notes = collection(owner, 'notes');
   const photos = collection(owner, 'photos');
   const queueRef = doc(owner, 'queue', 'current');
+  const modelRef = doc(owner, 'models', 'dayZero');
   const runQuery = (id, ...extra) => query(readings, where('runId', '==', id), ...extra, limit(runFrames));
 
   // Highest number already used with this prefix, in samples or in older readings that carry the ID.
@@ -175,6 +176,16 @@ export function firestoreAcquisition(db, uid) {
     },
     async addPhoto({ sampleId, condition, data }) {
       await withDeadline(addDoc(photos, { sampleId, condition, data, createdAt: serverTimestamp() }), 20_000, 'Foto belum terkirim. Periksa koneksi lalu coba lagi.');
+    },
+    // Day-0 reference retrained from this account's labelled sessions; null means the bundled model applies.
+    async getModel() {
+      const snap = await getDocFromServer(modelRef);
+      if (!snap.exists()) return null;
+      const { trainedAt, ...model } = snap.data();
+      return { ...model, trainedAt: stamp(trainedAt) };
+    },
+    async saveModel(model) {
+      await withDeadline(setDoc(modelRef, { ...model, trainedAt: serverTimestamp() }), 10_000);
     },
   };
 }

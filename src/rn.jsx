@@ -1,5 +1,6 @@
 import * as ToggleGroup from '@radix-ui/react-toggle-group';
 import { useLayoutEffect, useRef } from 'react';
+import { Release } from './Release.jsx';
 
 // Icons are the exported Figma assets, drawn as masks so they follow the theme color.
 const urls = import.meta.glob('./assets/rn/*.svg', { eager: true, query: '?url', import: 'default' });
@@ -75,5 +76,5 @@ export function Navigation({ actions }) {
 }
 
 export function Footer() {
-  return <footer className="rn-footer"><b>RoNose · Prototipe e-nose</b><p>ADC dan mV bukan konsentrasi gas. Klasifikasi bukan penilaian keamanan pangan.</p></footer>;
+  return <footer className="rn-footer"><Release /><b>RoNose · Prototipe e-nose</b><p>ADC dan mV bukan konsentrasi gas. Klasifikasi bukan penilaian keamanan pangan.</p></footer>;
 }

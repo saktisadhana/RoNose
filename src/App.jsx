@@ -11,9 +11,11 @@ import { formatNumber, prepareComparison, prepareSignal, sensors } from './readi
 import { downloadReadings } from './dataFormat.mjs';
 import { useReadings } from './useReadings.js';
 import { useMotion, useSettings } from './useSettings.js';
+import { useDayZeroModel } from './useDayZeroModel.js';
 
 const SignalPanel = lazy(() => import('./SignalPanel.jsx'));
 const SessionView = lazy(() => import('./SessionView.jsx'));
+const ModelPanel = lazy(() => import('./ModelPanel.jsx'));
 const SettingsPage = lazy(() => import('./SettingsPage.jsx'));
 const ToolsPage = lazy(() => import('./ToolsPage.jsx'));
 const timeRanges = [['1', '1 jam'], ['6', '6 jam'], ['24', '24 jam']];
@@ -52,7 +54,13 @@ function ChannelList({ channel, onChange, data }) {
 }
 
 export default function App({ cloud, account }) {
-  const acquisition = cloud?.acquisition;
+  const base = cloud?.acquisition;
+  const dayZero = useDayZeroModel(base);
+  const { schedule } = dayZero;
+  const acquisition = useMemo(() => base && {
+    ...base,
+    saveNote: async (...args) => { const saved = await base.saveNote(...args); schedule(); return saved; },
+  }, [base, schedule]);
   const { settings, save: saveSettings, status: settingsStatus } = useSettings(cloud);
   const motion = useMotion(settings.motion);
   const [workView, setWorkView] = useState(() => viewFromHash(location.hash, acquisition));
@@ -153,7 +161,7 @@ export default function App({ cloud, account }) {
         <div hidden={!monitoring} className="rn-stack">
           <p className="visually-hidden" role="status">{phase === 'loading' ? 'Memuat rekaman.' : phase === 'error' ? 'Rekaman gagal dimuat.' : source === 'demo' ? `${rows.length} rekaman simulasi dimuat.` : 'Tampilan perangkat.'}</p>
           <div className="rn-now">
-            <StatusCard source={source} phase={phase} rows={rows} reload={reload} />
+            <StatusCard source={source} phase={phase} rows={rows} reload={reload} model={dayZero.model} />
             {deviceLive ? <PhaseCard device={device} /> : <CursorCard points={signal?.count ? signal.points : null} index={index} onSelect={select} />}
             <SourceCard source={source} onSource={setSource} count={phase === 'ready' ? rows.length : null} hours={hours} cloud={Boolean(cloud)} device={device} />
           </div>
@@ -173,6 +181,7 @@ export default function App({ cloud, account }) {
         {acquisition && (openedSessions || workView === 'sessions') && <Suspense fallback={<p className="rn-note" role="status">Memuat daftar sesi…</p>}>
           <SessionView hidden={workView !== 'sessions'} backend={acquisition} captureState={captureState} separator={settings.csvSeparator}
             exportInvalid={settings.exportInvalid} onRuns={setRuns} />
+          {workView === 'sessions' && <ModelPanel dayZero={dayZero} />}
         </Suspense>}
 
         <div hidden={!monitoring} className="rn-stack">

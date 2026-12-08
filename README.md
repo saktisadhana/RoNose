@@ -21,6 +21,8 @@ Firestore rules scope readings, samples, runs and the ID counter to the signed-i
 
 SQLite mode still uses typed IDs. The read-only Blynk USB mode still does not assign sample IDs. No historical rows are rewritten.
 
+The experimental **Acuan ML** compares a complete 60-second, six-channel USB recording against the day-0 plain-bread reference. It is separate from the firmware status and runs in the browser. See [the day-0 audit, research, and test commands](docs/day-zero-reference.md).
+
 ### Firebase development and deploy
 
 From the project root, start the emulators and the opt-in Vite mode in separate Git Bash terminals:
@@ -113,6 +115,8 @@ arduino-cli compile --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc \
 ```
 
 Copy `firmware-build/roonose_usb.ino.bootloader.bin` as `public/firmware/bootloader.bin` (`0x0`), `roonose_usb.ino.partitions.bin` as `partitions.bin` (`0x8000`), the same ESP32 core's `tools/partitions/boot_app0.bin` as `boot_app0.bin` (`0xe000`), and `roonose_usb.ino.bin` as `roonose-usb-v5.bin` (`0x10000`). Do not substitute the merged image. Run `node scripts/build_firmware_manifest.mjs` to regenerate sizes and SHA-256, then run it again with `--check`. The manifest describes the DIO, 80 MHz, 4 MB build.
+
+To change only the classification or a TinyML model, no deploy is needed: export `roonose_usb.ino.bin` and install it from **Alat › Berkas dari komputer**, which writes the app partition at `0x10000` and keeps NVS. See [docs/firmware-update.md](docs/firmware-update.md).
 
 ## Code map
 

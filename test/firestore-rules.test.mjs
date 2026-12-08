@@ -172,4 +172,18 @@ test('timing follows each run; workbench documents are owner-only and validated'
   await assertFails(setDoc(doc(photos, 'html'), { sampleId: 'H1', condition: 'Roti hari ke-1', data: 'data:text/html;base64,AAAA', createdAt: serverTimestamp() }));
   await assertFails(setDoc(doc(photos, 'big'), { sampleId: 'H1', condition: 'Roti hari ke-1', data: jpeg + 'A'.repeat(400000), createdAt: serverTimestamp() }));
   await assertFails(getDocs(query(collection(outsider, 'users', uid, 'photos'), limit(1))));
+
+  const model = { version: 'day-zero-v1', sampleCount: 5, center: [1, 2, 3, 4, 5, 6], scale: [50, 50, 50, 50, 50, 50], cutoff: 1.4,
+    runs: Array.from({ length: 5 }, (_, i) => ({ runId: `r${i}`, sampleId: `K${i}`, score: 1 })), candidates: ['r0', 'r1'], trigger: 'auto', previous: null };
+  assert.equal(await acq.getModel(), null);
+  await assertSucceeds(acq.saveModel(model));
+  assert.equal((await acq.getModel()).cutoff, 1.4);
+  const modelDoc = doc(db, 'users', uid, 'models', 'dayZero');
+  await assertFails(setDoc(modelDoc, { ...model, sampleCount: 4, trainedAt: serverTimestamp() }));
+  await assertFails(setDoc(modelDoc, { ...model, center: [1, 2], trainedAt: serverTimestamp() }));
+  await assertFails(setDoc(modelDoc, { ...model, trigger: 'cron', trainedAt: serverTimestamp() }));
+  await assertFails(setDoc(modelDoc, { ...model, admin: true, trainedAt: serverTimestamp() }));
+  await assertFails(setDoc(doc(db, 'users', uid, 'models', 'other'), { ...model, trainedAt: serverTimestamp() }));
+  await assertFails(getDoc(doc(outsider, 'users', uid, 'models', 'dayZero')));
+  await assertFails(deleteDoc(modelDoc));
 });

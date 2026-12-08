@@ -49,6 +49,11 @@ service cloud.firestore {
         request.resource.data.items is list && request.resource.data.items.size() <= 60 && request.resource.data.updatedAt == request.time;
     }
 
+    match /users/{uid}/models/{docId} {
+      allow get: if owns(uid) && docId == 'dayZero';
+      allow create, update: if owns(uid) && docId == 'dayZero' && validModel(request.resource.data);
+    }
+
     match /users/{uid}/photos/{photoId} {
       allow get, delete: if owns(uid);
       allow list: if owns(uid) && request.query.limit <= 60;
@@ -160,6 +165,17 @@ service cloud.firestore {
       return d.keys().hasOnly(['label','invalid','note','updatedAt']) &&
         (d.label == null || d.label in ['Segar','Waspada','Berjamur']) && d.invalid is bool &&
         d.note is string && d.note.size() <= 500 && d.updatedAt == request.time;
+    }
+
+    function validModel(d) {
+      return d.keys().hasAll(['version','sampleCount','center','scale','cutoff','runs','candidates','trigger','trainedAt']) &&
+        d.keys().hasOnly(['version','sampleCount','center','scale','cutoff','runs','candidates','trigger','previous','trainedAt']) &&
+        d.version == 'day-zero-v1' && d.sampleCount is int && d.sampleCount >= 5 && d.sampleCount <= 500 &&
+        d.center is list && d.center.size() == 6 && d.scale is list && d.scale.size() == 6 &&
+        d.cutoff is number && d.cutoff >= 1 && d.cutoff < 1000 &&
+        d.runs is list && d.runs.size() == d.sampleCount && d.candidates is list && d.candidates.size() <= 500 &&
+        d.trigger in ['auto','manual'] && (!('previous' in d) || d.previous == null || d.previous is map) &&
+        d.trainedAt == request.time;
     }
 
     function validPhoto(d) {

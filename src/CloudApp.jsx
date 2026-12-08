@@ -3,6 +3,7 @@ import { GoogleAuthProvider, RecaptchaVerifier, createUserWithEmailAndPassword, 
 import App from './App.jsx';
 import Background from './Background.jsx';
 import { Notice } from './rn.jsx';
+import { Release } from './Release.jsx';
 import { localSettings } from './settings.mjs';
 import { useMotion } from './useSettings.js';
 import { firebaseReadings, startFirebase } from './firebaseBackend.mjs';
@@ -126,6 +127,7 @@ function SignIn({ auth, emulator }) {
         {message && <Notice tone="ok" role="status">{message}</Notice>}
         {error && <Notice tone="error" icon="berjamur" role="alert">{error}</Notice>}
       </div>
+      <Release />
     </main>
   </>);
 }

@@ -1,6 +1,7 @@
 {
   "name": "ronose-dashboard",
-  "version": "0.1.0",
+  "version": "1.0.0",
+  "release": "Model Otomatis",
   "private": true,
   "type": "module",
   "scripts": {
