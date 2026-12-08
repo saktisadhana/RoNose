@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { connectAuthEmulator, getAuth } from 'firebase/auth';
-import { Timestamp, addDoc, collection, connectFirestoreEmulator, doc, getCountFromServer, getDocFromServer, getDocsFromServer, getFirestore, limit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, where } from 'firebase/firestore';
+import { Timestamp, addDoc, collection, connectFirestoreEmulator, doc, documentId, getCountFromServer, getDocFromServer, getDocsFromServer, getFirestore, limit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, where } from 'firebase/firestore';
 import { readingWindow } from './dataFormat.mjs';
 import { maxSeriesNumber, planReservation } from './acquisition.mjs';
 import { cleanSettings } from './settings.mjs';
@@ -50,6 +50,19 @@ export function firestoreAcquisition(db, uid) {
   const queueRef = doc(owner, 'queue', 'current');
   const runQuery = (id, ...extra) => query(readings, where('runId', '==', id), ...extra, limit(runFrames));
 
+  // Highest number already used with this prefix, in samples or in older readings that carry the ID.
+  async function usedNumber(prefix) {
+    if (!/^[A-Z]{1,8}$/.test(prefix)) return 0;
+    const end = `${prefix}\uf8ff`;
+    const [own, history] = await Promise.all([
+      getDocsFromServer(query(samples, where(documentId(), '>=', prefix), where(documentId(), '<', end), limit(500))),
+      getDocsFromServer(query(readings, where('sampleId', '>=', prefix), where('sampleId', '<', end), limit(5000))),
+    ]);
+    const pattern = new RegExp(`^${prefix}(\\d{1,9})$`);
+    const ids = [...own.docs.map(entry => entry.id), ...history.docs.map(entry => entry.data().sampleId)];
+    return ids.reduce((top, id) => Math.max(top, Number(pattern.exec(id ?? '')?.[1] ?? 0)), 0);
+  }
+
   return {
     async getSeries() { return (await getDocFromServer(seriesRef)).data() ?? null; },
     async initSeries(prefix, next) {
@@ -60,6 +73,24 @@ export function firestoreAcquisition(db, uid) {
       if (!prior.empty) throw Error('Awalan sudah digunakan pada riwayat. Pilih awalan lain.');
       return runTransaction(db, async tx => {
         if ((await tx.get(seriesRef)).exists()) throw Error('Seri sudah diatur. Muat ulang pengaturan.');
+        tx.set(seriesRef, { prefix, next });
+        return { prefix, next };
+      });
+    },
+    usedNumber,
+    // Switch the series to another prefix (H to K, and back). Numbers only move forward per prefix:
+    // the start ID must be unused, and samples are create-only, so an ID is never issued twice.
+    async changeSeries(prefix, next) {
+      if (!/^[A-Z]{1,8}$/.test(prefix) || !Number.isInteger(next) || next < 1 || next > maxSeriesNumber) {
+        throw Error('Gunakan awalan 1–8 huruf kapital dan nomor awal 1–999999999.');
+      }
+      const used = await usedNumber(prefix);
+      if (next <= used) throw Error(`${prefix}${used} sudah pernah dipakai. Mulai dari ${prefix}${used + 1} atau lebih.`);
+      return runTransaction(db, async tx => {
+        const current = (await tx.get(seriesRef)).data();
+        if (!current) throw Error('Seri belum diatur. Muat ulang pengaturan.');
+        if (current.prefix === prefix) throw Error(`Awalan ${prefix} sedang dipakai. Pilih awalan lain.`);
+        if ((await tx.get(doc(samples, `${prefix}${next}`))).exists()) throw Error(`ID ${prefix}${next} sudah dipakai. Naikkan nomor awalnya.`);
         tx.set(seriesRef, { prefix, next });
         return { prefix, next };
       });

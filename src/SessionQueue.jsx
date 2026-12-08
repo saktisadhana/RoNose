@@ -93,15 +93,16 @@ export default function SessionQueue({ queue, runs, controlEvery, breadTypes, de
             {item.done && <Icon name="segar" size={22} />}
           </button>
           <div className="rn-queue-text">
-            <b>{queueTitle(item)}</b>
-            <span>Ulangan {item.trial}{item.breadType ? ` · ${item.breadType}` : ''}{item.storageDays != null ? ` · ${item.storageDays} hari` : ''}</span>
+            <span className="rn-queue-title"><b>{queueTitle(item)}</b>{state === 'next' && <span className="rn-queue-badge">Berikutnya</span>}</span>
+            <span className="rn-queue-meta">Ulangan {item.trial}{item.breadType ? ` · ${item.breadType}` : ''}{item.storageDays != null ? ` · ${item.storageDays} hari` : ''}</span>
           </div>
-          {state === 'next' && <span className="rn-queue-badge">Berikutnya</span>}
           <div className="rn-queue-tools">
             {state === 'next' && onFill && <button type="button" className="rn-button" data-tone="ink" disabled={!canFill} onClick={() => onFill(item)}>Isi form</button>}
-            <button type="button" className="rn-queue-tool" aria-label={`Naikkan ${queueTitle(item)}`} disabled={index === 0} onClick={() => move(index, -1)}><Icon name="chevron" size={16} className="rn-up" /></button>
-            <button type="button" className="rn-queue-tool" aria-label={`Turunkan ${queueTitle(item)}`} disabled={index === items.length - 1} onClick={() => move(index, 1)}><Icon name="chevron" size={16} /></button>
-            <button type="button" className="rn-queue-tool" aria-label={`Hapus ${queueTitle(item)} dari antrean`} onClick={() => queue.save(list => list.filter(entry => entry.id !== item.id))}><span aria-hidden="true">×</span></button>
+            {items.length > 1 && <>
+              <button type="button" className="rn-icon-button" title="Naikkan" aria-label={`Naikkan ${queueTitle(item)}`} disabled={index === 0} onClick={() => move(index, -1)}><Icon name="chevron" size={18} className="rn-up" /></button>
+              <button type="button" className="rn-icon-button" title="Turunkan" aria-label={`Turunkan ${queueTitle(item)}`} disabled={index === items.length - 1} onClick={() => move(index, 1)}><Icon name="chevron" size={18} /></button>
+            </>}
+            <button type="button" className="rn-icon-button" title="Hapus dari antrean" aria-label={`Hapus ${queueTitle(item)} dari antrean`} onClick={() => queue.save(list => list.filter(entry => entry.id !== item.id))}><span className="rn-queue-x" aria-hidden="true">×</span></button>
           </div>
         </li>;
       })}

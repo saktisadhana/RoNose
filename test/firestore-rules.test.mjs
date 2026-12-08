@@ -99,6 +99,28 @@ test('acquisition reservations serialize per account; linked frames are immutabl
   }
 });
 
+test('the series can switch prefix without reusing an ID', { skip: !emulator }, async () => {
+  const { firestoreAcquisition } = await import('../src/firebaseBackend.mjs');
+  const uid = `prefix-${randomUUID()}`;
+  const db = env.authenticatedContext(uid).firestore();
+  const acq = firestoreAcquisition(db, uid);
+  const series = doc(db, 'users', uid, 'sampleSeries', 'default');
+  await acq.initSeries('H', 1);
+  const draft = { sampleId: '', condition: 'Roti hari ke-1', storageDays: 1, trial: 1, breadType: 'Roti tawar' };
+  assert.equal((await acq.reserveRun(randomUUID(), draft)).sampleId, 'H1');
+  await assertSucceeds(setDoc(path(db, uid, 'legacy-k'), data({ sampleId: 'K3' })));
+  assert.equal(await acq.usedNumber('K'), 3);
+  await assert.rejects(acq.changeSeries('K', 2), /K3 sudah pernah dipakai/);
+  await assert.rejects(acq.changeSeries('H', 5), /sedang dipakai/);
+  assert.deepEqual(await acq.changeSeries('K', 4), { prefix: 'K', next: 4 });
+  assert.equal((await acq.reserveRun(randomUUID(), draft)).sampleId, 'K4');
+  await assertFails(updateDoc(series, { next: 9 }));
+  await assertFails(setDoc(series, { prefix: 'H', next: 1 }));
+  assert.equal(await acq.usedNumber('H'), 1);
+  await acq.changeSeries('H', 2);
+  assert.equal((await acq.reserveRun(randomUUID(), draft)).sampleId, 'H2');
+});
+
 test('timing follows each run; workbench documents are owner-only and validated', { skip: !emulator }, async () => {
   const { firestoreAcquisition } = await import('../src/firebaseBackend.mjs');
   const uid = `bench-${randomUUID()}`;

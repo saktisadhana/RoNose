@@ -26,10 +26,10 @@
 
   /* Feedback for what the user just did. */
   :root:not([data-motion='off']) .rn-pills::before { transition: transform 420ms var(--ease-out), width 420ms var(--ease-out); }
-  :root:not([data-motion='off']) :is(.rn-button, .rn-pill, .rn-icon-button, .rn-source-option, .rn-queue-check, .rn-queue-tool) {
+  :root:not([data-motion='off']) :is(.rn-button, .rn-pill, .rn-icon-button, .rn-source-option, .rn-queue-check) {
     transition: transform 160ms var(--ease-out), background-color 160ms ease, color 200ms ease, box-shadow 160ms ease;
   }
-  :root:not([data-motion='off']) :is(.rn-button, .rn-pill, .rn-icon-button, .rn-source-option, .rn-queue-check, .rn-queue-tool):active:not(:disabled):not([aria-disabled='true']) { transform: scale(.97); }
+  :root:not([data-motion='off']) :is(.rn-button, .rn-pill, .rn-icon-button, .rn-source-option, .rn-queue-check):active:not(:disabled):not([aria-disabled='true']) { transform: scale(.97); }
   :root:not([data-motion='off']) .rn-chevron { transition: transform 280ms var(--ease-out); }
   :root:not([data-motion='off']) .rn-notice { animation: rn-drop 360ms var(--ease-out) backwards; }
   :root:not([data-motion='off']) .rn-dialog[open] { animation: rn-pop 420ms var(--ease-out); }

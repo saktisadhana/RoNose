@@ -15,7 +15,8 @@ service cloud.firestore {
     match /users/{uid}/sampleSeries/{seriesId} {
       allow get: if owns(uid) && seriesId == 'default';
       allow create: if owns(uid) && seriesId == 'default' && validSeries(request.resource.data) && request.resource.data.next <= 999999999;
-      allow update: if owns(uid) && seriesId == 'default' && validSeries(request.resource.data) && nextSampleCreated(uid);
+      allow update: if owns(uid) && seriesId == 'default' && validSeries(request.resource.data) &&
+        (nextSampleCreated(uid) || prefixSwitched(uid));
     }
 
     match /users/{uid}/samples/{sampleId} {
@@ -84,6 +85,12 @@ service cloud.firestore {
       let path = samplePath(uid, prior.prefix + string(prior.next));
       return request.resource.data.prefix == prior.prefix && request.resource.data.next == prior.next + 1 &&
         !exists(path) && existsAfter(path);
+    }
+
+    // Moving to another prefix (H to K) without issuing a sample; the new start ID must be unused.
+    function prefixSwitched(uid) {
+      let d = request.resource.data;
+      return d.prefix != resource.data.prefix && d.next <= 999999999 && !exists(samplePath(uid, d.prefix + string(d.next)));
     }
 
     function validSampleDoc(uid, id, d) {

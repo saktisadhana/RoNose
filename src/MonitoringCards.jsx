@@ -10,19 +10,19 @@ const longDate = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', we
 const rangeLabels = { '0.05': '3 menit', 1: '1 jam', 6: '6 jam', 24: '24 jam' };
 
 export function StatusCard({ source, phase, rows, reload }) {
-  const [open, setOpen] = useState(true);
   const { label, note, entry } = describeSample(source, phase, rows);
   const known = scale.find(([name]) => name === entry?.status);
   const sourceName = source === 'demo' ? 'Data simulasi' : 'Perangkat USB';
   const stamp = entry && <time dateTime={entry.time}>{formatDate(entry.time)} · {formatTime(entry.time)} WIB</time>;
-  const head = <CardHead icon="sampel" title="Status sampel" id="sample-heading" expanded={open} onToggle={() => setOpen(!open)} />;
+  // A plain header: the card holds the session's main reading, so it never collapses.
+  const head = <CardHead icon="sampel" title="Status sampel" id="sample-heading" />;
 
   if (!known) {
     const icon = phase === 'error' ? 'berjamur-merah' : phase === 'loading' ? null : 'info-redup';
     return (
       <section className="rn-card rn-status rn-status-state" aria-labelledby="sample-heading" aria-busy={phase === 'loading'}>
         {head}
-        <div hidden={!open} className="rn-status-body">
+        <div className="rn-status-body">
           <p className="rn-status-label" data-tone={phase === 'error' ? 'danger' : undefined}>
             {icon ? <Icon name={icon} /> : <span className="rn-status-dot" aria-hidden="true" />}{label}
           </p>
@@ -37,7 +37,7 @@ export function StatusCard({ source, phase, rows, reload }) {
   return (
     <section className="rn-card rn-status" aria-labelledby="sample-heading">
       {head}
-      <div hidden={!open} className="rn-status-body">
+      <div className="rn-status-body">
         <div className="rn-status-main">
           <ol className="rn-scale" aria-label="Skala klasifikasi">
             {scale.map(([name, icon, tone]) => {

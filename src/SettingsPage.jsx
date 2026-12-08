@@ -47,13 +47,67 @@ function SeriesRows({ acquisition, settings, update }) {
     acquisition.getSeries().then(value => { if (!ignore) setSeries(value); }).catch(() => { if (!ignore) setSeries(false); });
     return () => { ignore = true; };
   }, [acquisition]);
+  const note = series ? `ID berikutnya: ${series.prefix}${series.next}. Ganti awalan (misalnya H ke K) kapan saja; nomor mengikuti ID terakhir dengan awalan itu.`
+    : series === null ? 'Seri belum diatur. Isi awalan dan nomor awal, lalu simpan.' : series === false ? 'Seri gagal dimuat. Buka lagi halaman ini.' : 'Memuat seri…';
   return <>
-    <Row name="Awalan dan nomor berikutnya" note={series ? `Perkiraan ID berikutnya: ${series.prefix}${series.next}.` : series === null
-      ? 'Seri belum diatur. Tentukan awalan dan nomor awal di Kontrol akuisisi sebelum sesi pertama.' : series === false ? 'Seri gagal dimuat. Buka lagi halaman ini.' : 'Memuat seri…'}>
-      {series ? <span className="rn-set-series"><b className="numeric">{series.prefix}</b><b className="numeric">{series.next}</b></span> : <span className="rn-set-value">–</span>}
+    <Row name="Awalan dan nomor berikutnya" note={note}>
+      {series === undefined || series === false ? <span className="rn-set-value">–</span>
+        : <SeriesEditor acquisition={acquisition} series={series} onSaved={setSeries} />}
     </Row>
     <ControlReminder settings={settings} update={update} />
   </>;
+}
+
+// Prefix and number of the next sample ID. A new prefix takes the first unused number for it.
+function SeriesEditor({ acquisition, series, onSaved }) {
+  const [prefix, setPrefix] = useState(series?.prefix ?? '');
+  const [next, setNext] = useState(series ? String(series.next) : '');
+  const [state, setState] = useState({ busy: false, error: '', saved: '' });
+  const request = useRef(0);
+  useEffect(() => { setPrefix(series?.prefix ?? ''); setNext(series ? String(series.next) : ''); }, [series]);
+
+  const clean = prefix.trim().toUpperCase();
+  const validPrefix = /^[A-Z]{1,8}$/.test(clean);
+  const changed = !series || clean !== series.prefix;
+
+  async function suggest(value) {
+    const id = ++request.current;
+    if (!/^[A-Z]{1,8}$/.test(value) || (series && value === series.prefix)) { if (series && value === series.prefix) setNext(String(series.next)); return; }
+    try {
+      const used = await acquisition.usedNumber(value);
+      if (id === request.current) setNext(String(used + 1));
+    } catch { /* keep what the user typed; saving checks again */ }
+  }
+
+  async function save(event) {
+    event.preventDefault();
+    if (state.busy || !validPrefix || !changed) return;
+    const number = Number(next);
+    setState({ busy: true, error: '', saved: '' });
+    try {
+      const result = series ? await acquisition.changeSeries(clean, number) : await acquisition.initSeries(clean, number);
+      onSaved(result);
+      setState({ busy: false, error: '', saved: `Tersimpan. ID berikutnya ${result.prefix}${result.next}.` });
+    } catch (failure) {
+      setState({ busy: false, error: failure.code ? 'Seri tidak bisa disimpan. Periksa koneksi lalu coba lagi.' : failure.message, saved: '' });
+    }
+  }
+
+  return <form className="rn-set-series" onSubmit={save} aria-label="Seri ID sampel">
+    <label className="rn-set-series-field"><span className="visually-hidden">Awalan ID</span>
+      <input className="rn-set-input numeric rn-set-prefix" value={prefix} maxLength={8} autoComplete="off" spellCheck={false} aria-invalid={prefix !== '' && !validPrefix}
+        onChange={event => { setPrefix(event.target.value.toUpperCase()); setState(value => ({ ...value, error: '', saved: '' })); }}
+        onBlur={() => suggest(clean)} />
+    </label>
+    <label className="rn-set-series-field"><span className="visually-hidden">Nomor berikutnya</span>
+      <input className="rn-set-input numeric" type="number" min="1" max="999999999" step="1" inputMode="numeric" value={next} disabled={!changed}
+        onChange={event => { setNext(event.target.value); setState(value => ({ ...value, error: '', saved: '' })); }} />
+    </label>
+    <button type="submit" className="rn-button" data-tone="outline" disabled={state.busy || !validPrefix || !changed || !(Number(next) >= 1)}>
+      {state.busy ? 'Menyimpan…' : series ? 'Ganti awalan' : 'Simpan seri'}</button>
+    {state.error && <p className="rn-set-error" role="alert">{state.error}</p>}
+    {state.saved && <p className="rn-set-error rn-set-ok" role="status">{state.saved}</p>}
+  </form>;
 }
 
 function ControlReminder({ settings, update }) {
