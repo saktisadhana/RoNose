@@ -5,7 +5,9 @@ import { downloadReadings } from './dataFormat.mjs';
 import { formatDate, sensors } from './readings.mjs';
 import { formatStorage } from './sampleMeta.mjs';
 
-const stateLabels = { none: 'Tidak dimulai', partial: 'Tidak lengkap', complete: 'Lengkap' };
+const stateLabels = { none: 'Tidak dimulai', partial: 'Tidak lengkap', complete: 'Lengkap', explore: 'Eksplorasi' };
+const explored = run => run.mode === 'eksplorasi';
+const samplingCount = (run, count) => explored(run) ? `${count} detik` : `${count}/${run.samplingSeconds}`;
 const sessionClock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const group = run => JSON.stringify([run.sampleId, run.condition, run.trial]);
 
@@ -29,7 +31,7 @@ function RunDetail({ run, backend, revision, active, heading }) {
 
   const rows = detail?.revision === revision ? detail.rows : null;
   const failed = detail?.revision === revision && detail.error;
-  const missing = rows ? missingRanges(rows, run.samplingSeconds) : [];
+  const missing = rows && !explored(run) ? missingRanges(rows, run.samplingSeconds) : [];
   const sampling = rows?.filter(row => row.phase !== 'PURGE').length ?? 0;
   const prepared = sampleExport?.revision === revision ? sampleExport : null;
 
@@ -37,7 +39,7 @@ function RunDetail({ run, backend, revision, active, heading }) {
     <div className="section-title session-title">
       <div>
         <h3 id="session-detail-title" tabIndex={-1} ref={heading}>Data mentah · {run.sampleId ?? 'Kontrol'}</h3>
-        <p>{run.condition} · Ulangan {run.trial} · {formatStorage(run.storageDays)}</p>
+        <p>{run.condition} · Ulangan {run.trial} · {formatStorage(run.storageDays)} · {explored(run) ? 'Eksplorasi' : `Dataset ${run.samplingSeconds} detik`}</p>
       </div>
       <div className="session-actions">
         <button className="button export" type="button" disabled={!rows?.length} onClick={() => downloadReadings(rows, `ronose-sesi-${run.id}.csv`)}>
@@ -52,8 +54,8 @@ function RunDetail({ run, backend, revision, active, heading }) {
     {prepared?.error && <p className="usb-error" role="alert">Rekaman sampel gagal dimuat. Coba ekspor lagi.</p>}
     {prepared?.rows && <p className="sample-note" role="status">{prepared.rows.length} baris siap diekspor.{prepared.capped && ' Kueri mencapai batas 5.000 baris. CSV mungkin tidak memuat semua rekaman.'}</p>}
     {failed ? <p className="log-empty" role="alert">Data mentah gagal dimuat. Pilih Muat ulang sesi.</p> : !rows ? <p className="log-empty" role="status">Memuat data mentah…</p> : <>
-      <p className="session-quality"><strong className="numeric">{sampling}/{run.samplingSeconds}</strong> detik sampling dan <strong className="numeric">{rows.length - sampling}</strong> detik purge dikonfirmasi.
-        {active ? ' Akuisisi di tab ini masih berjalan.' : missing.length ? ` Detik tanpa rekaman: ${missing.join(', ')}.` : ' Semua detik sampling terekam.'}
+      <p className="session-quality"><strong className="numeric">{explored(run) ? sampling : `${sampling}/${run.samplingSeconds}`}</strong> detik sampling dan <strong className="numeric">{rows.length - sampling}</strong> detik purge dikonfirmasi.
+        {active ? ' Akuisisi di tab ini masih berjalan.' : explored(run) ? ' Sesi eksplorasi tidak diperiksa kelengkapannya.' : missing.length ? ` Detik tanpa rekaman: ${missing.join(', ')}.` : ' Semua detik sampling terekam.'}
       </p>
       {rows.length ? <div className="table-scroll" role="region" tabIndex={0} aria-label="Rekaman mentah per detik">
         <table className="raw-table">
@@ -131,7 +133,7 @@ export default function SessionView({ backend, hidden, captureState }) {
                 </button></th>
                 <td><strong className="numeric">{run.sampleId ?? 'Kontrol'}</strong>{run.breadType && <span className="reading-phase">{run.breadType}</span>}</td>
                 <td><span className="run-state" data-state={active ? undefined : state}>{active ? 'Sedang direkam di tab ini' : state ? stateLabels[state] : 'Belum diperiksa'}</span>
-                  <span className="reading-phase numeric">{run.count === null ? '–' : `${run.count.sampling}/${run.samplingSeconds}`}</span>
+                  <span className="reading-phase numeric">{run.count === null ? '–' : samplingCount(run, run.count.sampling)}</span>
                   {duplicate && <span className="reading-phase">Ulangan sudah tercatat</span>}</td>
                 <td>{run.condition}</td><td className="numeric">{run.trial}</td><td>{formatStorage(run.storageDays)}</td>
               </tr>;

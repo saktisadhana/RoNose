@@ -1,5 +1,12 @@
 # Dashboard verification
 
+## USB V5: session length and exploration
+
+- In cloud mode with RoNose USB V5, the acquisition form offers **Jenis sesi** (Dataset or Eksplorasi). A dataset run takes **Durasi sampling (detik)** (10–600, prefilled from the board's `CONFIG`). An exploration run has no duration and ends only with **Hentikan sampling**. Local SQLite mode and V1–V4 keep the fixed 60 s run.
+- Completeness counts confirmed sampling seconds against the run's own length; purge is reported separately because it ends when the sensors recover. Exploration runs get no completeness verdict.
+- `scripts/check_v5_browser.py` (emulators + simulated serial) checked: a 5 s duration sends nothing; a double click sends one `START 0 1 12`; 12 sampling + 9 purge seconds are recorded as complete; exploration sends `EXPLORE 0 2` and `STOP` only on request; Sesi shows `12/12 Lengkap` and `7 detik Eksplorasi`. The form did not overflow at 320, 390 and 1440 CSS px.
+- `npm test` (31 passed) and the Firestore rules suite in the emulator (4 passed). The existing Firebase, Blynk and USB V4 browser checks still pass, except for the emulator Google popup step, which timed out in headless Chromium. Firmware V5 was not flashed and no physical board was used.
+
 ## Lembar Akuisisi MVP
 
 - The Firestore emulator suite passed all 32 checks. It exercised concurrent ID allocation for one account, rejection of invalid or duplicate linked readings, legacy-reading compatibility, and separation across accounts.

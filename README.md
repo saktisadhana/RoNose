@@ -30,7 +30,7 @@ npx -y firebase-tools@15.38.1 emulators:start --project demo-ronose --only auth,
 VITE_FIREBASE_EMULATOR=1 npm run dev -- --port 4210 --strictPort
 ```
 
-With the emulators running, `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 npm test` includes the rules tests. Run the browser flow with installed desktop Chrome using `uv run --no-project --with playwright python scripts/check_firebase_browser.py`. It generates synthetic credentials and sends no SMS. For production deploys with an authorized Firebase CLI account:
+With the emulators running, `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 npm test` includes the rules tests. Run the browser flow with installed desktop Chrome using `uv run --no-project --with playwright python scripts/check_firebase_browser.py`. It generates synthetic credentials and sends no SMS. `scripts/check_v5_browser.py` covers V5 session length and exploration the same way. Set `RONOSE_CHROMIUM` to a Chromium binary to run the browser checks without desktop Chrome. For production deploys with an authorized Firebase CLI account:
 
 ```sh
 npm run build

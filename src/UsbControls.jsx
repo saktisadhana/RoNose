@@ -42,6 +42,10 @@ export default function UsbControls({ hidden, saveReading, acquisition, onCaptur
   const [storage, setStorage] = useState('');
   const [condition, setCondition] = useState('');
   const [trial, setTrial] = useState('1');
+  const [runMode, setRunMode] = useState('dataset');
+  const [samplingInput, setSamplingInput] = useState(String(defaultSampling));
+  const samplingEdited = useRef(false);
+  const purgeStart = useRef(null);
   const [pending, setPending] = useState(null);
   const [reading, setReading] = useState(null);
   const [sampleStatus, setSampleStatus] = useState(null);
@@ -54,6 +58,9 @@ export default function UsbControls({ hidden, saveReading, acquisition, onCaptur
   const needsUpgrade = oldFirmware && Number(condition) > legacyUsbMaxCondition;
   const existing = Boolean(acquisition && sampleMode === 'existing');
   const needsSeries = Boolean(acquisition && !control && !existing && !(series?.next <= maxSeriesNumber));
+  // Session length and exploration need V5 and a cloud run that records them.
+  const timed = Boolean(acquisition && version === 5);
+  const exploring = timed && runMode === 'eksplorasi';
 
   function finishCapture(current, complete = false) {
     const nextId = complete && !acquisition ? nextSampleId(current.sample.id) : '';
@@ -97,7 +104,7 @@ export default function UsbControls({ hidden, saveReading, acquisition, onCaptur
         else capture.current = null;
         setFault('Alat tidak mengonfirmasi perintah. Periksa status sebelum mencoba lagi.');
       } else if (current?.armed && event.phase === 'SIAP') {
-        finishCapture(current, current.sampled === defaultSampling);
+        finishCapture(current, current.mode === 'eksplorasi' ? current.sampled > 0 : current.sampled === current.samplingSeconds);
       } else if (current?.armed && ['PEMANASAN', 'GALAT_ADC'].includes(event.phase)) {
         if (current.runId) finishCapture(current);
         else capture.current = null;
@@ -105,7 +112,7 @@ export default function UsbControls({ hidden, saveReading, acquisition, onCaptur
       setPhase(event.phase);
       setVersion(event.version);
       setLegacy(false);
-      if (event.version === 4) setDeviceStatus(previous => previous?.pump === event.pump && previous.wifi === event.wifi
+      if (event.version >= 4) setDeviceStatus(previous => previous?.pump === event.pump && previous.wifi === event.wifi
         ? previous : { pump: event.pump, wifi: event.wifi });
       if (!current || current.armed) setPending(null);
       if (event.phase !== 'SIAP') setLive(null);
@@ -113,7 +120,9 @@ export default function UsbControls({ hidden, saveReading, acquisition, onCaptur
       if (event.phase !== 'SAMPLING' && event.phase !== 'PURGE') setSampleStatus(null);
     } else if (event.type === 'live') {
       setLive(event.values);
-    } else {
+    } else if (event.type === 'config') {
+      if (!samplingEdited.current) setSamplingInput(String(event.config.sampling));
+    } else if (event.type === 'reading') {
       const { unit, status, values, serial } = event;
       if (mode === 'blynk') setPhase(serial.phase);
       const current = capture.current;
@@ -126,6 +135,7 @@ export default function UsbControls({ hidden, saveReading, acquisition, onCaptur
       }
       if (active && serial.elapsed <= active.lastElapsed) return;
       if (active) active.lastElapsed = serial.elapsed;
+      if (serial.phase === 'PURGE' && purgeStart.current?.session !== serial.session) purgeStart.current = { session: serial.session, elapsed: serial.elapsed };
       if (serial.phase === 'SAMPLING') setSampleStatus(serial.condition === usbConditions[0] ? null : status);
       setReading({ ...serial, saved: active?.saved ?? null });
       try {
@@ -193,11 +203,13 @@ export default function UsbControls({ hidden, saveReading, acquisition, onCaptur
     if (!handle || !ready || capture.current || needsUpgrade || needsSeries || !form.current.reportValidity()) return;
     const sample = { id: sampleId.trim(), breadType: breadType.trim() || null, storageDays: storage === '' ? null : Number(storage) };
     const selected = usbConditions[condition];
+    const runKind = exploring ? 'eksplorasi' : 'dataset';
+    const samplingSeconds = timed && !exploring ? Number(samplingInput) : defaultSampling;
     if (!acquisition && !validSample(sample, selected)) {
       setFault('Periksa ID sampel, jenis roti, dan lama penyimpanan.');
       return;
     }
-    const current = { sample, condition: selected, trial: Number(trial), session: null, lastElapsed: -1, saved: 0, sampled: 0, armed: !acquisition };
+    const current = { sample, condition: selected, trial: Number(trial), session: null, lastElapsed: -1, saved: 0, sampled: 0, mode: runKind, samplingSeconds, armed: !acquisition };
     capture.current = current;
     setReceipt(null);
     setLostRows(0);
@@ -205,7 +217,7 @@ export default function UsbControls({ hidden, saveReading, acquisition, onCaptur
     setFault('');
     if (acquisition) {
       const draft = { sampleId: existing && !control ? sample.id : null, breadType: control || existing ? null : sample.breadType,
-        storageDays: control ? null : sample.storageDays, condition: selected, trial: current.trial };
+        storageDays: control ? null : sample.storageDays, condition: selected, trial: current.trial, mode: runKind, samplingSeconds };
       const key = JSON.stringify(draft);
       const intent = reservation.current?.key === key ? reservation.current : { key, id: crypto.randomUUID() };
       reservation.current = intent;
@@ -240,7 +252,10 @@ export default function UsbControls({ hidden, saveReading, acquisition, onCaptur
         return;
       }
     }
-    try { await handle.start(Number(condition), current.trial); }
+    try {
+      if (runKind === 'eksplorasi') await handle.explore(Number(condition), current.trial);
+      else await handle.start(Number(condition), current.trial, samplingSeconds);
+    }
     catch {
       if (!mounted.current || capture.current !== current) return;
       if (current.runId) finishCapture(current);
@@ -248,6 +263,15 @@ export default function UsbControls({ hidden, saveReading, acquisition, onCaptur
       setPending(null);
       setFault('Sesi belum dimulai. Periksa koneksi USB dan pastikan alat siap.');
     }
+  }
+
+  async function stopExploration() {
+    const handle = session.current;
+    if (!handle || pending === 'stop') return;
+    setPending('stop');
+    setFault('');
+    try { await handle.stop(); }
+    catch (error) { if (mounted.current) { setPending(null); setFault(error.message); } }
   }
 
   async function calibrate() {
@@ -265,6 +289,10 @@ export default function UsbControls({ hidden, saveReading, acquisition, onCaptur
     setStorage(receipt.sample.storageDays?.toString() ?? '');
     setCondition(String(usbConditions.indexOf(receipt.condition)));
     setTrial(String(receipt.trial + Number(receipt.complete)));
+    if (timed) {
+      setRunMode(receipt.mode);
+      if (receipt.mode === 'dataset') { samplingEdited.current = true; setSamplingInput(String(receipt.samplingSeconds)); }
+    }
     setReceipt(null);
     form.current.elements.namedItem('trial').focus();
   }
@@ -277,7 +305,7 @@ export default function UsbControls({ hidden, saveReading, acquisition, onCaptur
     finally { if (mounted.current) setSavingWifi(false); }
   }
 
-  const isV4 = version === 4;
+  const isV4 = version >= 4;
   const wifi = phase && isV4 ? deviceStatus?.wifi : null;
   const busy = Boolean(pending || capture.current || savingWifi) || wifi === 'CONNECTING' || ['SAMPLING', 'PURGE', 'KALIBRASI'].includes(phase);
   const ready = link === 'open' && phase === 'SIAP' && !busy;
@@ -285,6 +313,12 @@ export default function UsbControls({ hidden, saveReading, acquisition, onCaptur
   const disconnectLocked = !isBlynk && busy && phase !== null;
   const activeRow = ['SAMPLING', 'PURGE'].includes(phase) && reading?.phase === phase ? reading : null;
   const activeCapture = capture.current;
+  const runSampling = activeCapture?.armed ? activeCapture.mode === 'eksplorasi' ? null : activeCapture.samplingSeconds : version < 5 ? defaultSampling : null;
+  const runPurgeStart = activeRow && purgeStart.current?.session === activeRow.session ? purgeStart.current.elapsed : version < 5 ? defaultSampling : null;
+  const progress = !activeRow ? null : activeRow.phase === 'SAMPLING'
+    ? `${activeRow.elapsed + 1}${runSampling ? ` / ${runSampling}` : ''}`
+    : runPurgeStart === null ? '–' : `${activeRow.elapsed - runPurgeStart + 1}${version < 5 ? ' / 60' : ''}`;
+  const canStop = Boolean(activeCapture?.armed && activeCapture.mode === 'eksplorasi' && phase === 'SAMPLING');
   const phaseLabel = link === 'closed' ? 'Terputus' : link === 'opening' ? 'Membuka port…' : phases[phase]?.[0] ?? 'Menunggu alat';
   const instruction = !supported ? 'Buka di Chrome atau Edge desktop untuk mengontrol ESP32 lewat USB.' : link === 'closed'
     ? 'Sambungkan alat untuk memulai. Form bisa diisi sebelum USB terhubung.' : link === 'opening'
@@ -319,11 +353,11 @@ export default function UsbControls({ hidden, saveReading, acquisition, onCaptur
           <div><dt>Pompa (relay)</dt><dd>{!phase || !deviceStatus ? 'Tidak diketahui' : deviceStatus.pump ? 'Menyala' : 'Mati'}</dd></div>
           <div><dt>Wi-Fi alat</dt><dd>{wifiLabels[wifi] ?? 'Tidak diketahui'}</dd></div>
         </>}
-        {activeRow && <div><dt>Detik {phase === 'PURGE' ? 'purge' : 'sampling'}</dt><dd className="numeric">{activeRow.elapsed % 60 + 1} / 60</dd></div>}
+        {activeRow && <div><dt>Detik {phase === 'PURGE' ? 'purge' : 'sampling'}</dt><dd className="numeric">{progress}</dd></div>}
       </dl>
       {activeCapture?.armed && <p className="usb-receipt"><b>{activeCapture.sample.id ?? 'Kontrol'}</b> · {activeCapture.condition} · Ulangan {activeCapture.trial} · {formatStorage(activeCapture.sample.storageDays)}{activeRow?.saved != null && ` · ${activeRow.saved} tersimpan`}</p>}
       {activeRow && !activeCapture?.armed && <p className="usb-receipt">Sesi {activeRow.session} · Ulangan {activeRow.trial} · Tanpa ID sampel dari tab ini</p>}
-      {receipt && <p className="usb-receipt" role="status"><b>{receipt.sample.id ?? 'Kontrol'}</b> · Ulangan {receipt.trial} · {receipt.complete ? 'Sesi selesai' : 'Rekaman tidak lengkap'}: {receipt.sampled}/{defaultSampling} detik sampling dan {receipt.saved - receipt.sampled} detik purge tersimpan.{receipt.complete && !acquisition && (receipt.nextId ? ` ID berikutnya: ${receipt.nextId}.` : ' Isi ID sampel berikutnya.')}</p>}
+      {receipt && <p className="usb-receipt" role="status"><b>{receipt.sample.id ?? 'Kontrol'}</b> · Ulangan {receipt.trial} · {receipt.mode === 'eksplorasi' ? 'Sesi eksplorasi selesai' : receipt.complete ? 'Sesi selesai' : 'Rekaman tidak lengkap'}: {receipt.sampled}{receipt.mode === 'eksplorasi' ? '' : `/${receipt.samplingSeconds}`} detik sampling dan {receipt.saved - receipt.sampled} detik purge tersimpan.{receipt.complete && !acquisition && (receipt.nextId ? ` ID berikutnya: ${receipt.nextId}.` : ' Isi ID sampel berikutnya.')}</p>}
       {fault && <p role="alert" className="usb-error">{fault}</p>}
       {link === 'open' && !phase && !isBlynk && <p className="usb-receipt">{legacy
         ? 'Putuskan USB untuk mengganti mode. Untuk kontrol dari web, gunakan firmware RoNose USB V4.'
@@ -354,19 +388,28 @@ export default function UsbControls({ hidden, saveReading, acquisition, onCaptur
               {sampleOptions.map(item => <option key={item.id} value={item.id}>{item.id} · {item.breadType}</option>)}
             </select></label>}
             {(!acquisition || !control) && <label>Lama penyimpanan (hari)<input required={!control} type="number" min="0" max="10000" step="any" inputMode="decimal" value={storage} onChange={event => setStorage(event.target.value)} /></label>}
+            {timed && <label>Jenis sesi<select value={runMode} aria-describedby="run-mode-note" onChange={event => setRunMode(event.target.value)}>
+              <option value="dataset">Dataset</option><option value="eksplorasi">Eksplorasi</option>
+            </select></label>}
+            {timed && !exploring && <label>Durasi sampling (detik)<input required name="sampling" type="number" min="10" max="600" step="1" inputMode="numeric"
+              value={samplingInput} onChange={event => { samplingEdited.current = true; setSamplingInput(event.target.value); }} /></label>}
             <label>Ulangan ke-<input required name="trial" type="number" min="1" max="999" step="1" value={trial} onChange={event => setTrial(event.target.value)} /></label>
           </fieldset>
         </form>
+        {timed && <p className="sample-note usb-calibration-note" id="run-mode-note">{exploring
+          ? 'Eksplorasi: berjalan sampai Anda menekan Hentikan sampling (paling lama 60 menit) dan tidak dinilai lengkap atau tidak lengkap.'
+          : 'Dataset: durasi tetap, dinilai lengkap bila setiap detik sampling terekam. Purge berhenti saat sensor pulih.'}</p>}
         {oldFirmware && <p className="sample-note usb-calibration-note" id="condition-note">Hari ke-5 sampai ke-7 memerlukan firmware RoNose USB V3.</p>}
         <div className="usb-actions">
-          <button type="button" className="button export" aria-disabled={!ready || needsUpgrade || needsSeries} onClick={start}>{pending === 'reserve' ? 'Menyiapkan sesi…' : pending === 'start' ? 'Memulai…' : 'Mulai sesi'}</button>
+          {canStop && <button type="button" className="button export" disabled={pending === 'stop'} onClick={stopExploration}>{pending === 'stop' ? 'Menghentikan…' : 'Hentikan sampling'}</button>}
+          {!canStop && <button type="button" className="button export" aria-disabled={!ready || needsUpgrade || needsSeries} onClick={start}>{pending === 'reserve' ? 'Menyiapkan sesi…' : pending === 'start' ? 'Memulai…' : 'Mulai sesi'}</button>}
           <button type="button" className="button quiet" aria-disabled={!ready || version < 2} aria-describedby="calibration-note" onClick={calibrate}>{pending === 'calibrate' ? 'Meminta kalibrasi…' : 'Kalibrasi baseline'}</button>
           {acquisition ? receipt?.sample.id && (!receipt.complete || receipt.trial < 999) && <button type="button" className="button quiet" disabled={busy} onClick={prepareRepeat}>Ulangi sampel</button>
             : receipt?.complete && receipt.trial < 999 && <button type="button" className="button quiet" disabled={busy} onClick={prepareRepeat}>Siapkan ulangan {receipt.trial + 1}</button>}
         </div>
         <p className="sample-note usb-calibration-note" id="calibration-note">{version === 1 ? 'Kalibrasi manual memerlukan firmware RoNose USB V2 atau lebih baru.' : 'Kosongkan ruang uji sebelum kalibrasi baseline.'}</p>
         {isV4 && <UsbWifiSettings ready={ready} saving={savingWifi} configure={configureWifi} />}
-        {version && !isV4 && <p className="sample-note usb-calibration-note">Status pompa dan pengaturan Wi-Fi memerlukan RoNose USB V4.</p>}
+        {version && !isV4 && <p className="sample-note usb-calibration-note">Status pompa dan pengaturan Wi-Fi memerlukan RoNose USB V4 atau lebih baru.</p>}
       </>}
       {live && phase === 'SIAP' && <div className="usb-live"><p>Bacaan USB sekarang (mV), belum disimpan</p><dl>{sensors.map(({ key, name }) => <div key={key}><dt>{name}</dt><dd className="numeric">{formatNumber(live[key])}</dd></div>)}</dl></div>}
       {lostRows > 0 && <p role="status" className="usb-error">{lostRows} pembacaan belum dikonfirmasi. {saveReading ? 'Periksa internet dan riwayat sebelum mengulang sesi.' : 'Biarkan situs dan server tetap terbuka selama sesi.'}</p>}
