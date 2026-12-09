@@ -19,6 +19,8 @@ const group = run => JSON.stringify([run.sampleId, run.condition, run.trial]);
 const pageSize = () => matchMedia('(max-width: 760px)').matches ? 10 : 50;
 const filters = [['all', 'Semua'], ['valid', 'Valid'], ['invalid', 'Tidak valid'], ['unlabeled', 'Tanpa label']];
 const emptyNote = cleanNote();
+// A run this old has stopped recording, so its frame counts no longer change.
+const settledAfter = 30 * 60_000;
 const isComplete = run => run.count && runState(run.count.sampling, run) === 'complete';
 
 function NoteInput({ run, note, onSave }) {
@@ -139,6 +141,7 @@ export default function SessionView({ backend, hidden, captureState, separator =
   const [batchBusy, setBatchBusy] = useState(false);
   const undoTimer = useRef();
   const statusCache = useRef(new Map());
+  const reloaded = useRef(0);
   const detailHeading = useRef(null);
   const key = `${request}:${captureState.revision}`;
 
@@ -155,7 +158,9 @@ export default function SessionView({ backend, hidden, captureState, separator =
     }
     async function load() {
       try {
-        const [runs, loadedNotes] = await Promise.all([backend.listRuns(), backend.listNotes ? backend.listNotes().catch(() => null) : {}]);
+        const fresh = reloaded.current !== request;
+        reloaded.current = request;
+        const [runs, loadedNotes] = await Promise.all([backend.listRuns({ fresh }), backend.listNotes ? backend.listNotes({ fresh }).catch(() => null) : {}]);
         if (!ignore) {
           setNotes(loadedNotes ?? {});
           setNoteError(loadedNotes ? null : 'load');
@@ -164,7 +169,7 @@ export default function SessionView({ backend, hidden, captureState, separator =
         for (let start = 0; start < runs.length && !ignore; start += 10) {
           rows.push(...await Promise.all(runs.slice(start, start + 10).map(async run => ({
             ...run,
-            ...await Promise.all([backend.countRun(run.id).catch(() => null), deviceStatusOf(run)])
+            ...await Promise.all([backend.countRun(run.id, Date.now() - Date.parse(run.time) > settledAfter).catch(() => null), deviceStatusOf(run)])
               .then(([count, deviceStatus]) => ({ count, deviceStatus })),
           }))));
         }

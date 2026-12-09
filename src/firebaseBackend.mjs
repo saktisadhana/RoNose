@@ -67,7 +67,7 @@ export function firestoreAcquisition(db, uid, idToken = async () => { throw Erro
     return ids.reduce((top, id) => Math.max(top, Number(pattern.exec(id ?? '')?.[1] ?? 0)), 0);
   }
 
-  return {
+  const api = {
     async getSeries() { return (await getDocFromServer(seriesRef)).data() ?? null; },
     async initSeries(prefix, next) {
       if (!/^[A-Z]{1,8}$/.test(prefix) || !Number.isInteger(next) || next < 1 || next > maxSeriesNumber) {
@@ -240,6 +240,69 @@ export function firestoreAcquisition(db, uid, idToken = async () => { throw Erro
     mlTrain: body => mlRequest('/v1/train', { body, token: idToken, timeout: 90_000 }),
     mlPredict: values => mlRequest('/v1/predict', { body: { features: values }, token: idToken, timeout: 20_000 }),
   };
+  return withReadCache(api);
+}
+
+// Lists are shared between the Sessions view and training, so opening both costs one read of each list, not two.
+// Any write through this object clears them; `{ fresh: true }` forces a read (the reload buttons).
+export function withReadCache(api, ttl = 20_000) {
+  let generation = 0;
+  const lists = ['listSamples', 'listRuns', 'listNotes', 'listFeatures'];
+  for (const name of lists) {
+    const load = api[name].bind(api);
+    let value, at = 0, pending = null;
+    api[name] = ({ fresh = false } = {}) => {
+      if (!fresh && value && Date.now() - at < ttl) return Promise.resolve(value);
+      if (pending && !fresh) return pending;
+      const started = generation;
+      const request = load().then(result => {
+        if (started === generation) { value = result; at = Date.now(); }
+        return result;
+      }).finally(() => { if (pending === request) pending = null; });
+      pending = request;
+      return request;
+    };
+    api[name].clear = () => { value = undefined; pending = null; };
+    api[name].patch = change => { if (value) value = change(value); };
+  }
+  for (const name of ['reserveRun', 'deleteRun', 'saveFeature', 'initSeries', 'changeSeries']) {
+    const write = api[name].bind(api);
+    api[name] = async (...args) => {
+      try { return await write(...args); }
+      finally { generation++; lists.forEach(list => api[list].clear()); }
+    };
+  }
+  // A saved label or note changes one entry, so the notes list is patched instead of read again.
+  const saveNote = api.saveNote.bind(api), saveLabel = api.saveLabel.bind(api);
+  api.saveNote = async (runId, note) => {
+    await saveNote(runId, note);
+    generation++;
+    api.listNotes.patch(all => ({ ...all, [runId]: cleanNote(note) }));
+  };
+  api.saveLabel = async (runId, label) => {
+    const next = await saveLabel(runId, label);
+    generation++;
+    api.listNotes.patch(all => ({ ...all, [runId]: next }));
+    return next;
+  };
+  // A finished run never gains frames, so its counts and device status are read once per page load.
+  const counts = new Map(), statuses = new Map();
+  const count = api.countRun.bind(api), status = api.runStatus.bind(api);
+  api.countRun = async (id, settled = false) => {
+    if (settled && counts.has(id)) return counts.get(id);
+    const found = await count(id);
+    if (settled) counts.set(id, found);
+    return found;
+  };
+  api.runStatus = async run => {
+    if (statuses.has(run.id)) return statuses.get(run.id);
+    const found = await status(run);
+    if (found) statuses.set(run.id, found);
+    return found;
+  };
+  const remove = api.deleteRun;
+  api.deleteRun = async id => { try { return await remove(id); } finally { counts.delete(id); statuses.delete(id); } };
+  return api;
 }
 
 async function withDeadline(promise, ms, message = 'Penyimpanan belum dikonfirmasi') {
