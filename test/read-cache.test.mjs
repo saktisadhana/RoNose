@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { dropRun, mergeKept, readKept, withReadCache, writeKept } from '../src/firebaseBackend.mjs';
+import { clearKept, dropRun, mergeKept, readKept, withReadCache, writeKept } from '../src/firebaseBackend.mjs';
 
 // A fake acquisition that counts each Firestore-bound call.
 function fake() {
@@ -109,4 +109,18 @@ test('dropping a deleted run removes only its rows from the stored copy', () => 
   writeKept(store, 'u', '1', [entry('a', '2026-01-01T00:00:00.000Z', 'keep'), entry('b', '2026-01-01T00:00:01.000Z', 'gone')], Date.now());
   dropRun(store, 'u', 'gone');
   assert.deepEqual(readKept(store, 'u', '1').map(([id]) => id), ['a']);
+});
+
+test('sign-out or an account change clears the kept rows of other accounts', () => {
+  const data = new Map();
+  const store = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value), removeItem: key => data.delete(key) };
+  Object.defineProperty(store, 'length', { get: () => data.size });
+  const real = new Proxy(store, { ownKeys: () => [...data.keys()], getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }) });
+  writeKept(real, 'a', '1', [entry('x', '2026-01-01T00:00:00.000Z')]);
+  writeKept(real, 'b', '1', [entry('y', '2026-01-01T00:00:00.000Z')]);
+  clearKept(real, 'b');
+  assert.equal(readKept(real, 'a', '1').length, 0);
+  assert.equal(readKept(real, 'b', '1').length, 1);
+  clearKept(real, null);
+  assert.equal(readKept(real, 'b', '1').length, 0);
 });

@@ -55,6 +55,12 @@ export function writeKept(store, uid, hours, entries, now = Date.now()) {
   try { store.setItem(keptKey(uid), JSON.stringify({ hours, savedAt: now, entries })); }
   catch { try { store.removeItem(keptKey(uid)); } catch { /* Nothing was kept. */ } }
 }
+// On sign-out or an account change nothing of the previous account's readings stays in the tab.
+export function clearKept(store, keepUid = null) {
+  try {
+    for (const key of Object.keys(store)) if (key.startsWith('ronose.rows.') && key !== (keepUid && keptKey(keepUid))) store.removeItem(key);
+  } catch { /* Nothing was kept. */ }
+}
 // Open live windows, so a deleted run's frames leave the chart and the stored copy together.
 const watching = new Set();
 export function dropRun(store, uid, runId) {
@@ -462,7 +468,7 @@ export function firebaseReadings({ auth, db }, uid) {
       const flush = () => {
         clearTimeout(saveTimer);
         saveTimer = null;
-        if (state.latest) writeKept(store, uid, hours, state.latest);
+        if (state.latest && auth.currentUser?.uid === uid) writeKept(store, uid, hours, state.latest);
         state.latest = null;
       };
       const emit = () => {

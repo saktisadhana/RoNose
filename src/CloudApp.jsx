@@ -6,7 +6,7 @@ import { Notice } from './rn.jsx';
 import { Release } from './Release.jsx';
 import { localSettings } from './settings.mjs';
 import { useMotion } from './useSettings.js';
-import { firebaseReadings, startFirebase } from './firebaseBackend.mjs';
+import { clearKept, firebaseReadings, startFirebase } from './firebaseBackend.mjs';
 import './firebase.css';
 
 const errorMessages = {
@@ -155,7 +155,10 @@ export default function CloudApp({ emulator }) {
     let unsubscribe;
     request ??= startFirebase(emulator);
     request.then(services => {
-      if (!disposed) unsubscribe = onAuthStateChanged(services.auth, user => setSession({ services, user }));
+      if (!disposed) unsubscribe = onAuthStateChanged(services.auth, user => {
+        clearKept(globalThis.sessionStorage, user?.uid);
+        setSession({ services, user });
+      });
     }).catch(() => { if (!disposed) setError(true); });
     return () => { disposed = true; unsubscribe?.(); };
   }, [emulator]);
