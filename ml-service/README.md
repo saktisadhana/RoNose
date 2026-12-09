@@ -32,7 +32,19 @@ npm run dev:local   # terminal 3
 
 Tests: `uv run --no-project --with-requirements requirements.txt --with pytest --with httpx pytest` inside `ml-service/`.
 
-## Deploy to a Hugging Face Space (Docker)
+## Deploy free on Render (used)
+
+Hugging Face now requires a PRO subscription for Docker Spaces on cpu-basic, so the free host is Render.
+
+1. Push this repository to GitHub (it is public, so Render needs no GitHub permission).
+2. In Render: New > Blueprint, pick the repository. It reads [`render.yaml`](../render.yaml) at the root (free plan, Singapore).
+3. When asked, enter `ML_ALLOWED_UIDS` (your Firebase uid). Never set `ML_ALLOW_EMULATOR`.
+4. After the first deploy, `https://<service>.onrender.com/health` returns the service version. Build the site with
+   `VITE_ML_URL=https://<service>.onrender.com`.
+
+Free web services sleep after 15 minutes idle (about a minute to wake) and lose their disk; see the note below.
+
+## Deploy to a Hugging Face Space (Docker, needs PRO)
 
 1. Create a Space, SDK Docker, public (the browser calls it directly). The Space holds code only, no secrets.
 2. Push the contents of `ml-service/` (not the repository root) to the Space.

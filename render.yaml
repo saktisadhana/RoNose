@@ -1,0 +1,19 @@
+# Render Blueprint for the ML service (free web service). Hugging Face needs PRO for Docker Spaces, so this is the free host.
+# Render reads this file when you choose New > Blueprint and pick this repository.
+services:
+  - type: web
+    name: ronose-ml
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./ml-service/Dockerfile
+    dockerContext: ./ml-service
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "7860"
+      - key: FIREBASE_PROJECT_ID
+        value: ronose-iot
+      # Your Firebase uid (comma-separated for several). Render asks for it when the Blueprint is created.
+      - key: ML_ALLOWED_UIDS
+        sync: false

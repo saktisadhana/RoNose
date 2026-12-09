@@ -61,8 +61,8 @@ Pengurangan tulisan (satu dokumen per sesi) perubahan terpisah.
 
 ## Yang tersisa
 
-1. **Anda:** buat Space Hugging Face (Docker, publik), unggah isi `ml-service/` (README-nya berisi langkahnya), isi `ML_ALLOWED_UIDS` dan `ML_ALLOWED_ORIGINS` di pengaturan Space.
-2. **Rilis:** buat `.env.production` berisi `VITE_ML_URL=https://<user>-<space>.hf.space`, naikkan versi di `package.json`, commit, deploy aturan Firestore dan hosting ke `ronose-iot`. Jangan deploy sebelum Space hidup: situs tidak punya tebakan cadangan di peramban.
+1. **Anda:** Hugging Face meminta langganan PRO untuk Space Docker di cpu-basic, jadi host gratisnya Render. Dorong repo ke GitHub, di Render pilih New > Blueprint (membaca `render.yaml`), isi `ML_ALLOWED_UIDS`. Langkahnya ada di README `ml-service/`.
+2. **Rilis:** buat `.env.production` berisi `VITE_ML_URL=https://<layanan>.onrender.com`, naikkan versi di `package.json`, commit, deploy aturan Firestore dan hosting ke `ronose-iot`. Jangan deploy sebelum Space hidup: situs tidak punya tebakan cadangan di peramban.
 3. **Verifikasi nyata:** satu sesi dilatih dan ditebak dari situs produksi, cek angka Usage Firestore sebelum dan sesudah.
 
 ## Risiko dan batasan
