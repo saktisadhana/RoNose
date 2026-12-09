@@ -25,12 +25,14 @@ The experimental **Acuan ML** compares a complete 60-second, six-channel USB rec
 
 ### Firebase development and deploy
 
-From the project root, start the emulators and the opt-in Vite mode in separate Git Bash terminals:
+From the project root, start the emulators and the opt-in Vite mode in separate terminals:
 
 ```sh
-npx -y firebase-tools@15.38.1 emulators:start --project demo-ronose --only auth,firestore
-VITE_FIREBASE_EMULATOR=1 npm run dev -- --port 4210 --strictPort
+npm run emulators
+npm run dev:local
 ```
+
+`npm run emulators` imports `data/emulator` if it exists and saves back to it every 60 seconds (firebase-tools' own export fails on Windows with `EPERM`, so `scripts/emulators.mjs` copies the export it leaves behind). Stopping with Ctrl+C can lose the last minute. This local mode uses no Firestore quota and its data stays on this machine; Web Serial works on `localhost`.
 
 With the emulators running, `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 npm test` includes the rules tests. Run the browser flow with installed desktop Chrome using `uv run --no-project --with playwright python scripts/check_firebase_browser.py`. It generates synthetic credentials and sends no SMS. `scripts/check_v5_browser.py` covers V5 session length and exploration the same way. Set `RONOSE_CHROMIUM` to a Chromium binary to run the browser checks without desktop Chrome. For production deploys with an authorized Firebase CLI account:
 

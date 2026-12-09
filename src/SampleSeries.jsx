@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { maxSeriesNumber } from './acquisition.mjs';
 import { Notice } from './rn.jsx';
+import { explainFirestoreError } from './firestoreErrors.mjs';
 
 export default function SampleSeries({ backend, revision, show, busy, setSeries, setSamples }) {
   const [catalog, setCatalog] = useState(undefined);
@@ -32,7 +33,7 @@ export default function SampleSeries({ backend, revision, show, busy, setSeries,
       setSeries(series);
       setCatalog(series);
     } catch (failure) {
-      setError(failure.code ? 'Seri tidak bisa disimpan. Periksa koneksi lalu coba lagi.' : failure.message);
+      setError(explainFirestoreError(failure, 'Seri'));
     } finally { setSaving(false); }
   }
 

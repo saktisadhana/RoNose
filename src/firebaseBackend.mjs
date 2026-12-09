@@ -3,6 +3,7 @@ import { connectAuthEmulator, getAuth } from 'firebase/auth';
 import { Timestamp, addDoc, collection, connectFirestoreEmulator, deleteDoc, doc, documentId, getCountFromServer, getDocFromServer, getDocsFromServer, getFirestore, limit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, where, writeBatch } from 'firebase/firestore';
 import { readingWindow } from './dataFormat.mjs';
 import { maxSeriesNumber, planReservation } from './acquisition.mjs';
+import { mlRequest } from './mlClient.mjs';
 import { cleanSettings } from './settings.mjs';
 import { cleanNote, cleanQueue } from './workbench.mjs';
 
@@ -39,7 +40,7 @@ function confirmedReading(snapshot) {
 
 const stamp = value => value?.toDate?.().toISOString() ?? null;
 
-export function firestoreAcquisition(db, uid) {
+export function firestoreAcquisition(db, uid, idToken = async () => { throw Error('Belum masuk'); }) {
   const owner = doc(db, 'users', uid);
   const seriesRef = doc(owner, 'sampleSeries', 'default');
   const samples = collection(owner, 'samples');
@@ -47,6 +48,7 @@ export function firestoreAcquisition(db, uid) {
   const readings = collection(owner, 'readings');
   const notes = collection(owner, 'notes');
   const photos = collection(owner, 'photos');
+  const features = collection(owner, 'features');
   const queueRef = doc(owner, 'queue', 'current');
   const modelRef = doc(owner, 'models', 'dayZero');
   const supervisedRef = doc(owner, 'models', 'supervised');
@@ -168,6 +170,7 @@ export function firestoreAcquisition(db, uid) {
       }
       const batch = writeBatch(db);
       batch.delete(doc(notes, id));
+      batch.delete(doc(features, id));
       batch.delete(doc(runs, id));
       await withDeadline(batch.commit(), 10_000, 'Sesi belum terhapus. Periksa koneksi lalu coba lagi.');
     },
@@ -225,6 +228,17 @@ export function firestoreAcquisition(db, uid) {
       await withDeadline(setDoc(supervisedRef, { ...model, trainedAt: serverTimestamp() }), 10_000);
     },
     async clearSupervisedModel() { await withDeadline(deleteDoc(supervisedRef), 10_000); },
+    // The 6 training numbers of each finished run, so retraining reads one small document per run, not its frames.
+    async listFeatures() {
+      const result = await getDocsFromServer(query(features, limit(500)));
+      return Object.fromEntries(result.docs.map(entry => [entry.id, { features: entry.data().features, firmwareStatus: entry.data().firmwareStatus ?? null }]));
+    },
+    async saveFeature(runId, { features: values, firmwareStatus }) {
+      await withDeadline(setDoc(doc(features, runId), { features: values, firmwareStatus, createdAt: serverTimestamp() }), 8000);
+    },
+    // Training and prediction run in the ML service (Hugging Face Space); it receives only these numbers.
+    mlTrain: body => mlRequest('/v1/train', { body, token: idToken, timeout: 90_000 }),
+    mlPredict: values => mlRequest('/v1/predict', { body: { features: values }, token: idToken, timeout: 20_000 }),
   };
 }
 
@@ -323,7 +337,7 @@ export function firebaseReadings({ auth, db }, uid) {
   const pending = outbox(uid, writeReading);
 
   return {
-    acquisition: firestoreAcquisition(db, uid),
+    acquisition: firestoreAcquisition(db, uid, () => auth.currentUser.getIdToken()),
     outbox: pending,
     async getSettings() {
       const snap = await withDeadline(getDocFromServer(settingsRef), 8000);

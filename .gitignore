@@ -5,6 +5,9 @@ firmware/**/build/
 .impeccable/config.local.json
 .claude/settings.local.json
 data/*.sqlite*
+data/emulator-export/
+data/emulator/
+data/ml-models/
 .firebase/
 firebase-debug*.log
 firestore-debug*.log

@@ -9,6 +9,7 @@ import SampleSeries from './SampleSeries.jsx';
 import { defaultSampling, maxSeriesNumber } from './acquisition.mjs';
 import { beep, notify } from './alerts.mjs';
 import ObserverLabel from './ObserverLabel.jsx';
+import { explainFirestoreError } from './firestoreErrors.mjs';
 import { queueTitle } from './SessionQueue.jsx';
 
 let operatorModule;
@@ -369,7 +370,7 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
         if (!mounted.current || capture.current !== current) return;
         capture.current = null;
         setPending(null);
-        setFault(error.code ? 'Sesi tidak bisa disiapkan di Firestore. Periksa koneksi lalu coba lagi.' : error.message);
+        setFault(explainFirestoreError(error, 'Sesi'));
         return;
       }
     }

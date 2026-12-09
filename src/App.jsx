@@ -172,7 +172,8 @@ export default function App({ cloud, account }) {
           <div className="rn-now">
             <StatusCard source={source} phase={phase} rows={rows} reload={reload} model={dayZero.model}
               supervised={dayZero.supervised} notes={dayZero.notes}
-              onSaveLabel={acquisition ? acquisition.saveLabel : null} />
+              onSaveLabel={acquisition ? acquisition.saveLabel : null}
+              predict={acquisition ? acquisition.mlPredict : null} resync={acquisition ? () => dayZero.train('resync') : null} />
             {deviceLive ? <PhaseCard device={device} /> : <CursorCard points={signal?.count ? signal.points : null} index={index} onSelect={select} />}
             <SourceCard source={source} onSource={setSource} count={phase === 'ready' ? rows.length : null} hours={hours} cloud={Boolean(cloud)} device={device} />
           </div>

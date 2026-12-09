@@ -62,6 +62,15 @@ service cloud.firestore {
       allow delete: if owns(uid) && docId in ['dayZero', 'supervised'];
     }
 
+    // The 6 numbers the ML service trains on, computed once from a finished run so retraining never rereads its frames.
+    match /users/{uid}/features/{runId} {
+      allow get: if owns(uid);
+      allow list: if owns(uid) && request.query.limit <= 500;
+      allow create: if owns(uid) && validRunId(runId) &&
+        exists(/databases/$(database)/documents/users/$(uid)/runs/$(runId)) && validFeatures(request.resource.data);
+      allow delete: if owns(uid);
+    }
+
     match /users/{uid}/photos/{photoId} {
       allow get, delete: if owns(uid);
       allow list: if owns(uid) && request.query.limit <= 60;
@@ -208,6 +217,19 @@ service cloud.firestore {
         d.candidates is list && d.candidates.size() <= 500 &&
         d.trigger in ['auto','manual'] && (!('previous' in d) || d.previous == null || d.previous is map) &&
         d.trainedAt == request.time;
+    }
+
+    function featureValue(v) {
+      return v is number && v >= -6144 && v <= 6144;
+    }
+
+    function validFeatures(d) {
+      return d.keys().hasAll(['features', 'createdAt']) && d.keys().hasOnly(['features', 'firmwareStatus', 'createdAt']) &&
+        d.features is list && d.features.size() == 6 &&
+        featureValue(d.features[0]) && featureValue(d.features[1]) && featureValue(d.features[2]) &&
+        featureValue(d.features[3]) && featureValue(d.features[4]) && featureValue(d.features[5]) &&
+        (!('firmwareStatus' in d) || d.firmwareStatus == null || d.firmwareStatus in ['Segar', 'Waspada', 'Berjamur']) &&
+        d.createdAt == request.time;
     }
 
     function validPhoto(d) {

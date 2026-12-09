@@ -6,6 +6,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:local": "vite --mode emulator --port 4210 --strictPort",
+    "emulators": "node scripts/emulators.mjs",
+    "ml:local": "node scripts/ml-local.mjs",
     "build": "vite build",
     "prestart": "npm run build",
     "start": "node server.mjs",

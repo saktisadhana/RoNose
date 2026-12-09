@@ -1,0 +1,493 @@
+{
+ "supervised": {
+  "examples": [
+   {
+    "runId": "run-S1",
+    "sampleId": "S1",
+    "label": "Segar",
+    "features": [
+     18,
+     -36,
+     33,
+     79,
+     4,
+     6
+    ],
+    "firmwareStatus": "Segar"
+   },
+   {
+    "runId": "run-S2",
+    "sampleId": "S2",
+    "label": "Segar",
+    "features": [
+     40,
+     13,
+     -4,
+     80,
+     -33,
+     -1
+    ],
+    "firmwareStatus": "Segar"
+   },
+   {
+    "runId": "run-S3",
+    "sampleId": "S3",
+    "label": "Segar",
+    "features": [
+     49,
+     -55,
+     21,
+     2,
+     -44,
+     8
+    ],
+    "firmwareStatus": "Waspada"
+   },
+   {
+    "runId": "run-S4",
+    "sampleId": "S4",
+    "label": "Segar",
+    "features": [
+     44,
+     5,
+     49,
+     5,
+     -1,
+     5
+    ],
+    "firmwareStatus": "Segar"
+   },
+   {
+    "runId": "run-W1",
+    "sampleId": "W1",
+    "label": "Waspada",
+    "features": [
+     96,
+     91,
+     116,
+     224,
+     52,
+     -4
+    ],
+    "firmwareStatus": "Waspada"
+   },
+   {
+    "runId": "run-W2",
+    "sampleId": "W2",
+    "label": "Waspada",
+    "features": [
+     137,
+     79,
+     179,
+     225,
+     107,
+     10
+    ],
+    "firmwareStatus": "Segar"
+   },
+   {
+    "runId": "run-W3",
+    "sampleId": "W3",
+    "label": "Waspada",
+    "features": [
+     83,
+     47,
+     122,
+     213,
+     71,
+     1
+    ],
+    "firmwareStatus": "Waspada"
+   },
+   {
+    "runId": "run-M1",
+    "sampleId": "M1",
+    "label": "Berjamur",
+    "features": [
+     423,
+     285,
+     550,
+     615,
+     326,
+     4
+    ],
+    "firmwareStatus": "Berjamur"
+   },
+   {
+    "runId": "run-M2",
+    "sampleId": "M2",
+    "label": "Berjamur",
+    "features": [
+     406,
+     293,
+     504,
+     637,
+     358,
+     2
+    ],
+    "firmwareStatus": "Berjamur"
+   },
+   {
+    "runId": "run-M3",
+    "sampleId": "M3",
+    "label": "Berjamur",
+    "features": [
+     417,
+     307,
+     512,
+     616,
+     329,
+     -3
+    ],
+    "firmwareStatus": "Waspada"
+   },
+   {
+    "runId": "run-M4",
+    "sampleId": "M4",
+    "label": "Berjamur",
+    "features": [
+     407,
+     302,
+     516,
+     594,
+     346,
+     -3
+    ],
+    "firmwareStatus": "Berjamur"
+   }
+  ],
+  "expected": {
+   "version": "supervised-v1",
+   "classes": [
+    "Segar",
+    "Waspada",
+    "Berjamur"
+   ],
+   "mean": [
+    192.72727272727272,
+    121,
+    236.1818181818182,
+    299.09090909090907,
+    137.72727272727272,
+    2.272727272727273
+   ],
+   "std": [
+    169.45264337598113,
+    139.06244509702694,
+    220.66915514647226,
+    250.65675717473763,
+    158.39426694692236,
+    50
+   ],
+   "weights": [
+    -0.47276568914367895,
+    -0.8289291771272375,
+    -0.6611458758450471,
+    -0.9717323604650865,
+    -0.7699588626466062,
+    0.07423452490114024,
+    -0.25549913057871815,
+    0.15927246797531325,
+    -0.038406498169495595,
+    0.3090639810893921,
+    0.09231879431030918,
+    -0.039857729111345,
+    0.7282648197223973,
+    0.6696567091519243,
+    0.6995523740145428,
+    0.6626683793756942,
+    0.6776400683362964,
+    -0.03437679578979526
+   ],
+   "bias": [
+    -1.2174004569463124,
+    1.2103921905332284,
+    0.007008266413084534
+   ],
+   "sampleCount": 11,
+   "runCount": 11,
+   "eval": {
+    "total": 11,
+    "modelCorrect": 11,
+    "firmwareCorrect": 8,
+    "freshTotal": 4,
+    "modelFreshFalseAlarm": 0,
+    "firmwareFreshFalseAlarm": 1,
+    "moldTotal": 4,
+    "modelMoldMissed": 0,
+    "firmwareMoldMissed": 1,
+    "coverage": {
+     "Segar": {
+      "samples": 4,
+      "runs": 4
+     },
+     "Waspada": {
+      "samples": 3,
+      "runs": 3
+     },
+     "Berjamur": {
+      "samples": 4,
+      "runs": 4
+     }
+    }
+   },
+   "runs": [
+    {
+     "runId": "run-S1",
+     "sampleId": "S1",
+     "label": "Segar"
+    },
+    {
+     "runId": "run-S2",
+     "sampleId": "S2",
+     "label": "Segar"
+    },
+    {
+     "runId": "run-S3",
+     "sampleId": "S3",
+     "label": "Segar"
+    },
+    {
+     "runId": "run-S4",
+     "sampleId": "S4",
+     "label": "Segar"
+    },
+    {
+     "runId": "run-W1",
+     "sampleId": "W1",
+     "label": "Waspada"
+    },
+    {
+     "runId": "run-W2",
+     "sampleId": "W2",
+     "label": "Waspada"
+    },
+    {
+     "runId": "run-W3",
+     "sampleId": "W3",
+     "label": "Waspada"
+    },
+    {
+     "runId": "run-M1",
+     "sampleId": "M1",
+     "label": "Berjamur"
+    },
+    {
+     "runId": "run-M2",
+     "sampleId": "M2",
+     "label": "Berjamur"
+    },
+    {
+     "runId": "run-M3",
+     "sampleId": "M3",
+     "label": "Berjamur"
+    },
+    {
+     "runId": "run-M4",
+     "sampleId": "M4",
+     "label": "Berjamur"
+    }
+   ]
+  },
+  "probes": [
+   {
+    "features": [
+     32,
+     -44,
+     0,
+     68,
+     -2,
+     7
+    ],
+    "label": "Segar"
+   },
+   {
+    "features": [
+     155,
+     40,
+     148,
+     191,
+     91,
+     9
+    ],
+    "label": "Waspada"
+   },
+   {
+    "features": [
+     379,
+     275,
+     529,
+     570,
+     333,
+     11
+    ],
+    "label": "Berjamur"
+   },
+   {
+    "features": [
+     31,
+     -25,
+     19,
+     41,
+     -30,
+     1
+    ],
+    "label": "Segar"
+   },
+   {
+    "features": [
+     200,
+     150,
+     250,
+     300,
+     150,
+     5
+    ],
+    "label": "Waspada"
+   }
+  ]
+ },
+ "dayZero": {
+  "examples": [
+   {
+    "runId": "day-K1",
+    "sampleId": "K1",
+    "features": [
+     22,
+     -57,
+     328,
+     265,
+     720,
+     184
+    ]
+   },
+   {
+    "runId": "day-K2",
+    "sampleId": "K2",
+    "features": [
+     -9,
+     -66,
+     346,
+     283,
+     668,
+     179
+    ]
+   },
+   {
+    "runId": "day-K3",
+    "sampleId": "K3",
+    "features": [
+     17,
+     -51,
+     280,
+     294,
+     659,
+     190
+    ]
+   },
+   {
+    "runId": "day-K4",
+    "sampleId": "K4",
+    "features": [
+     -23,
+     -34,
+     327,
+     332,
+     708,
+     189
+    ]
+   },
+   {
+    "runId": "day-K5",
+    "sampleId": "K5",
+    "features": [
+     -24,
+     -62,
+     320,
+     292,
+     713,
+     180
+    ]
+   },
+   {
+    "runId": "day-K6",
+    "sampleId": "K6",
+    "features": [
+     31,
+     -18,
+     320,
+     333,
+     681,
+     182
+    ]
+   }
+  ],
+  "expected": {
+   "version": "day-zero-v1",
+   "sampleCount": 6,
+   "center": [
+    4,
+    -54,
+    323.5,
+    293,
+    694.5,
+    183
+   ],
+   "scale": [
+    50,
+    50,
+    50,
+    50,
+    50,
+    50
+   ],
+   "cutoff": 1,
+   "heldOutScores": [
+    0.4779818685543069,
+    0.47067327662969505,
+    0.5994441870043726,
+    0.5511200716117436,
+    0.43931765272977596,
+    0.6101365967278694
+   ]
+  },
+  "probes": [
+   {
+    "features": [
+     26,
+     -43,
+     307,
+     320,
+     722,
+     187
+    ],
+    "kind": "similar",
+    "score": 0.3982043026722171
+   },
+   {
+    "features": [
+     374,
+     280,
+     507,
+     574,
+     321,
+     8
+    ],
+    "kind": "different",
+    "score": 5.951002716629638
+   },
+   {
+    "features": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "kind": "different",
+    "score": 6.876299877114146
+   }
+  ]
+ }
+}

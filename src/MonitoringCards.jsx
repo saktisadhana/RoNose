@@ -1,16 +1,17 @@
 import * as ToggleGroup from '@radix-ui/react-toggle-group';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { CardHead, Icon, PhaseChip } from './rn.jsx';
 import { describeSample, formatDate, formatTime } from './readings.mjs';
 import { formatStorage } from './sampleMeta.mjs';
-import { compareWithReference } from './dayZeroReference.mjs';
-import { predictSupervised } from './supervisedModel.mjs';
+import { useMlPrediction } from './useMlPrediction.js';
 import { labelOptions, labels } from './workbench.mjs';
 import dayZeroModel from './dayZeroModel.json';
 
 const waitMessages = {
   waiting: 'Menunggu 60 detik sampling',
   incomplete: '60 detik awal tidak lengkap',
+  pending: 'Menunggu layanan model',
+  unavailable: 'Layanan model tidak terjangkau',
 };
 
 export function LabelLegend() {
@@ -67,10 +68,13 @@ const seconds = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hou
 const longDate = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
 const rangeLabels = { '0.05': '3 menit', 1: '1 jam', 6: '6 jam', 24: '24 jam' };
 
-export function StatusCard({ source, phase, rows, reload, model = dayZeroModel, supervised = null, notes = {}, onSaveLabel = null }) {
+export function StatusCard({ source, phase, rows, reload, model = dayZeroModel, supervised = null, notes = {}, onSaveLabel = null, predict = null, resync = null }) {
   const { label, note, entry } = describeSample(source, phase, rows);
-  const reference = useMemo(() => source === 'device' ? compareWithReference(entry, rows, model) : null, [source, entry, rows, model]);
-  const supervisedResult = useMemo(() => source === 'device' ? predictSupervised(entry, rows, supervised) : null, [source, entry, rows, supervised]);
+  const { reference, supervisedResult } = useMlPrediction({
+    source, entry, rows, predict, resync,
+    epoch: `${model?.trainedAt ?? ''}|${supervised?.trainedAt ?? ''}`,
+    expectSupervised: Boolean(supervised), expectDayZero: Boolean(model?.trainedAt),
+  });
   const observerNote = entry?.runId ? notes[entry.runId] : null;
   const known = scale.find(([name]) => name === entry?.status);
   const sourceName = source === 'demo' ? 'Data simulasi' : 'Perangkat USB';

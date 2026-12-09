@@ -138,12 +138,21 @@ export default function SessionView({ backend, hidden, captureState, separator =
   const [picked, setPicked] = useState(() => new Set());
   const [batchBusy, setBatchBusy] = useState(false);
   const undoTimer = useRef();
+  const statusCache = useRef(new Map());
   const detailHeading = useRef(null);
   const key = `${request}:${captureState.revision}`;
 
   useEffect(() => {
     if (hidden) return;
     let ignore = false;
+    // Only a found status is kept: a run still recording may not have its last second yet.
+    async function deviceStatusOf(run) {
+      const known = statusCache.current.get(run.id);
+      if (known) return known;
+      const found = await backend.runStatus?.(run).catch(() => null) ?? null;
+      if (found) statusCache.current.set(run.id, found);
+      return found;
+    }
     async function load() {
       try {
         const [runs, loadedNotes] = await Promise.all([backend.listRuns(), backend.listNotes ? backend.listNotes().catch(() => null) : {}]);
@@ -155,7 +164,7 @@ export default function SessionView({ backend, hidden, captureState, separator =
         for (let start = 0; start < runs.length && !ignore; start += 10) {
           rows.push(...await Promise.all(runs.slice(start, start + 10).map(async run => ({
             ...run,
-            ...await Promise.all([backend.countRun(run.id).catch(() => null), backend.runStatus?.(run).catch(() => null) ?? null])
+            ...await Promise.all([backend.countRun(run.id).catch(() => null), deviceStatusOf(run)])
               .then(([count, deviceStatus]) => ({ count, deviceStatus })),
           }))));
         }

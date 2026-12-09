@@ -219,3 +219,35 @@ test('timing follows each run; workbench documents are owner-only and validated'
   assert.equal(await acq.getSupervisedModel(), null);
   await assertFails(deleteDoc(doc(db, 'users', uid, 'settings', 'app')));
 });
+
+test('training features are owner-only, create-only, and only for an existing run', { skip: !emulator }, async () => {
+  const { firestoreAcquisition } = await import('../src/firebaseBackend.mjs');
+  const uid = `features-${randomUUID()}`;
+  const db = env.authenticatedContext(uid).firestore();
+  const outsider = env.authenticatedContext('other').firestore();
+  const acq = firestoreAcquisition(db, uid);
+  const control = { sampleId: '', condition: 'Udara bersih (kontrol)', trial: 1 };
+  const [first, second] = [randomUUID(), randomUUID()];
+  await acq.reserveRun(first, control);
+  await acq.reserveRun(second, control);
+  const entry = { features: [10, -20, 30.5, 40, -10, 5], firmwareStatus: 'Waspada' };
+  await assertSucceeds(acq.saveFeature(first, entry));
+  assert.deepEqual((await acq.listFeatures())[first], entry);
+  await assertFails(acq.saveFeature(first, { ...entry, features: [0, 0, 0, 0, 0, 0] }));
+  await assertFails(acq.saveFeature(randomUUID(), entry));
+  const ref = id => doc(db, 'users', uid, 'features', id);
+  const stamped = fields => ({ features: entry.features, firmwareStatus: null, createdAt: serverTimestamp(), ...fields });
+  await assertFails(setDoc(ref(second), stamped({ features: [1, 2, 3] })));
+  await assertFails(setDoc(ref(second), stamped({ features: [1, 2, 3, 4, 5, 7000] })));
+  await assertFails(setDoc(ref(second), stamped({ features: [1, 2, 3, 4, 5, 'x'] })));
+  await assertFails(setDoc(ref(second), stamped({ firmwareStatus: 'Basi' })));
+  await assertFails(setDoc(ref(second), stamped({ role: 'admin' })));
+  await assertFails(setDoc(ref(second), stamped({ createdAt: Timestamp.fromMillis(0) })));
+  await assertSucceeds(setDoc(ref(second), stamped({})));
+  await assertFails(getDoc(doc(outsider, 'users', uid, 'features', first)));
+  await assertFails(getDocs(query(collection(outsider, 'users', uid, 'features'), limit(500))));
+  await assertFails(getDocs(collection(db, 'users', uid, 'features')));
+  await acq.deleteRun(first);
+  assert.equal((await acq.listFeatures())[first], undefined);
+  assert.ok((await acq.listFeatures())[second]);
+});

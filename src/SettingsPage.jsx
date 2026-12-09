@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { CardHead, Icon, Pills } from './rn.jsx';
 import { maxBreadTypes, validBreadName } from './settings.mjs';
 import { csvColumns } from './dataFormat.mjs';
+import { explainFirestoreError } from './firestoreErrors.mjs';
 import { version } from '../package.json';
 
 const themes = [['system', 'Ikuti sistem'], ['light', 'Terang'], ['dark', 'Gelap']];
@@ -89,7 +90,7 @@ function SeriesEditor({ acquisition, series, onSaved }) {
       onSaved(result);
       setState({ busy: false, error: '', saved: `Tersimpan. ID berikutnya ${result.prefix}${result.next}.` });
     } catch (failure) {
-      setState({ busy: false, error: failure.code ? 'Seri tidak bisa disimpan. Periksa koneksi lalu coba lagi.' : failure.message, saved: '' });
+      setState({ busy: false, error: explainFirestoreError(failure, 'Seri'), saved: '' });
     }
   }
 
