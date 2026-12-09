@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { withReadCache } from '../src/firebaseBackend.mjs';
+import { dropRun, mergeKept, readKept, withReadCache, writeKept } from '../src/firebaseBackend.mjs';
 
 // A fake acquisition that counts each Firestore-bound call.
 function fake() {
@@ -72,4 +72,41 @@ test('counts of finished runs and found device statuses are read once', async ()
   await api.deleteRun('a');
   await api.countRun('a', true);
   assert.equal(calls.countRun, 4);
+});
+
+const entry = (id, time, runId = 'r1') => [id, { time, runId }];
+const memory = () => { const data = new Map(); return { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value), removeItem: key => data.delete(key) }; };
+
+test('kept rows plus newer ones are merged without duplicates, oldest dropped past the limit', () => {
+  const kept = [entry('a', '2026-01-01T00:00:01.000Z'), entry('b', '2026-01-01T00:00:02.000Z')];
+  const merged = mergeKept(kept, [entry('c', '2026-01-01T00:00:03.000Z'), entry('b', '2026-01-01T00:00:02.000Z')], 3);
+  assert.deepEqual(merged.entries.map(([id]) => id), ['a', 'b', 'c']);
+  assert.equal(merged.capped, true);
+  assert.deepEqual(mergeKept(kept, [], 5).entries.map(([id]) => id), ['a', 'b']);
+  assert.equal(mergeKept(kept, [], 5).capped, false);
+});
+
+test('a full page of newer rows stands alone because it may hide a gap', () => {
+  const kept = [entry('old', '2026-01-01T00:00:00.000Z')];
+  const page = [entry('x', '2026-01-01T01:00:00.000Z'), entry('y', '2026-01-01T01:00:01.000Z')];
+  assert.deepEqual(mergeKept(kept, page, 2).entries.map(([id]) => id), ['x', 'y']);
+});
+
+test('kept rows expire, belong to one range, and survive a full or broken store', () => {
+  const store = memory();
+  writeKept(store, 'u', '1', [entry('a', '2026-01-01T00:00:00.000Z')], 1_000);
+  assert.equal(readKept(store, 'u', '1', 1_000 + 29 * 60_000).length, 1);
+  assert.equal(readKept(store, 'u', '1', 1_000 + 31 * 60_000).length, 0);
+  assert.equal(readKept(store, 'u', '6', 2_000).length, 0);
+  assert.equal(readKept(store, 'u', '0.05', 2_000).length, 1);
+  assert.equal(readKept(store, 'other', '1', 2_000).length, 0);
+  assert.deepEqual(readKept(undefined, 'u', '1'), []);
+  assert.doesNotThrow(() => writeKept({ setItem() { throw Error('quota'); }, removeItem() { throw Error('x'); } }, 'u', '1', []));
+});
+
+test('dropping a deleted run removes only its rows from the stored copy', () => {
+  const store = memory();
+  writeKept(store, 'u', '1', [entry('a', '2026-01-01T00:00:00.000Z', 'keep'), entry('b', '2026-01-01T00:00:01.000Z', 'gone')], Date.now());
+  dropRun(store, 'u', 'gone');
+  assert.deepEqual(readKept(store, 'u', '1').map(([id]) => id), ['a']);
 });

@@ -40,6 +40,38 @@ function confirmedReading(snapshot) {
 
 const stamp = value => value?.toDate?.().toISOString() ?? null;
 
+// Rows of the live window already read in this tab, as [documentId, reading] in time order. Kept in sessionStorage
+// (not localStorage, which the outbox needs) for 30 minutes; after a delete or a gap the next load starts clean.
+const keptKey = uid => `ronose.rows.${uid}`;
+const keptTtl = 30 * 60_000;
+export function readKept(store, uid, hours, now = Date.now()) {
+  try {
+    const saved = JSON.parse(store.getItem(keptKey(uid)));
+    // A wider range covers a narrower one; the reverse would leave the older part of the window empty.
+    return Number(saved?.hours) >= Number(hours) && now - saved.savedAt <= keptTtl && Array.isArray(saved.entries) ? saved.entries : [];
+  } catch { return []; }
+}
+export function writeKept(store, uid, hours, entries, now = Date.now()) {
+  try { store.setItem(keptKey(uid), JSON.stringify({ hours, savedAt: now, entries })); }
+  catch { try { store.removeItem(keptKey(uid)); } catch { /* Nothing was kept. */ } }
+}
+// Open live windows, so a deleted run's frames leave the chart and the stored copy together.
+const watching = new Set();
+export function dropRun(store, uid, runId) {
+  try {
+    const saved = JSON.parse(store.getItem(keptKey(uid)));
+    if (Array.isArray(saved?.entries)) store.setItem(keptKey(uid), JSON.stringify({ ...saved, entries: saved.entries.filter(([, row]) => row.runId !== runId) }));
+  } catch { /* Nothing was kept. */ }
+  for (const state of watching) if (state.uid === uid) state.drop(runId);
+}
+// `fresh` is what Firestore returned for "newer than the kept rows". A full page may hide a gap, so then it stands alone.
+export function mergeKept(kept, fresh, count) {
+  const rows = new Map(fresh.length >= count ? [] : kept);
+  for (const [id, row] of fresh) rows.set(id, row);
+  const entries = [...rows].sort((a, b) => (a[1].time < b[1].time ? -1 : a[1].time > b[1].time ? 1 : 0)).slice(-count);
+  return { entries, capped: entries.length >= count };
+}
+
 export function firestoreAcquisition(db, uid, idToken = async () => { throw Error('Belum masuk'); }) {
   const owner = doc(db, 'users', uid);
   const seriesRef = doc(owner, 'sampleSeries', 'default');
@@ -173,6 +205,7 @@ export function firestoreAcquisition(db, uid, idToken = async () => { throw Erro
       batch.delete(doc(features, id));
       batch.delete(doc(runs, id));
       await withDeadline(batch.commit(), 10_000, 'Sesi belum terhapus. Periksa koneksi lalu coba lagi.');
+      dropRun(globalThis.sessionStorage, uid, id);
     },
     async listNotes() {
       const result = await getDocsFromServer(query(notes, limit(500)));
@@ -411,22 +444,51 @@ export function firebaseReadings({ auth, db }, uid) {
     },
     watch(hours, receive, fail) {
       const count = maxRows[hours] ?? 5000;
-      let confirmed = false;
+      const store = globalThis.sessionStorage;
+      // Rows read earlier in this tab are reused, so a reload asks only for readings from the newest one on.
+      const kept = readKept(store, uid, hours);
+      const since = kept.at(-1)?.[1].time;
+      const newest = orderBy('time', 'desc');
+      const source = since
+        ? query(readings, where('time', '>=', Timestamp.fromDate(new Date(since))), newest, limit(count))
+        : query(readings, newest, limit(count));
+      let confirmed = false, saveTimer = null;
+      const state = { uid, kept, fresh: [], latest: null, drop(runId) {
+        const other = ([, row]) => row.runId !== runId;
+        this.kept = this.kept.filter(other);
+        this.fresh = this.fresh.filter(other);
+        emit();
+      } };
+      const flush = () => {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+        if (state.latest) writeKept(store, uid, hours, state.latest);
+        state.latest = null;
+      };
+      const emit = () => {
+        if (!confirmed) return;
+        const { entries, capped } = mergeKept(state.kept, state.fresh, count);
+        state.latest = entries;
+        saveTimer ??= setTimeout(flush, 10_000);
+        receive(readingWindow('device', hours, entries.map(([, row]) => row), null, capped));
+      };
+      watching.add(state);
+      addEventListener('pagehide', flush);
       const initialTimeout = setTimeout(fail, 10_000);
-      const unwatch = onSnapshot(query(readings, orderBy('time', 'desc'), limit(count)), { includeMetadataChanges: true }, snap => {
+      const unwatch = onSnapshot(source, { includeMetadataChanges: true }, snap => {
         if (snap.metadata.fromCache) {
           if (confirmed) fail();
           return;
         }
         confirmed = true;
         clearTimeout(initialTimeout);
-        const rows = snap.docs.filter(item => !item.metadata.hasPendingWrites).reverse().map(confirmedReading);
-        receive(readingWindow('device', hours, rows, null, snap.size === count));
+        state.fresh = snap.docs.filter(item => !item.metadata.hasPendingWrites).map(item => [item.id, confirmedReading(item)]);
+        emit();
       }, () => {
         clearTimeout(initialTimeout);
         fail();
       });
-      return () => { clearTimeout(initialTimeout); unwatch(); };
+      return () => { clearTimeout(initialTimeout); removeEventListener('pagehide', flush); watching.delete(state); flush(); unwatch(); };
     },
     // Only queued writes call settle, after confirmation or permanent rejection.
     async save({ time, device, unit, status, values, serial, sample, runId }, settle) {
