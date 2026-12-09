@@ -2,7 +2,7 @@
   "name": "RoNose USB",
   "version": 5,
   "chip": "ESP32-C3",
-  "builtAt": "2026-12-08T11:37:53.541Z",
+  "builtAt": "2026-12-09T14:13:55.559Z",
   "flashMode": "dio",
   "flashFreq": "80m",
   "flashSize": "4MB",
@@ -10,8 +10,8 @@
     {
       "file": "bootloader.bin",
       "address": 0,
-      "size": 19456,
-      "sha256": "e9a54c782f93755dd80053f50857a5022fe094c553ef54b06441e029da8a9fbb"
+      "size": 19536,
+      "sha256": "9b2fa5e4af7cf282b2db5ed726b26bcca0aec7946eb3fdacc14444195ba754b3"
     },
     {
       "file": "partitions.bin",
@@ -28,8 +28,8 @@
     {
       "file": "roonose-usb-v5.bin",
       "address": 65536,
-      "size": 1058512,
-      "sha256": "b35a1ee66eb5dc3caddfe5906c0fa38e24bbdb9e83d4f042d8623727399c6db4"
+      "size": 1005248,
+      "sha256": "916a4d2f4e06d28ea7fc4ab7125451835a021d2b39fecf1627d8921b83632983"
     }
   ]
 }

@@ -20,7 +20,7 @@ constexpr int CONDITION_COUNT = sizeof(CONDITIONS) / sizeof(CONDITIONS[0]);
 Adafruit_ADS1115 adc[2];
 DeviceWifi deviceWifi;
 Ticker pumpCutoff;
-constexpr const char* FW_BUILD = "v5-freshmax-1";
+constexpr const char* FW_BUILD = "v5-ratiopattern-1";
 float baseline[6], values[6];
 bool hasBaseline = false;
 enum Phase { WARMUP, CALIBRATING, READY, SAMPLING, PURGE, ADC_ERROR };
@@ -130,23 +130,45 @@ void finishRun(bool clean) {
   phase = READY;
 }
 
-// Status limits from day-0 fresh bread (8 Dec 2026, samples K1-K5).
-// FRESH_MAX = highest value/clean-air-baseline ratio seen with fresh bread,
-// order MQ-2, MQ-3, MQ-4, MQ-5, MQ-8, MQ-9. Fresh bread stays SEGAR.
-// WASPADA/BERJAMUR factors are provisional: retune them once moldy-bread data exists.
-constexpr float FRESH_MAX[6] = {1.80f, 1.67f, 4.40f, 4.20f, 1.86f, 1.14f};
-constexpr float WARN_FACTOR = 1.10f, MOLD_FACTOR = 1.25f;
-constexpr int WARN_MIN_SENSORS = 2, MOLD_MIN_SENSORS = 3;
+// Status from the pattern across channels, not the size of the response (9 Dec 2026).
+// Fresh bread (K1-K5, day 0, 8 Dec) and moldy bread (J1 x5, day 7, 9 Dec) reach the same mV, and
+// MQ-2/MQ-3/MQ-9 sit near the rail, so ratios to the clean-air baseline cannot tell them apart.
+// Moldy bread lowers MQ-5 against MQ-8 and MQ-3 against MQ-9. With 10 s medians from second 19 on:
+//   MQ-5/MQ-8: fresh >= 0.507, moldy <= 0.486 at second 59  ->  cut 0.497 (midpoint)
+//   MQ-3/MQ-9: fresh >= 0.980, moldy <= 0.960 at second 59  ->  cut 0.970 (midpoint)
+// One pattern = WASPADA, both = BERJAMUR. Below 1.15x clean air on MQ-5 or MQ-8 there is no sample
+// signal (control air), so it stays SEGAR. The verdict holds through purge.
+// Provisional: one moldy loaf. Retune with more moldy loaves measured the same way.
+constexpr float MQ5_MQ8_CUT = 0.497f, MQ3_MQ9_CUT = 0.970f, SIGNAL_MIN = 1.15f;
+constexpr int STATUS_WINDOW = 10, STATUS_FROM = 19; // MQ-5 rises before MQ-8 in the first seconds.
+enum { MQ2, MQ3, MQ4, MQ5, MQ8, MQ9 };
+float recent[STATUS_WINDOW][6];
+int recentCount = 0;
+const char* sampleStatus = "SEGAR";
+
+float recentMedian(int channel) {
+  float sorted[STATUS_WINDOW];
+  for (int n = 0; n < recentCount; n++) {
+    int at = n;
+    for (; at > 0 && sorted[at - 1] > recent[n][channel]; at--) sorted[at] = sorted[at - 1];
+    sorted[at] = recent[n][channel];
+  }
+  return recentCount % 2 ? sorted[recentCount / 2] : (sorted[recentCount / 2 - 1] + sorted[recentCount / 2]) / 2.0f;
+}
 
 const char* classification() {
-  int warn = 0, mold = 0;
-  for (int i = 0; i < 6; i++) {
-    const float ratio = values[i] / baseline[i];
-    if (ratio > FRESH_MAX[i] * WARN_FACTOR) warn++;
-    if (ratio > FRESH_MAX[i] * MOLD_FACTOR) mold++;
-  }
-  if (mold >= MOLD_MIN_SENSORS) return "BERJAMUR";
-  return warn >= WARN_MIN_SENSORS ? "WASPADA" : "SEGAR";
+  float median[6];
+  for (int i = 0; i < 6; i++) median[i] = recentMedian(i);
+  if (median[MQ5] < baseline[MQ5] * SIGNAL_MIN || median[MQ8] < baseline[MQ8] * SIGNAL_MIN) return "SEGAR";
+  const int patterns = (median[MQ5] < median[MQ8] * MQ5_MQ8_CUT) + (median[MQ3] < median[MQ9] * MQ3_MQ9_CUT);
+  return patterns == 2 ? "BERJAMUR" : patterns == 1 ? "WASPADA" : "SEGAR";
+}
+
+// Called once per sampling second; purge keeps the last verdict.
+void updateStatus() {
+  for (int i = 0; i < 6; i++) recent[elapsed % STATUS_WINDOW][i] = values[i];
+  recentCount = min(recentCount + 1, STATUS_WINDOW);
+  if (elapsed >= STATUS_FROM && recentCount == STATUS_WINDOW) sampleStatus = classification();
 }
 
 void printValues() {
@@ -173,9 +195,10 @@ void tick() {
     Serial.println();
     return;
   }
+  if (phase == SAMPLING) updateStatus();
   Serial.printf("CSV,%d,%s,%d,%d,%s", session, CONDITIONS[condition], trial, elapsed, nameOf(phase));
   printValues();
-  Serial.printf(",%s\n", classification());
+  Serial.printf(",%s\n", sampleStatus);
   elapsed++;
 }
 
@@ -216,6 +239,8 @@ void readCommands() {
         session++;
         elapsed = 0;
         purgeStart = 0;
+        recentCount = 0;
+        sampleStatus = "SEGAR";
         phase = SAMPLING;
         // Cut off independently of ADC reads and USB writes.
         pumpCutoff.once_ms(static_cast<uint32_t>(runSampling) * TICK_MS, pumpOff);

@@ -1,6 +1,6 @@
 # Memperbarui firmware tanpa deploy ulang situs
 
-Gunakan panduan ini setiap kali `classification()`, ambang `FRESH_MAX`, atau model TinyML di firmware berubah. Halaman **Alat** di https://ronose-iot.web.app dapat memasang berkas `.bin` dari komputer, jadi situs tidak perlu di-deploy ulang.
+Gunakan panduan ini setiap kali `classification()`, batas rasio status (`MQ5_MQ8_CUT`, `MQ3_MQ9_CUT`), atau model TinyML di firmware berubah. Halaman **Alat** di https://ronose-iot.web.app dapat memasang berkas `.bin` dari komputer, jadi situs tidak perlu di-deploy ulang.
 
 ## Ringkasan
 
