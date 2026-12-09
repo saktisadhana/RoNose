@@ -38,8 +38,9 @@ export function useDayZeroModel(backend) {
       setKnownRuns(runs);
       setNotesByRun(notes);
       const cache = new Map();
-      const load = id => {
-        if (!cache.has(id)) cache.set(id, backend.runReadings(id));
+      // Each run's features are extracted once and kept on the run, so retraining reads no frames.
+      const load = (id, run) => {
+        if (!cache.has(id)) cache.set(id, backend.runFeatures ? backend.runFeatures(run) : backend.runReadings(id));
         return cache.get(id);
       };
 

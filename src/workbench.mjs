@@ -82,10 +82,10 @@ sesi.csv: satu baris per sesi.
 - valid: tidak bila sesi ditandai tidak valid oleh operator.
 - puncakDelta_mqX: kenaikan tertinggi kanal selama sampling dibanding bacaan sampling pertama (mV).
 
-bacaan.csv: satu baris per detik.
+bacaan.csv: satu baris per 10 detik (median tiap kanal); sesi lama tetap satu baris per detik.
 - mq2..mq9: tegangan keluaran sensor dalam mV dari ADS1115. Bukan konsentrasi gas.
 - status: klasifikasi alat (rasio terhadap baseline), indikasi prototipe, bukan penilaian keamanan pangan.
-- phase: SAMPLING atau PURGE. elapsed: detik sejak fase sampling dimulai.
+- phase: SAMPLING atau PURGE. elapsed: detik awal baris sejak fase sampling dimulai. span: jumlah detik dalam baris (kosong = 1).
 
 foto.csv: daftar foto sampel. Gambar tetap di Firestore akun dan tidak diunduh di paket ini.
 `;

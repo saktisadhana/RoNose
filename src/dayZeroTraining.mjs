@@ -1,4 +1,4 @@
-import { fitReferenceModel, runFeatures } from './dayZeroReference.mjs';
+import { fitReferenceVectors, runSummary } from './dayZeroReference.mjs';
 import { isPlainBread } from './sampleMeta.mjs';
 
 export const minSamples = 5;
@@ -19,17 +19,20 @@ export function trainingCandidates(runs, notes) {
 // The labelled run IDs a model was trained from; an unchanged list means nothing new to learn.
 export const candidateKey = groups => groups.flat().map(run => run.id).sort();
 
+// load(run) may return the run's rows or an already extracted { vector, status }.
+export const summaryOf = loaded => (Array.isArray(loaded) ? runSummary(loaded) : loaded ?? { vector: null, status: null });
+
 // Uses the earliest complete run of each sample, so a sample measured many times cannot outweigh the others.
 export async function trainDayZero(groups, load) {
   const chosen = (await Promise.all(groups.map(async group => {
     for (const run of group) {
-      const rows = await load(run.id);
-      if (runFeatures(rows)) return { run, rows };
+      const { vector } = summaryOf(await load(run.id, run));
+      if (vector) return { run, vector };
     }
     return null;
   }))).filter(Boolean);
   if (chosen.length < minSamples) return { outcome: 'short', samples: chosen.length, labelled: groups.length };
-  const { model, heldOutScores } = fitReferenceModel(chosen.map(({ rows }) => rows));
+  const { model, heldOutScores } = fitReferenceVectors(chosen.map(({ vector }) => vector));
   return { outcome: 'trained', model: { ...model, runs: chosen.map(({ run }, i) => ({ runId: run.id, sampleId: run.sampleId, score: heldOutScores[i] })) } };
 }
 
@@ -41,7 +44,7 @@ export function explainRunTraining(run, note, { dayZeroModel, supervisedModel, c
   if (!note?.label) return null;
   if (run.mode === 'eksplorasi') return { tone: 'muted', text: 'Tidak dipakai ML · sesi eksplorasi' };
   if (!isPlainBread(run.breadType)) return { tone: 'muted', text: 'Tidak dipakai ML · bukan roti tawar' };
-  if ((run.samplingSeconds ?? 60) < 60 || (run.count && run.count.sampling < 60)) {
+  if ((run.samplingSeconds ?? 60) < 60 || (run.count && run.count.sampling < 60)) { // count is in seconds
     return { tone: 'warn', text: 'Tidak dipakai ML · sampling kurang dari 60 dtk' };
   }
   const inDayZero = Boolean(dayZeroModel?.runs?.some(item => item.runId === run.id));

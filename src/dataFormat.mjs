@@ -1,4 +1,4 @@
-export const csvColumns = ['time','device','source','status','mq3','mq2','mq4','mq5','mq8','mq9','unit','phase','session','condition','trial','elapsed','sampleId','breadType','storageDays','runId'];
+export const csvColumns = ['time','device','source','status','mq3','mq2','mq4','mq5','mq8','mq9','unit','phase','session','condition','trial','elapsed','sampleId','breadType','storageDays','runId','span'];
 
 export function csvTable(fields, rows, sep = ',') {
   const special = new RegExp(`["${sep}\\r\\n]`);

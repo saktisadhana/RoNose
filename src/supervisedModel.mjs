@@ -1,4 +1,5 @@
-import { runFeatures, windowFeatures } from './dayZeroReference.mjs';
+import { windowFeatures } from './dayZeroReference.mjs';
+import { summaryOf } from './dayZeroTraining.mjs';
 import { isPlainBread } from './sampleMeta.mjs';
 
 export const classOrder = ['Segar', 'Waspada', 'Berjamur'];
@@ -108,11 +109,8 @@ function predictVector(vector, model) {
 export async function trainSupervised(groups, notes, load) {
   const chosen = (await Promise.all(groups.map(async group => {
     for (const run of group) {
-      const rows = await load(run.id);
-      const vector = runFeatures(rows);
+      const { vector, status: firmwareStatus } = summaryOf(await load(run.id, run));
       if (!vector) continue;
-      let firmwareStatus = null;
-      for (const row of rows) if (row.phase === 'SAMPLING' && row.status) firmwareStatus = row.status;
       return { run, label: notes[run.id].label, vector, firmwareStatus };
     }
     return null;

@@ -4,6 +4,10 @@ import { usbConditions, validSample } from './sampleMeta.mjs';
 export const defaultSampling = 60;
 export const maxSeriesNumber = 999999999;
 export const runModes = ['dataset', 'eksplorasi'];
+// The board still measures every second; Firestore stores one frame (median) per 10 seconds.
+export const frameSeconds = 10;
+// Seconds a stored row covers: older per-second rows have no span.
+export const rowSeconds = row => (Number.isInteger(row?.span) && row.span > 0 ? row.span : 1);
 
 const baselineKeys = ['mq2', 'mq3', 'mq4', 'mq5', 'mq8', 'mq9'];
 const validBaseline = value => Boolean(value && typeof value === 'object' && !Array.isArray(value)
@@ -31,7 +35,7 @@ export function planReservation(draft, { series, sample, run }) {
     if (!validFwBuild(draft.fwBuild)) throw Error('Periksa penanda build firmware.');
     extra.fwBuild = draft.fwBuild;
   }
-  const timing = { mode, samplingSeconds, ...extra };
+  const timing = { mode, samplingSeconds, frameSeconds, ...extra };
   if (condition === usbConditions[0]) {
     return { run: { sampleId: null, condition, trial, breadType: null, storageDays: null, ...timing } };
   }
@@ -53,7 +57,8 @@ export function runState(samplingCount, run = {}) {
 }
 
 export function missingRanges(rows, samplingSeconds = defaultSampling) {
-  const seen = new Set(rows.filter(row => row.phase !== 'PURGE').map(row => row.elapsed));
+  const seen = new Set(rows.filter(row => row.phase !== 'PURGE')
+    .flatMap(row => Array.from({ length: rowSeconds(row) }, (_, i) => row.elapsed + i)));
   const ranges = [];
   for (let i = 0; i < samplingSeconds; i++) {
     if (seen.has(i)) continue;
@@ -64,7 +69,7 @@ export function missingRanges(rows, samplingSeconds = defaultSampling) {
   return ranges;
 }
 
-export const purgeSeconds = rows => rows.filter(row => row.phase === 'PURGE').length;
+export const purgeSeconds = rows => rows.filter(row => row.phase === 'PURGE').reduce((sum, row) => sum + rowSeconds(row), 0);
 
 // Peak rise of one channel over its first sampling reading: a per-run summary for trends across days.
 export function peakDelta(rows, key) {

@@ -152,8 +152,10 @@ export default function SessionView({ backend, hidden, captureState, separator =
         for (let start = 0; start < runs.length && !ignore; start += 10) {
           rows.push(...await Promise.all(runs.slice(start, start + 10).map(async run => ({
             ...run,
-            ...await Promise.all([backend.countRun(run.id).catch(() => null), backend.runStatus?.(run).catch(() => null) ?? null])
-              .then(([count, deviceStatus]) => ({ count, deviceStatus })),
+            // runInfo reads a finished session's count and status once and keeps them on the run.
+            ...await (backend.runInfo ? backend.runInfo(run).catch(() => ({ count: null, deviceStatus: null }))
+              : Promise.all([backend.countRun(run.id, run).catch(() => null), backend.runStatus?.(run).catch(() => null) ?? null])
+                .then(([count, deviceStatus]) => ({ count, deviceStatus }))),
           }))));
         }
         if (!ignore) { setResult({ key, rows }); onRuns?.(rows); }

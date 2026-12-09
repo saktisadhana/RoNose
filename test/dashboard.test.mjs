@@ -129,7 +129,7 @@ test('sample identity and independent storage duration round-trip without changi
   ]);
   const csv = await (await get('/api/export.csv?source=device&hours=1')).text();
   assert.match(csv, /elapsed,sampleId,breadType,storageDays/);
-  assert.match(csv, /,H201,"Roti tawar, ""tebal""",1\.5,\r\n/);
+  assert.match(csv, /,H201,"Roti tawar, ""tebal""",1\.5,,\r\n/);
 });
 
 test('day-seven readings pass through the bridge, SQLite, and export', async () => {
