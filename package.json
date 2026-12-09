@@ -1,7 +1,7 @@
 {
   "name": "ronose-dashboard",
-  "version": "1.4.0",
-  "release": "Status Jamur dari Pola Rasio Sensor",
+  "version": "1.4.1",
+  "release": "Perbaikan Status Jamur pada Sinyal Lemah",
   "private": true,
   "type": "module",
   "scripts": {

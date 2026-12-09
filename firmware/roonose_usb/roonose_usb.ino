@@ -20,7 +20,7 @@ constexpr int CONDITION_COUNT = sizeof(CONDITIONS) / sizeof(CONDITIONS[0]);
 Adafruit_ADS1115 adc[2];
 DeviceWifi deviceWifi;
 Ticker pumpCutoff;
-constexpr const char* FW_BUILD = "v5-ratiopattern-1";
+constexpr const char* FW_BUILD = "v5-ratiopattern-2";
 float baseline[6], values[6];
 bool hasBaseline = false;
 enum Phase { WARMUP, CALIBRATING, READY, SAMPLING, PURGE, ADC_ERROR };
@@ -136,10 +136,12 @@ void finishRun(bool clean) {
 // Moldy bread lowers MQ-5 against MQ-8 and MQ-3 against MQ-9. With 10 s medians from second 19 on:
 //   MQ-5/MQ-8: fresh >= 0.507, moldy <= 0.486 at second 59  ->  cut 0.497 (midpoint)
 //   MQ-3/MQ-9: fresh >= 0.980, moldy <= 0.960 at second 59  ->  cut 0.970 (midpoint)
-// One pattern = WASPADA, both = BERJAMUR. Below 1.15x clean air on MQ-5 or MQ-8 there is no sample
-// signal (control air), so it stays SEGAR. The verdict holds through purge.
+// One pattern = WASPADA, both = BERJAMUR. The ratios only mean something with a strong sample signal:
+// near clean air MQ-5/MQ-8 is ~0.27 by itself. K1-K5 and J1 reach >= 2.27x clean air on MQ-5 and
+// >= 1.66x on MQ-8; fresh K13 (day 1) stayed at 1.2x / 1.3x and was wrongly called BERJAMUR with a
+// 1.15x gate. Below 1.8x on MQ-5 or 1.45x on MQ-8 the status stays SEGAR. Purge keeps the verdict.
 // Provisional: one moldy loaf. Retune with more moldy loaves measured the same way.
-constexpr float MQ5_MQ8_CUT = 0.497f, MQ3_MQ9_CUT = 0.970f, SIGNAL_MIN = 1.15f;
+constexpr float MQ5_MQ8_CUT = 0.497f, MQ3_MQ9_CUT = 0.970f, MQ5_SIGNAL_MIN = 1.8f, MQ8_SIGNAL_MIN = 1.45f;
 constexpr int STATUS_WINDOW = 10, STATUS_FROM = 19; // MQ-5 rises before MQ-8 in the first seconds.
 enum { MQ2, MQ3, MQ4, MQ5, MQ8, MQ9 };
 float recent[STATUS_WINDOW][6];
@@ -159,7 +161,7 @@ float recentMedian(int channel) {
 const char* classification() {
   float median[6];
   for (int i = 0; i < 6; i++) median[i] = recentMedian(i);
-  if (median[MQ5] < baseline[MQ5] * SIGNAL_MIN || median[MQ8] < baseline[MQ8] * SIGNAL_MIN) return "SEGAR";
+  if (median[MQ5] < baseline[MQ5] * MQ5_SIGNAL_MIN || median[MQ8] < baseline[MQ8] * MQ8_SIGNAL_MIN) return "SEGAR";
   const int patterns = (median[MQ5] < median[MQ8] * MQ5_MQ8_CUT) + (median[MQ3] < median[MQ9] * MQ3_MQ9_CUT);
   return patterns == 2 ? "BERJAMUR" : patterns == 1 ? "WASPADA" : "SEGAR";
 }
