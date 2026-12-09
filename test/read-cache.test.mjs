@@ -114,7 +114,6 @@ test('dropping a deleted run removes only its rows from the stored copy', () => 
 test('sign-out or an account change clears the kept rows of other accounts', () => {
   const data = new Map();
   const store = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value), removeItem: key => data.delete(key) };
-  Object.defineProperty(store, 'length', { get: () => data.size });
   const real = new Proxy(store, { ownKeys: () => [...data.keys()], getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }) });
   writeKept(real, 'a', '1', [entry('x', '2026-01-01T00:00:00.000Z')]);
   writeKept(real, 'b', '1', [entry('y', '2026-01-01T00:00:00.000Z')]);
