@@ -1,7 +1,7 @@
 {
   "name": "ronose-dashboard",
-  "version": "1.5.1",
-  "release": "Daftar Sesi Ringkas & Hemat Baca Data",
+  "version": "1.5.2",
+  "release": "Perbaikan Masuk dengan Google",
   "private": true,
   "type": "module",
   "scripts": {

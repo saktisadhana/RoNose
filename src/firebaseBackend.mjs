@@ -28,6 +28,9 @@ export async function startFirebase(emulator) {
     if (!response.ok) throw Error('Firebase Hosting configuration unavailable');
     config = await response.json();
     if (config.projectId !== projectId || config.appId !== appId) throw Error('Unexpected Firebase project or web app');
+    // Run Google sign-in on the address the site was opened from. A popup handled on firebaseapp.com can
+    // lose its way back in browsers that separate storage between the two domains.
+    if (location.hostname === `${projectId}.web.app`) config.authDomain = location.hostname;
   }
   const app = initializeApp(config);
   const auth = getAuth(app);
