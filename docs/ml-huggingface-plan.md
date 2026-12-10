@@ -1,6 +1,6 @@
 # ML di Hugging Face: situs hanya meminta prediksi
 
-Status: layanan dan sambungan situs sudah dibangun dan lulus tes lokal. Layanan belum di-host (Hugging Face Docker butuh PRO, Render meminta kartu kredit). Tanpa `VITE_ML_URL`, situs melatih dan menebak di peramban dengan model yang sama (`src/localModels.mjs`), jadi situs bisa dirilis tanpa host. Bagian "Yang tersisa" di bawah hanya berlaku bila nanti ada host.
+Status: diarsipkan. Layanan Python di `ml-service/` lulus tes lokal tetapi belum di-host (Hugging Face Docker butuh PRO, Render meminta kartu kredit). Situs tidak memanggilnya: latihan dan tebakan berjalan di peramban. Sambungan situs ada di commit `b07cad6`; rencana di bawah hanya berlaku bila nanti ada host.
 
 ## Tujuan
 

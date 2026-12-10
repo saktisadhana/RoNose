@@ -10,10 +10,7 @@ function fake() {
     async listRuns() { hit('listRuns'); return [{ id: 'a' }]; },
     async listNotes() { hit('listNotes'); return { a: { label: 'Segar' } }; },
     async listSamples() { hit('listSamples'); return []; },
-    async listFeatures() { hit('listFeatures'); return {}; },
-    async countRun() { hit('countRun'); return { sampling: 60, purge: 0 }; },
-    async runStatus() { hit('runStatus'); return 'Segar'; },
-    async reserveRun() {}, async deleteRun() {}, async saveFeature() {}, async initSeries() {}, async changeSeries() {},
+    async reserveRun() {}, async deleteRun() {}, async saveRunSummary() {}, async initSeries() {}, async changeSeries() {},
     async saveNote() {}, async saveLabel(runId, label) { return { label, invalid: false, note: '' }; },
   };
   return { api: withReadCache(api), calls };
@@ -50,9 +47,8 @@ test('a list loaded before a write finished is not kept', async () => {
   let reads = 0;
   const api = withReadCache({
     async listRuns() { reads++; const result = reads === 1 ? ['old'] : ['new']; await (reads === 1 ? gate : null); return result; },
-    async listNotes() { return {}; }, async listSamples() { return []; }, async listFeatures() { return {}; },
-    async countRun() {}, async runStatus() {},
-    async reserveRun() {}, async deleteRun() {}, async saveFeature() {}, async initSeries() {}, async changeSeries() {},
+    async listNotes() { return {}; }, async listSamples() { return []; },
+    async reserveRun() {}, async deleteRun() {}, async saveRunSummary() {}, async initSeries() {}, async changeSeries() {},
     async saveNote() {}, async saveLabel() { return {}; },
   });
   const slow = api.listRuns();
@@ -62,16 +58,13 @@ test('a list loaded before a write finished is not kept', async () => {
   assert.deepEqual(await api.listRuns(), ['new']);
 });
 
-test('counts of finished runs and found device statuses are read once', async () => {
+test('saving a run summary patches the run list instead of reading it again', async () => {
   const { api, calls } = fake();
-  await api.countRun('a', true); await api.countRun('a', true);
-  await api.countRun('b'); await api.countRun('b');
-  assert.equal(calls.countRun, 3);
-  await api.runStatus({ id: 'a' }); await api.runStatus({ id: 'a' });
-  assert.equal(calls.runStatus, 1);
-  await api.deleteRun('a');
-  await api.countRun('a', true);
-  assert.equal(calls.countRun, 4);
+  await api.listRuns();
+  await api.saveRunSummary('a', { sampling: 60 });
+  await api.saveRunSummary('a', { status: 'Segar' });
+  assert.deepEqual((await api.listRuns())[0].summary, { sampling: 60, status: 'Segar' });
+  assert.equal(calls.listRuns, 1);
 });
 
 const entry = (id, time, runId = 'r1') => [id, { time, runId }];

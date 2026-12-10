@@ -1,4 +1,5 @@
-import { runFeatures, windowFeatures } from './dayZeroReference.mjs';
+import { windowFeatures } from './dayZeroReference.mjs';
+import { summaryOf } from './dayZeroTraining.mjs';
 import { isPlainBread } from './sampleMeta.mjs';
 
 export const classOrder = ['Segar', 'Waspada', 'Berjamur'];
@@ -96,7 +97,7 @@ function fitLogistic(examples, classes) {
   return { classes, mean, std, weights, bias };
 }
 
-export function predictVector(vector, model) {
+function predictVector(vector, model) {
   const z = vector.map((value, j) => (value - model.mean[j]) / model.std[j]);
   const logits = model.classes.map((_, c) => model.bias[c] + z.reduce((sum, value, j) => sum + model.weights[c * featureCount + j] * value, 0));
   const probs = softmax(logits);
@@ -108,24 +109,13 @@ export function predictVector(vector, model) {
 export async function trainSupervised(groups, notes, load) {
   const chosen = (await Promise.all(groups.map(async group => {
     for (const run of group) {
-      const rows = await load(run.id);
-      const vector = runFeatures(rows);
+      const { vector, status: firmwareStatus } = summaryOf(await load(run.id, run));
       if (!vector) continue;
-      let firmwareStatus = null;
-      for (const row of rows) if (row.phase === 'SAMPLING' && row.status) firmwareStatus = row.status;
       return { run, label: notes[run.id].label, vector, firmwareStatus };
     }
     return null;
   }))).filter(Boolean);
-  return trainChosen(chosen);
-}
 
-// The same training from ready-made feature vectors, as the ML service receives them (used when no service is set).
-export const trainSupervisedExamples = examples => trainChosen(examples.map(item => ({
-  run: { id: item.runId, sampleId: item.sampleId }, label: item.label, vector: item.features, firmwareStatus: item.firmwareStatus,
-})));
-
-function trainChosen(chosen) {
   const coverage = supervisedCoverage(chosen);
   const classes = classOrder.filter(name => coverage[name].samples >= minSamplesPerClass);
   const usable = chosen.filter(item => classes.includes(item.label));

@@ -220,34 +220,40 @@ test('timing follows each run; workbench documents are owner-only and validated'
   await assertFails(deleteDoc(doc(db, 'users', uid, 'settings', 'app')));
 });
 
-test('training features are owner-only, create-only, and only for an existing run', { skip: !emulator }, async () => {
+test('10 s frames carry their span, and a run only gains a validated summary', { skip: !emulator }, async () => {
   const { firestoreAcquisition } = await import('../src/firebaseBackend.mjs');
-  const uid = `features-${randomUUID()}`;
+  const uid = `frames-${randomUUID()}`;
   const db = env.authenticatedContext(uid).firestore();
   const outsider = env.authenticatedContext('other').firestore();
   const acq = firestoreAcquisition(db, uid);
   const control = { sampleId: '', condition: 'Udara bersih (kontrol)', trial: 1 };
-  const [first, second] = [randomUUID(), randomUUID()];
-  await acq.reserveRun(first, control);
-  await acq.reserveRun(second, control);
-  const entry = { features: [10, -20, 30.5, 40, -10, 5], firmwareStatus: 'Waspada' };
-  await assertSucceeds(acq.saveFeature(first, entry));
-  assert.deepEqual((await acq.listFeatures())[first], entry);
-  await assertFails(acq.saveFeature(first, { ...entry, features: [0, 0, 0, 0, 0, 0] }));
-  await assertFails(acq.saveFeature(randomUUID(), entry));
-  const ref = id => doc(db, 'users', uid, 'features', id);
-  const stamped = fields => ({ features: entry.features, firmwareStatus: null, createdAt: serverTimestamp(), ...fields });
-  await assertFails(setDoc(ref(second), stamped({ features: [1, 2, 3] })));
-  await assertFails(setDoc(ref(second), stamped({ features: [1, 2, 3, 4, 5, 7000] })));
-  await assertFails(setDoc(ref(second), stamped({ features: [1, 2, 3, 4, 5, 'x'] })));
-  await assertFails(setDoc(ref(second), stamped({ firmwareStatus: 'Basi' })));
-  await assertFails(setDoc(ref(second), stamped({ role: 'admin' })));
-  await assertFails(setDoc(ref(second), stamped({ createdAt: Timestamp.fromMillis(0) })));
-  await assertSucceeds(setDoc(ref(second), stamped({})));
-  await assertFails(getDoc(doc(outsider, 'users', uid, 'features', first)));
-  await assertFails(getDocs(query(collection(outsider, 'users', uid, 'features'), limit(500))));
-  await assertFails(getDocs(collection(db, 'users', uid, 'features')));
-  await acq.deleteRun(first);
-  assert.equal((await acq.listFeatures())[first], undefined);
-  assert.ok((await acq.listFeatures())[second]);
+  const runId = randomUUID();
+  const run = await acq.reserveRun(runId, control);
+  assert.equal(run.frameSeconds, 10);
+  const frame = (elapsed, phase, extra = {}) => setDoc(path(db, uid, `${runId}_${elapsed}`),
+    data({ runId, elapsed, phase, condition: 'Udara bersih (kontrol)', sampleId: null, breadType: null, storageDays: null, span: 10, ...extra }));
+  for (let elapsed = 0; elapsed < 60; elapsed += 10) await assertSucceeds(frame(elapsed, 'SAMPLING'));
+  await assertSucceeds(frame(60, 'PURGE'));
+  await assertSucceeds(frame(70, 'PURGE', { span: 4 }));
+  await assertFails(frame(80, 'PURGE', { span: 11 }));
+  await assertFails(frame(90, 'PURGE', { span: 0 }));
+  await assertFails(frame(100, 'PURGE', { span: 2.5 }));
+  assert.deepEqual(await acq.countRun(runId, run), { sampling: 60, purge: 14 });
+  assert.equal(await acq.runStatus({ ...run, id: runId }), 'Waspada');
+
+  const runRef = doc(db, 'users', uid, 'runs', runId);
+  await assertSucceeds(acq.saveRunSummary(runId, { sampling: 60, purge: 14, status: 'Segar' }));
+  await assertSucceeds(acq.saveRunSummary(runId, { vector: [1, 2, 3, 4, 5, 6] }));
+  const stored = (await acq.listRuns()).find(item => item.id === runId);
+  assert.deepEqual(stored.summary, { sampling: 60, purge: 14, status: 'Segar', vector: [1, 2, 3, 4, 5, 6] });
+  assert.deepEqual(await acq.runInfo(stored), { count: { sampling: 60, purge: 14 }, deviceStatus: 'Segar' });
+  assert.deepEqual(await acq.runFeatures(stored), { vector: [1, 2, 3, 4, 5, 6], status: 'Segar' });
+  await assertSucceeds(acq.saveRunSummary(runId, { vector: null }));
+  await assertFails(updateDoc(runRef, { 'summary.vector': [1, 2] }));
+  await assertFails(updateDoc(runRef, { 'summary.status': 'Aman' }));
+  await assertFails(updateDoc(runRef, { 'summary.admin': true }));
+  await assertFails(updateDoc(runRef, { samplingSeconds: 120 }));
+  await assertFails(updateDoc(runRef, { trial: 2, 'summary.sampling': 60 }));
+  await assertFails(updateDoc(doc(outsider, 'users', uid, 'runs', runId), { 'summary.sampling': 1 }));
+  await assertFails(setDoc(doc(db, 'users', uid, 'runs', randomUUID()), { ...control, sampleId: null, breadType: null, storageDays: null, frameSeconds: 5, createdAt: serverTimestamp() }));
 });

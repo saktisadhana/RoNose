@@ -34,7 +34,7 @@ Tests: `uv run --no-project --with-requirements requirements.txt --with pytest -
 
 ## Hosting status
 
-Not hosted. Without `VITE_ML_URL` the site runs the same models in the browser, so nothing here is required.
+Not hosted and not called by the site, which trains and predicts in the browser. The site wiring is in commit `b07cad6`;
 Hugging Face needs PRO for Docker Spaces, and Render asks for a credit card to verify, even on the free plan.
 
 ## Deploy on Render (free plan, card needed to verify)

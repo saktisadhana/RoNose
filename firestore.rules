@@ -1,7 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Owner-scoped data: readings (immutable frames), runs (immutable metadata),
+    // Owner-scoped data: readings (immutable frames), runs (immutable metadata plus a cached summary),
     // samples (immutable bread type), sampleSeries/default (prefix + counter), and the
     // editable workbench: settings/app, notes/{runId}, queue/current, photos/{id}.
     match /users/{uid}/readings/{id} {
@@ -31,6 +31,9 @@ service cloud.firestore {
       allow get: if owns(uid);
       allow list: if owns(uid) && request.query.limit <= 500;
       allow create: if owns(uid) && validRunId(runId) && validRun(uid, request.resource.data);
+      // Only the cached summary (counts, device status, training features) may be added later.
+      allow update: if owns(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['summary']) &&
+        validRunSummary(request.resource.data.summary);
       allow delete: if owns(uid);
     }
 
@@ -60,15 +63,6 @@ service cloud.firestore {
         (docId == 'supervised' && validSupervisedModel(request.resource.data)));
       // Dropped when the labelled data no longer supports it, so a stale model never keeps predicting.
       allow delete: if owns(uid) && docId in ['dayZero', 'supervised'];
-    }
-
-    // The 6 numbers the ML service trains on, computed once from a finished run so retraining never rereads its frames.
-    match /users/{uid}/features/{runId} {
-      allow get: if owns(uid);
-      allow list: if owns(uid) && request.query.limit <= 500;
-      allow create: if owns(uid) && validRunId(runId) &&
-        exists(/databases/$(database)/documents/users/$(uid)/runs/$(runId)) && validFeatures(request.resource.data);
-      allow delete: if owns(uid);
     }
 
     match /users/{uid}/photos/{photoId} {
@@ -141,7 +135,8 @@ service cloud.firestore {
     }
 
     function validRun(uid, d) {
-      return d.keys().hasOnly(['sampleId','breadType','storageDays','condition','trial','mode','samplingSeconds','baseline','fwBuild','createdAt']) &&
+      return d.keys().hasOnly(['sampleId','breadType','storageDays','condition','trial','mode','samplingSeconds','frameSeconds','baseline','fwBuild','createdAt']) &&
+        d.get('frameSeconds', 1) in [1, 10] &&
         d.get('mode', 'dataset') in ['dataset', 'eksplorasi'] && d.get('samplingSeconds', 60) is int &&
         d.get('samplingSeconds', 60) >= 10 && d.get('samplingSeconds', 60) <= 600 && d.createdAt == request.time && validCondition(d.condition) && d.trial is int && d.trial >= 1 && d.trial <= 999 &&
         (!('baseline' in d) || d.baseline == null || validBaseline(d.baseline)) &&
@@ -187,6 +182,14 @@ service cloud.firestore {
         (!('exportInvalid' in d) || d.exportInvalid is bool);
     }
 
+    function validRunSummary(s) {
+      return s is map && s.keys().hasOnly(['sampling','purge','status','vector']) &&
+        (!('sampling' in s) || (s.sampling is int && s.sampling >= 0 && s.sampling <= 86400)) &&
+        (!('purge' in s) || (s.purge is int && s.purge >= 0 && s.purge <= 86400)) &&
+        (!('status' in s) || s.status == null || s.status in ['Segar','Waspada','Berjamur']) &&
+        (!('vector' in s) || s.vector == null || (s.vector is list && s.vector.size() == 6));
+    }
+
     function validNote(d) {
       return d.keys().hasOnly(['label','invalid','note','updatedAt']) &&
         (d.label == null || d.label in ['Segar','Waspada','Berjamur']) && d.invalid is bool &&
@@ -219,19 +222,6 @@ service cloud.firestore {
         d.trainedAt == request.time;
     }
 
-    function featureValue(v) {
-      return v is number && v >= -6144 && v <= 6144;
-    }
-
-    function validFeatures(d) {
-      return d.keys().hasAll(['features', 'createdAt']) && d.keys().hasOnly(['features', 'firmwareStatus', 'createdAt']) &&
-        d.features is list && d.features.size() == 6 &&
-        featureValue(d.features[0]) && featureValue(d.features[1]) && featureValue(d.features[2]) &&
-        featureValue(d.features[3]) && featureValue(d.features[4]) && featureValue(d.features[5]) &&
-        (!('firmwareStatus' in d) || d.firmwareStatus == null || d.firmwareStatus in ['Segar', 'Waspada', 'Berjamur']) &&
-        d.createdAt == request.time;
-    }
-
     function validPhoto(d) {
       return d.keys().hasOnly(['sampleId','condition','data','createdAt']) &&
         d.sampleId is string && d.sampleId.matches('^[A-Z]{1,8}[0-9]{1,9}$') && validCondition(d.condition) &&
@@ -255,7 +245,8 @@ service cloud.firestore {
     function validReading(d) {
       let fields = ['time','storedAt','device','unit','status','phase','session','condition','trial','elapsed',
         'mq2','mq3','mq4','mq5','mq8','mq9','sampleId','breadType','storageDays'];
-      return d.keys().hasAll(fields) && d.keys().hasOnly(fields.concat(['runId'])) &&
+      return d.keys().hasAll(fields) && d.keys().hasOnly(fields.concat(['runId', 'span'])) &&
+        (!('span' in d) || (d.span is int && d.span >= 1 && d.span <= 10)) &&
         d.time is timestamp && d.time >= request.time - duration.value(24, 'h') && d.time <= request.time + duration.value(5, 'm') &&
         d.storedAt == request.time && d.device is string && d.device.matches('^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$') &&
         d.unit == 'mV' && d.status in ['Segar','Waspada','Berjamur'] &&

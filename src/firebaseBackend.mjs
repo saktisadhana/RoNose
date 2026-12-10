@@ -1,17 +1,22 @@
 import { initializeApp } from 'firebase/app';
 import { connectAuthEmulator, getAuth } from 'firebase/auth';
-import { Timestamp, addDoc, collection, connectFirestoreEmulator, deleteDoc, doc, documentId, getCountFromServer, getDocFromServer, getDocsFromServer, getFirestore, limit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, where, writeBatch } from 'firebase/firestore';
+import { Timestamp, addDoc, collection, connectFirestoreEmulator, count, deleteDoc, doc, documentId, getAggregateFromServer, getDocFromServer, getDocsFromServer, getFirestore, limit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, sum, updateDoc, where, writeBatch } from 'firebase/firestore';
 import { readingWindow } from './dataFormat.mjs';
 import { maxSeriesNumber, planReservation } from './acquisition.mjs';
-import { mlRequest, mlUrl } from './mlClient.mjs';
-import { localTrain } from './localModels.mjs';
+import { createFramer } from './frames.mjs';
+import { runSummary } from './dayZeroReference.mjs';
 import { cleanSettings } from './settings.mjs';
 import { cleanNote, cleanQueue } from './workbench.mjs';
 
 export const projectId = 'ronose-iot';
 const appId = '1:986166561113:web:91270cfea2b892661fe448';
 const demoProject = 'demo-ronose';
-const maxRows = { '0.05': 320, '1': 4000, '6': 5000, '24': 5000 };
+// Caps for one monitoring window. Frames are 10 s apart; older per-second rows can still fall inside.
+const maxRows = { '0.05': 200, '1': 1000, '6': 2500, '24': 3000 };
+// A run's summary is written once it can no longer gain frames (sampling ≤ 600 s + purge ≤ 300 s).
+const settledAfter = 20 * 60_000;
+const settled = run => Boolean(run?.time) && Date.now() - Date.parse(run.time) > settledAfter;
+
 const runFrames = 5000;
 
 export async function startFirebase(emulator) {
@@ -79,7 +84,7 @@ export function mergeKept(kept, fresh, count) {
   return { entries, capped: entries.length >= count };
 }
 
-export function firestoreAcquisition(db, uid, idToken = async () => { throw Error('Belum masuk'); }) {
+export function firestoreAcquisition(db, uid) {
   const owner = doc(db, 'users', uid);
   const seriesRef = doc(owner, 'sampleSeries', 'default');
   const samples = collection(owner, 'samples');
@@ -87,7 +92,6 @@ export function firestoreAcquisition(db, uid, idToken = async () => { throw Erro
   const readings = collection(owner, 'readings');
   const notes = collection(owner, 'notes');
   const photos = collection(owner, 'photos');
-  const features = collection(owner, 'features');
   const queueRef = doc(owner, 'queue', 'current');
   const modelRef = doc(owner, 'models', 'dayZero');
   const supervisedRef = doc(owner, 'models', 'supervised');
@@ -180,13 +184,15 @@ export function firestoreAcquisition(db, uid, idToken = async () => { throw Erro
         return { mode: 'dataset', samplingSeconds: 60, ...run, id: entry.id, time: createdAt.toDate().toISOString() };
       });
     },
-    async countRun(id) {
+    // Seconds recorded, not documents: in a run stored as 10 s frames each frame counts as its span.
+    async countRun(id, run) {
+      const spec = run?.frameSeconds > 1 ? { seconds: sum('span') } : { seconds: count() };
       const [sampling, total] = await Promise.all([
-        getCountFromServer(runQuery(id, where('phase', '==', 'SAMPLING'))),
-        getCountFromServer(runQuery(id)),
+        getAggregateFromServer(runQuery(id, where('phase', '==', 'SAMPLING')), spec),
+        getAggregateFromServer(runQuery(id), spec),
       ]);
-      const s = sampling.data().count;
-      return { sampling: s, purge: total.data().count - s };
+      const s = sampling.data().seconds ?? 0;
+      return { sampling: s, purge: (total.data().seconds ?? 0) - s };
     },
     async runReadings(id) {
       const result = await getDocsFromServer(runQuery(id));
@@ -209,7 +215,6 @@ export function firestoreAcquisition(db, uid, idToken = async () => { throw Erro
       }
       const batch = writeBatch(db);
       batch.delete(doc(notes, id));
-      batch.delete(doc(features, id));
       batch.delete(doc(runs, id));
       await withDeadline(batch.commit(), 10_000, 'Sesi belum terhapus. Periksa koneksi lalu coba lagi.');
       dropRun(globalThis.sessionStorage, uid, id);
@@ -231,7 +236,26 @@ export function firestoreAcquisition(db, uid, idToken = async () => { throw Erro
     // Device classification at the last sampling second of a dataset run (one document read).
     async runStatus(run) {
       if (run.mode === 'eksplorasi' || !run.samplingSeconds) return null;
-      return (await getDocFromServer(doc(readings, `${run.id}_${run.samplingSeconds - 1}`))).get('status') ?? null;
+      const last = run.frameSeconds > 1 ? Math.floor((run.samplingSeconds - 1) / run.frameSeconds) * run.frameSeconds : run.samplingSeconds - 1;
+      return (await getDocFromServer(doc(readings, `${run.id}_${last}`))).get('status') ?? null;
+    },
+    // Count and device status for the session list: read once from the readings, then kept on the run.
+    async runInfo(run) {
+      const saved = run.summary;
+      if (saved && Number.isInteger(saved.sampling)) return { count: { sampling: saved.sampling, purge: saved.purge }, deviceStatus: saved.status ?? null };
+      const [count, deviceStatus] = await Promise.all([api.countRun(run.id, run), api.runStatus(run).catch(() => null)]);
+      if (settled(run)) await api.saveRunSummary(run.id, { sampling: count.sampling, purge: count.purge, status: deviceStatus }).catch(() => {});
+      return { count, deviceStatus };
+    },
+    // Feature vector and last sampling status for training, kept on the run so later trainings read no frames.
+    async runFeatures(run) {
+      if (run.summary && 'vector' in run.summary) return { vector: run.summary.vector, status: run.summary.status ?? null };
+      const result = runSummary(await api.runReadings(run.id));
+      if (settled(run)) await api.saveRunSummary(run.id, { vector: result.vector, status: result.status }).catch(() => {});
+      return result;
+    },
+    async saveRunSummary(id, summary) {
+      await withDeadline(updateDoc(doc(runs, id), Object.fromEntries(Object.entries(summary).map(([key, value]) => [`summary.${key}`, value]))), 8000);
     },
     watchQueue(receive, fail) {
       return onSnapshot(queueRef, snap => receive(cleanQueue(snap.data()?.items)), fail);
@@ -268,17 +292,6 @@ export function firestoreAcquisition(db, uid, idToken = async () => { throw Erro
       await withDeadline(setDoc(supervisedRef, { ...model, trainedAt: serverTimestamp() }), 10_000);
     },
     async clearSupervisedModel() { await withDeadline(deleteDoc(supervisedRef), 10_000); },
-    // The 6 training numbers of each finished run, so retraining reads one small document per run, not its frames.
-    async listFeatures() {
-      const result = await getDocsFromServer(query(features, limit(500)));
-      return Object.fromEntries(result.docs.map(entry => [entry.id, { features: entry.data().features, firmwareStatus: entry.data().firmwareStatus ?? null }]));
-    },
-    async saveFeature(runId, { features: values, firmwareStatus }) {
-      await withDeadline(setDoc(doc(features, runId), { features: values, firmwareStatus, createdAt: serverTimestamp() }), 8000);
-    },
-    // Training and prediction run in the ML service (Hugging Face Space); it receives only these numbers.
-    mlTrain: mlUrl ? body => mlRequest('/v1/train', { body, token: idToken, timeout: 90_000 }) : localTrain,
-    mlPredict: values => mlRequest('/v1/predict', { body: { features: values }, token: idToken, timeout: 20_000 }),
   };
   return withReadCache(api);
 }
@@ -287,7 +300,7 @@ export function firestoreAcquisition(db, uid, idToken = async () => { throw Erro
 // Any write through this object clears them; `{ fresh: true }` forces a read (the reload buttons).
 export function withReadCache(api, ttl = 20_000) {
   let generation = 0;
-  const lists = ['listSamples', 'listRuns', 'listNotes', 'listFeatures'];
+  const lists = ['listSamples', 'listRuns', 'listNotes'];
   for (const name of lists) {
     const load = api[name].bind(api);
     let value, at = 0, pending = null;
@@ -305,7 +318,7 @@ export function withReadCache(api, ttl = 20_000) {
     api[name].clear = () => { value = undefined; pending = null; };
     api[name].patch = change => { if (value) value = change(value); };
   }
-  for (const name of ['reserveRun', 'deleteRun', 'saveFeature', 'initSeries', 'changeSeries']) {
+  for (const name of ['reserveRun', 'deleteRun', 'initSeries', 'changeSeries']) {
     const write = api[name].bind(api);
     api[name] = async (...args) => {
       try { return await write(...args); }
@@ -325,23 +338,12 @@ export function withReadCache(api, ttl = 20_000) {
     api.listNotes.patch(all => ({ ...all, [runId]: next }));
     return next;
   };
-  // A finished run never gains frames, so its counts and device status are read once per page load.
-  const counts = new Map(), statuses = new Map();
-  const count = api.countRun.bind(api), status = api.runStatus.bind(api);
-  api.countRun = async (id, settled = false) => {
-    if (settled && counts.has(id)) return counts.get(id);
-    const found = await count(id);
-    if (settled) counts.set(id, found);
-    return found;
+  // A run summary only adds fields, so the cached run list is patched the same way.
+  const saveRunSummary = api.saveRunSummary.bind(api);
+  api.saveRunSummary = async (id, summary) => {
+    await saveRunSummary(id, summary);
+    api.listRuns.patch(all => all.map(run => run.id === id ? { ...run, summary: { ...run.summary, ...summary } } : run));
   };
-  api.runStatus = async run => {
-    if (statuses.has(run.id)) return statuses.get(run.id);
-    const found = await status(run);
-    if (found) statuses.set(run.id, found);
-    return found;
-  };
-  const remove = api.deleteRun;
-  api.deleteRun = async id => { try { return await remove(id); } finally { counts.delete(id); statuses.delete(id); } };
   return api;
 }
 
@@ -438,9 +440,20 @@ export function firebaseReadings({ auth, db }, uid) {
     return inFlight.get(item.id);
   }
   const pending = outbox(uid, writeReading);
+  // Sampling length of runs reserved in this tab, so purge frames start where sampling ends.
+  const runTiming = new Map();
+  const framer = createFramer({ emit: (frame, settles) => storeFrame(frame, settles), timing: id => runTiming.get(id) });
+  addEventListener('pagehide', () => framer.flushAll()); // Best effort: a frame still open when the tab closes.
+  const acquisition = firestoreAcquisition(db, uid);
+  const reserve = acquisition.reserveRun;
+  acquisition.reserveRun = async (runId, draft) => {
+    const run = await reserve(runId, draft);
+    runTiming.set(runId, run);
+    return run;
+  };
 
   return {
-    acquisition: firestoreAcquisition(db, uid, () => auth.currentUser.getIdToken()),
+    acquisition,
     outbox: pending,
     async getSettings() {
       const snap = await withDeadline(getDocFromServer(settingsRef), 8000);
@@ -449,17 +462,16 @@ export function firebaseReadings({ auth, db }, uid) {
     async saveSettings(settings) {
       await withDeadline(setDoc(settingsRef, { ...cleanSettings(settings), updatedAt: serverTimestamp() }), 8000);
     },
+    // The window ends at the newest reading, so one document is read first to listen only to that range.
     watch(hours, receive, fail) {
-      const count = maxRows[hours] ?? 5000;
+      const count = maxRows[hours] ?? 3000;
       const store = globalThis.sessionStorage;
       // Rows read earlier in this tab are reused, so a reload asks only for readings from the newest one on.
       const kept = readKept(store, uid, hours);
-      const since = kept.at(-1)?.[1].time;
       const newest = orderBy('time', 'desc');
-      const source = since
-        ? query(readings, where('time', '>=', Timestamp.fromDate(new Date(since))), newest, limit(count))
-        : query(readings, newest, limit(count));
-      let confirmed = false, saveTimer = null;
+      const from = ms => query(readings, where('time', '>=', Timestamp.fromMillis(ms)), newest, limit(count));
+      let confirmed = false, closed = false, saveTimer = null;
+      let unwatch = () => {};
       const state = { uid, kept, fresh: [], latest: null, drop(runId) {
         const other = ([, row]) => row.runId !== runId;
         this.kept = this.kept.filter(other);
@@ -482,7 +494,7 @@ export function firebaseReadings({ auth, db }, uid) {
       watching.add(state);
       addEventListener('pagehide', flush);
       const initialTimeout = setTimeout(fail, 10_000);
-      const unwatch = onSnapshot(source, { includeMetadataChanges: true }, snap => {
+      const listen = source => onSnapshot(source, { includeMetadataChanges: true }, snap => {
         if (snap.metadata.fromCache) {
           if (confirmed) fail();
           return;
@@ -495,27 +507,44 @@ export function firebaseReadings({ auth, db }, uid) {
         clearTimeout(initialTimeout);
         fail();
       });
-      return () => { clearTimeout(initialTimeout); removeEventListener('pagehide', flush); watching.delete(state); flush(); unwatch(); };
+      // Nothing kept: read the newest reading first, so the listener covers only the chosen range.
+      if (kept.length) unwatch = listen(from(Date.parse(kept.at(-1)[1].time)));
+      else getDocsFromServer(query(readings, newest, limit(1))).then(latest => {
+        if (closed) return;
+        unwatch = listen(latest.empty ? query(readings, newest, limit(count))
+          : from(latest.docs[0].get('time').toMillis() - Number(hours) * 3_600_000));
+      }, () => { clearTimeout(initialTimeout); fail(); });
+      return () => { closed = true; clearTimeout(initialTimeout); removeEventListener('pagehide', flush); watching.delete(state); flush(); unwatch(); };
     },
-    // Only queued writes call settle, after confirmation or permanent rejection.
-    async save({ time, device, unit, status, values, serial, sample, runId }, settle) {
+    // Every second is buffered and settled when its 10 s frame is confirmed or permanently rejected.
+    async save(reading, settle) {
       if (auth.currentUser?.uid !== uid) throw Error('Akun sudah berubah');
-      const payload = { time, device, unit, status, ...values, ...serial,
-        sampleId: sample?.id ?? null, breadType: sample?.breadType ?? null, storageDays: sample?.storageDays ?? null };
-      if (runId) payload.runId = runId;
-      const item = { id: runId ? `${runId}_${serial.elapsed}` : doc(readings).id, payload };
-      if (navigator.onLine && !pending.hasWaiting()) {
-        const watch = new AbortController();
-        const offline = new Promise((_, reject) => addEventListener('offline', () => reject(Error('Offline')), { signal: watch.signal }));
-        try {
-          await withDeadline(Promise.race([writeReading(item), offline]), 4000);
-          return 'saved';
-        } catch (error) {
-          if (error.code === 'permission-denied') throw error;
-        } finally { watch.abort(); }
-      }
-      pending.add(item, settle);
+      framer.push(reading, settle);
       return 'queued';
     },
   };
+
+  // One document per frame: the median of each channel, the board's last status, and how many seconds it holds.
+  function storeFrame({ time, device, unit, status, values, serial, sample, runId, span }, settles) {
+    const payload = { time, device, unit, status, ...values, ...serial, span,
+      sampleId: sample?.id ?? null, breadType: sample?.breadType ?? null, storageDays: sample?.storageDays ?? null };
+    if (runId) payload.runId = runId;
+    const item = { id: runId ? `${runId}_${serial.elapsed}` : doc(readings).id, payload };
+    void sendFrame(item, saved => { for (const settle of settles) settle?.(saved); });
+  }
+
+  async function sendFrame(item, settleAll) {
+    if (navigator.onLine && !pending.hasWaiting()) {
+      const watch = new AbortController();
+      const offline = new Promise((_, reject) => addEventListener('offline', () => reject(Error('Offline')), { signal: watch.signal }));
+      try {
+        await withDeadline(Promise.race([writeReading(item), offline]), 4000);
+        settleAll(true);
+        return;
+      } catch (error) {
+        if (error.code === 'permission-denied') { settleAll(false); return; }
+      } finally { watch.abort(); }
+    }
+    pending.add(item, settleAll);
+  }
 }
