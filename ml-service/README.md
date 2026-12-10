@@ -32,9 +32,12 @@ npm run dev:local   # terminal 3
 
 Tests: `uv run --no-project --with-requirements requirements.txt --with pytest --with httpx pytest` inside `ml-service/`.
 
-## Deploy free on Render (used)
+## Hosting status
 
-Hugging Face now requires a PRO subscription for Docker Spaces on cpu-basic, so the free host is Render.
+Not hosted. Without `VITE_ML_URL` the site runs the same models in the browser, so nothing here is required.
+Hugging Face needs PRO for Docker Spaces, and Render asks for a credit card to verify, even on the free plan.
+
+## Deploy on Render (free plan, card needed to verify)
 
 1. Push this repository to GitHub (it is public, so Render needs no GitHub permission).
 2. In Render: New > Blueprint, pick the repository. It reads [`render.yaml`](../render.yaml) at the root (free plan, Singapore).

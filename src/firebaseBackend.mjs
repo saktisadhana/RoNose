@@ -3,7 +3,8 @@ import { connectAuthEmulator, getAuth } from 'firebase/auth';
 import { Timestamp, addDoc, collection, connectFirestoreEmulator, deleteDoc, doc, documentId, getCountFromServer, getDocFromServer, getDocsFromServer, getFirestore, limit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, where, writeBatch } from 'firebase/firestore';
 import { readingWindow } from './dataFormat.mjs';
 import { maxSeriesNumber, planReservation } from './acquisition.mjs';
-import { mlRequest } from './mlClient.mjs';
+import { mlRequest, mlUrl } from './mlClient.mjs';
+import { localTrain } from './localModels.mjs';
 import { cleanSettings } from './settings.mjs';
 import { cleanNote, cleanQueue } from './workbench.mjs';
 
@@ -276,7 +277,7 @@ export function firestoreAcquisition(db, uid, idToken = async () => { throw Erro
       await withDeadline(setDoc(doc(features, runId), { features: values, firmwareStatus, createdAt: serverTimestamp() }), 8000);
     },
     // Training and prediction run in the ML service (Hugging Face Space); it receives only these numbers.
-    mlTrain: body => mlRequest('/v1/train', { body, token: idToken, timeout: 90_000 }),
+    mlTrain: mlUrl ? body => mlRequest('/v1/train', { body, token: idToken, timeout: 90_000 }) : localTrain,
     mlPredict: values => mlRequest('/v1/predict', { body: { features: values }, token: idToken, timeout: 20_000 }),
   };
   return withReadCache(api);

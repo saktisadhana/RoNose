@@ -12,6 +12,8 @@ import { downloadReadings } from './dataFormat.mjs';
 import { useReadings } from './useReadings.js';
 import { useMotion, useSettings } from './useSettings.js';
 import { useDayZeroModel } from './useDayZeroModel.js';
+import { localPredict } from './localModels.mjs';
+import { mlUrl } from './mlClient.mjs';
 import ModelView, { ModelPill, modelState } from './ModelView.jsx';
 
 const SignalPanel = lazy(() => import('./SignalPanel.jsx'));
@@ -66,6 +68,9 @@ export default function App({ cloud, account }) {
     saveLabel: async (runId, label) => { const next = await base.saveLabel(runId, label); rememberNote(runId, next); schedule(); return next; },
     deleteRun: async id => { await base.deleteRun(id); forgetNote(id); schedule(); },
   }, [base, schedule, rememberNote, forgetNote]);
+  // With no ML service configured, the stored models answer here in the browser.
+  const predict = useMemo(() => mlUrl && acquisition ? acquisition.mlPredict
+    : values => localPredict(values, dayZero.model, dayZero.supervised), [acquisition, dayZero.model, dayZero.supervised]);
   const { settings, save: saveSettings, status: settingsStatus } = useSettings(cloud);
   const motion = useMotion(settings.motion);
   const [workView, setWorkView] = useState(() => viewFromHash(location.hash, acquisition));
@@ -173,7 +178,7 @@ export default function App({ cloud, account }) {
             <StatusCard source={source} phase={phase} rows={rows} reload={reload} model={dayZero.model}
               supervised={dayZero.supervised} notes={dayZero.notes}
               onSaveLabel={acquisition ? acquisition.saveLabel : null}
-              predict={acquisition ? acquisition.mlPredict : null} resync={acquisition ? () => dayZero.train('resync') : null} />
+              predict={predict} resync={acquisition ? () => dayZero.train('resync') : null} />
             {deviceLive ? <PhaseCard device={device} /> : <CursorCard points={signal?.count ? signal.points : null} index={index} onSelect={select} />}
             <SourceCard source={source} onSource={setSource} count={phase === 'ready' ? rows.length : null} hours={hours} cloud={Boolean(cloud)} device={device} />
           </div>

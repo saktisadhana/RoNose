@@ -34,7 +34,7 @@ function profile(vectors) {
   return { center, scale };
 }
 
-const distance = (vector, { center, scale }) => Math.hypot(...vector.map((value, i) => (value - center[i]) / scale[i])) / Math.sqrt(channels.length);
+export const distance = (vector, { center, scale }) => Math.hypot(...vector.map((value, i) => (value - center[i]) / scale[i])) / Math.sqrt(channels.length);
 
 // The training vector of one run, or null when its first 60 sampling seconds are not usable.
 export function runFeatures(rows) {
@@ -57,6 +57,10 @@ export function fitReferenceModel(runs) {
   }
   const vectors = runs.map((rows, i) => features(rows, anchors[i]));
   if (vectors.some(vector => vector === null)) throw Error('Each reference run needs sampling seconds 0–59 with all six channels.');
+  return fitVectors(vectors);
+}
+
+export function fitVectors(vectors) {
   const heldOutScores = vectors.map((vector, i) => distance(vector, profile(vectors.filter((_, index) => index !== i))));
   return {
     model: { version: 'day-zero-v1', sampleCount: vectors.length, ...profile(vectors), cutoff: Math.max(1, ...heldOutScores) },
