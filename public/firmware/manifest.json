@@ -2,7 +2,7 @@
   "name": "RoNose USB",
   "version": 5,
   "chip": "ESP32-C3",
-  "builtAt": "2026-12-09T15:45:10.528Z",
+  "builtAt": "2026-12-10T02:23:01.152Z",
   "flashMode": "dio",
   "flashFreq": "80m",
   "flashSize": "4MB",
@@ -28,8 +28,8 @@
     {
       "file": "roonose-usb-v5.bin",
       "address": 65536,
-      "size": 1005248,
-      "sha256": "d0a5a9c0855e7c0a21739f22e9cf7b577336fbb93b995a42bdee74204961e564"
+      "size": 1005312,
+      "sha256": "29d8bc6b1abe9b11033b8b02d20545a949ead9c4564ee11750b4db3dad683ee3"
     }
   ]
 }

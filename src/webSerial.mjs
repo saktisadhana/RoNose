@@ -1,6 +1,6 @@
 import { legacyUsbMaxCondition, usbConditions } from './sampleMeta.mjs';
 
-export const currentFwBuild = 'v5-ratiopattern-2';
+export const currentFwBuild = 'v5-moldscore-1';
 const channelKeys = ['mq2', 'mq3', 'mq4', 'mq5', 'mq8', 'mq9'];
 const statuses = new Map([['SEGAR','Segar'], ['WASPADA','Waspada'], ['BERJAMUR','Berjamur']]);
 const phases = ['PEMANASAN', 'KALIBRASI', 'SIAP', 'SAMPLING', 'PURGE', 'GALAT_ADC'];
