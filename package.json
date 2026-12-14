@@ -1,7 +1,7 @@
 {
   "name": "ronose-dashboard",
-  "version": "1.6.0",
-  "release": "Tebakan ML di Lembar Sesi",
+  "version": "1.6.1",
+  "release": "Tebakan ML Tanpa Cek Jumlah",
   "private": true,
   "type": "module",
   "scripts": {

@@ -231,11 +231,15 @@ export default function SessionView({ backend, hidden, captureState, separator =
   // ML guess per finished plain-bread session on screen. A run's 60 s feature vector is read once, then kept on the run.
   const model = dayZero?.activeSupervised ?? null;
   const [vectors, setVectors] = useState({});
+  // The count check can fail (quota, offline) without affecting the guess, so only the run itself decides eligibility.
   const mlReady = run => Boolean(run.sampleId) && !explored(run) && isPlainBread(run.breadType) && (run.samplingSeconds ?? 60) >= 60
-    && isComplete(run) && captureState.id !== run.id;
+    && captureState.id !== run.id;
+  const young = run => Date.now() - Date.parse(run.time) < 20 * 60_000;
   const vectorOf = run => run.id in vectors ? vectors[run.id] : run.summary && 'vector' in run.summary ? run.summary.vector : undefined;
   const wanted = model && backend.runFeatures ? shown.filter(run => mlReady(run) && vectorOf(run) === undefined) : [];
   const wantedKey = wanted.map(run => run.id).join();
+  // Muat ulang sesi retries guesses that failed to load.
+  useEffect(() => setVectors(value => Object.fromEntries(Object.entries(value).filter(([, vector]) => vector !== 'error'))), [request]);
   useEffect(() => {
     if (hidden || !wantedKey) return;
     let ignore = false;
@@ -243,7 +247,7 @@ export default function SessionView({ backend, hidden, captureState, separator =
     async function worker() {
       while (queue.length && !ignore) {
         const run = queue.shift();
-        const vector = await backend.runFeatures(run).then(result => result.vector ?? null).catch(() => null);
+        const vector = await backend.runFeatures(run).then(result => result.vector ?? null).catch(() => 'error');
         if (!ignore) setVectors(value => ({ ...value, [run.id]: vector }));
       }
     }
@@ -256,10 +260,11 @@ export default function SessionView({ backend, hidden, captureState, separator =
     if (!run.sampleId) return <span className="rn-cell-note">–</span>;
     if (!model) return <span className="rn-cell-note">Belum aktif</span>;
     if (captureState.id === run.id) return <span className="rn-cell-note">Sedang direkam</span>;
-    if (!mlReady(run)) return <span className="rn-cell-note">{run.count === null ? 'Belum diperiksa' : !isComplete(run) && !explored(run) && isPlainBread(run.breadType) ? 'Menunggu 60 detik' : 'Tidak dinilai'}</span>;
+    if (!mlReady(run)) return <span className="rn-cell-note">Tidak dinilai</span>;
     const vector = vectorOf(run);
     if (vector === undefined) return <span className="rn-cell-note" role="status">Menghitung…</span>;
-    if (!vector) return <span className="rn-cell-note">Fitur tidak lengkap</span>;
+    if (vector === 'error') return <span className="rn-cell-note" data-tone="warn">Gagal dimuat · muat ulang sesi</span>;
+    if (!vector) return <span className="rn-cell-note">{young(run) ? 'Menunggu 60 detik' : 'Fitur tidak lengkap'}</span>;
     const { label } = predictVector(vector, model);
     return <><span className="rn-label-chip" data-label={label}>{label}</span>
       {note.label && note.label !== label && <span className="rn-cell-note" data-tone="warn">Beda dari pengamat</span>}</>;
