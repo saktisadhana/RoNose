@@ -11,11 +11,12 @@ const toneOf = Object.fromEntries(labelOptions.map(([name, tone]) => [name, tone
 // Below this many loaves an agreement count swings with every new loaf, so it is not an accuracy.
 export const minLoavesForTrust = 20;
 
-export function modelState({ status, pending, supervised }) {
+export function modelState({ status, pending, supervised, activeSupervised }) {
   if (status === 'loading') return { tone: 'quiet', text: 'Memeriksa model…' };
   if (status === 'training') return { tone: 'busy', text: 'Melatih…' };
   if (pending) return { tone: 'busy', text: 'Label berubah · melatih sebentar lagi' };
-  return supervised ? { tone: 'ok', text: 'Model aktif' } : { tone: 'quiet', text: 'Model belum aktif' };
+  if (supervised) return { tone: 'ok', text: 'Model aktif' };
+  return activeSupervised ? { tone: 'ok', text: 'Model bawaan aktif' } : { tone: 'quiet', text: 'Model belum aktif' };
 }
 
 function Step({ n, title, state, children }) {
@@ -38,7 +39,7 @@ function LastRun({ last }) {
 
 // The ML workflow on one page: what a label has to pass to be learned, how far each label is, and what the models know.
 export default function ModelView({ dayZero }) {
-  const { stored, bundled, supervised, progress, coverage, status, last, train, runs, notes } = dayZero;
+  const { stored, bundled, supervised, bundledSupervised, progress, coverage, status, last, train, runs, notes } = dayZero;
   const counts = progress?.counts ?? {};
   const labelled = runs.filter(run => run.sampleId && notes[run.id]?.label && !notes[run.id].invalid).length;
   const eligible = classOrder.reduce((sum, name) => sum + (counts[name]?.runs ?? 0), 0);
@@ -86,8 +87,8 @@ export default function ModelView({ dayZero }) {
           <p className="rn-note">Butuh minimal 2 label yang masing-masing punya {minSamplesPerClass} roti berbeda.</p>
         </Step>
         <Step n={4} title="Model aktif" state={stepState(3)}>
-          <p>{supervised ? <>Mengenal <b>{supervised.classes.join(', ')}</b></> : 'Belum'}</p>
-          <p className="rn-note">{supervised ? 'Tebakan muncul di kartu Status sampel.' : 'Akan aktif otomatis setelah langkah 3 terpenuhi.'}</p>
+          <p>{supervised ? <>Mengenal <b>{supervised.classes.join(', ')}</b></> : bundledSupervised ? <>Bawaan: <b>{bundledSupervised.classes.join(', ')}</b></> : 'Belum'}</p>
+          <p className="rn-note">{supervised ? 'Tebakan muncul di kartu Status sampel dan kolom Tebakan ML di tab Sesi.' : 'Model bawaan menebak sementara. Model akun ini aktif otomatis setelah langkah 3 terpenuhi.'}</p>
         </Step>
       </ol>
       <LastRun last={last} />
@@ -97,6 +98,13 @@ export default function ModelView({ dayZero }) {
       <section className="rn-card rn-model-card" aria-labelledby="sup-title">
         <CardHead icon="sampel" id="sup-title" title="Penebak label" />
         <p className="rn-model-q">Menjawab: <b>label apa yang akan diberikan pengamat untuk sesi ini?</b></p>
+        {!supervised && bundledSupervised && <>
+          <dl className="rn-model-facts">
+            <div><dt>Model bawaan</dt><dd>Dari workbook lab: <span className="numeric">{bundledSupervised.coverage.Segar.samples}</span> roti Segar, <span className="numeric">{bundledSupervised.coverage.Berjamur.samples}</span> roti Berjamur</dd></div>
+            <div><dt>Mengenal</dt><dd>{bundledSupervised.classes.join(', ')}</dd></div>
+          </dl>
+          <Notice tone="warn">Eksperimental. Berjamur hanya diajarkan dari satu roti (J4) dan tidak ada contoh Waspada, jadi roti itu tidak bisa disembunyikan untuk menguji. Pada lima sesi J4 sendiri, model menebak Berjamur untuk {bundledSupervised.check.moldCaught} sesi, jadi tebakan Segar belum berarti aman. Model ini diganti model akun ini setelah label pengamat cukup ({minSamplesPerClass} roti per label).</Notice>
+        </>}
         {supervised ? <>
           <dl className="rn-model-facts">
             <div><dt>Dilatih dari</dt><dd><span className="numeric">{supervised.runCount}</span> sesi · <span className="numeric">{supervised.sampleCount}</span> roti</dd></div>
@@ -108,7 +116,7 @@ export default function ModelView({ dayZero }) {
             <p>sesi cocok dengan label pengamat saat roti itu disembunyikan dari pelatihan. Klasifikasi firmware: <span className="numeric">{ev.firmwareCorrect}/{ev.total}</span>.</p>
           </div>}
           {supervised.sampleCount < minLoavesForTrust && <Notice tone="warn">Data masih sedikit ({supervised.sampleCount} roti). Angka cocok bisa berubah besar setiap roti baru, jadi belum bisa disebut akurasi. Kumpulkan minimal {minLoavesForTrust} roti.</Notice>}
-        </> : <p className="rn-note">Belum aktif. Ikuti langkah 3 di atas.</p>}
+        </> : !bundledSupervised && <p className="rn-note">Belum aktif. Ikuti langkah 3 di atas.</p>}
       </section>
 
       <section className="rn-card rn-model-card" aria-labelledby="dz-title">

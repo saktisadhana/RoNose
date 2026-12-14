@@ -86,3 +86,18 @@ test('trains logistic classifier across longitudinal loaves and evaluates leave-
   assert.deepEqual(predictSupervised(freshProbe[20], freshProbe.slice(0, 21), trained.model), { kind: 'waiting' });
 });
 
+
+test('the bundled guesser knows Segar and Berjamur from the lab workbook and is rebuilt by the script', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { predictVector } = await import('../src/supervisedModel.mjs');
+  const bundled = JSON.parse(readFileSync(new URL('../src/supervisedBundled.json', import.meta.url)));
+  assert.deepEqual(bundled.classes, ['Segar', 'Berjamur']);
+  assert.equal(bundled.coverage.Segar.samples, 70);
+  assert.equal(bundled.coverage.Berjamur.samples, 1);
+  assert.equal(bundled.check.freshFalseAlarm, 0);
+  // A day-0 style vector from the workbook stays Segar; the first J4 session is the one mold run it catches.
+  const vectors = JSON.parse(readFileSync(new URL('../scripts/bundled_supervised_vectors.json', import.meta.url)));
+  const j4 = vectors.find(run => run.sampleId === 'J4');
+  assert.equal(predictVector(j4.vector, bundled).label, 'Berjamur');
+  assert.equal(predictVector(vectors.find(run => run.sampleId === 'K2').vector, bundled).label, 'Segar');
+});

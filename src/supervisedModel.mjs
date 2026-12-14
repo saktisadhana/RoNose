@@ -56,7 +56,7 @@ function softmax(logits) {
   return exps.map(value => value / total);
 }
 
-function fitLogistic(examples, classes) {
+export function fitLogistic(examples, classes) {
   const count = examples.length;
   const mean = Array.from({ length: featureCount }, (_, j) =>
     examples.reduce((sum, item) => sum + item.vector[j], 0) / count);
@@ -97,7 +97,7 @@ function fitLogistic(examples, classes) {
   return { classes, mean, std, weights, bias };
 }
 
-function predictVector(vector, model) {
+export function predictVector(vector, model) {
   const z = vector.map((value, j) => (value - model.mean[j]) / model.std[j]);
   const logits = model.classes.map((_, c) => model.bias[c] + z.reduce((sum, value, j) => sum + model.weights[c * featureCount + j] * value, 0));
   const probs = softmax(logits);

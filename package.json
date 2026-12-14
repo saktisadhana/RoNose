@@ -1,7 +1,7 @@
 {
   "name": "ronose-dashboard",
-  "version": "1.5.2",
-  "release": "Perbaikan Masuk dengan Google",
+  "version": "1.6.0",
+  "release": "Tebakan ML di Lembar Sesi",
   "private": true,
   "type": "module",
   "scripts": {

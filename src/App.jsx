@@ -171,7 +171,7 @@ export default function App({ cloud, account }) {
           <p className="visually-hidden" role="status">{phase === 'loading' ? 'Memuat rekaman.' : phase === 'error' ? 'Rekaman gagal dimuat.' : source === 'demo' ? `${rows.length} rekaman simulasi dimuat.` : 'Tampilan perangkat.'}</p>
           <div className="rn-now">
             <StatusCard source={source} phase={phase} rows={rows} reload={reload} model={dayZero.model}
-              supervised={dayZero.supervised} notes={dayZero.notes}
+              supervised={dayZero.activeSupervised} notes={dayZero.notes}
               onSaveLabel={acquisition ? acquisition.saveLabel : null} />
             {deviceLive ? <PhaseCard device={device} /> : <CursorCard points={signal?.count ? signal.points : null} index={index} onSelect={select} />}
             <SourceCard source={source} onSource={setSource} count={phase === 'ready' ? rows.length : null} hours={hours} cloud={Boolean(cloud)} device={device} />

@@ -1,0 +1,5794 @@
+[
+{
+"runId": "16e2e2bf-31f0-4934-8330-4d1833dfa0e0",
+"sampleId": "K2",
+"condition": "Roti hari ke-0",
+"storageDays": 1.0,
+"time": "2026-12-08T10:51:06.241Z",
+"firmwareStatus": "Segar",
+"vector": [
+95.0,
+394.5,
+157.0,
+165.0,
+473.0,
+103.5
+]
+},
+{
+"runId": "1c38ecdd-5f9f-4fa3-8fed-c2a388a5ee53",
+"sampleId": "K2",
+"condition": "Roti hari ke-0",
+"storageDays": 1.0,
+"time": "2026-12-08T10:54:15.170Z",
+"firmwareStatus": "Segar",
+"vector": [
+52.5,
+336.5,
+133.0,
+141.0,
+376.0,
+287.0
+]
+},
+{
+"runId": "a076a34a-3572-4b1c-aa86-bb513eee0226",
+"sampleId": "K2",
+"condition": "Roti hari ke-0",
+"storageDays": 1.0,
+"time": "2026-12-08T10:57:24.861Z",
+"firmwareStatus": "Segar",
+"vector": [
+62.5,
+318.5,
+121.5,
+132.5,
+357.0,
+209.0
+]
+},
+{
+"runId": "063f098a-07a3-4c6c-a1d0-399a42579a53",
+"sampleId": "K2",
+"condition": "Roti hari ke-0",
+"storageDays": 1.0,
+"time": "2026-12-08T11:01:10.609Z",
+"firmwareStatus": "Segar",
+"vector": [
+75.5,
+340.0,
+119.0,
+136.5,
+367.5,
+139.0
+]
+},
+{
+"runId": "30dc4b27-58c1-4be2-a510-0102d5638a53",
+"sampleId": "K2",
+"condition": "Roti hari ke-0",
+"storageDays": 1.0,
+"time": "2026-12-08T11:04:15.667Z",
+"firmwareStatus": "Segar",
+"vector": [
+82.0,
+331.5,
+109.5,
+124.0,
+334.5,
+118.0
+]
+},
+{
+"runId": "a433ca90-cc85-4f9e-9010-43830a300a3b",
+"sampleId": "K3",
+"condition": "Roti hari ke-0",
+"storageDays": 1.0,
+"time": "2026-12-08T11:07:36.728Z",
+"firmwareStatus": "Segar",
+"vector": [
+-38.0,
+212.0,
+173.5,
+177.5,
+592.5,
+197.5
+]
+},
+{
+"runId": "20614803-2bd7-4c74-ab51-cbcca011b870",
+"sampleId": "K3",
+"condition": "Roti hari ke-0",
+"storageDays": 1.0,
+"time": "2026-12-08T11:10:45.212Z",
+"firmwareStatus": "Segar",
+"vector": [
+-44.0,
+207.0,
+131.5,
+135.5,
+435.5,
+156.5
+]
+},
+{
+"runId": "fd310459-6df0-4ea7-b368-00890da4bffd",
+"sampleId": "K3",
+"condition": "Roti hari ke-0",
+"storageDays": 1.0,
+"time": "2026-12-08T11:13:51.792Z",
+"firmwareStatus": "Segar",
+"vector": [
+-15.5,
+259.0,
+128.5,
+141.0,
+410.0,
+157.5
+]
+},
+{
+"runId": "ecec5f67-e604-4a3c-8c75-2712421d5856",
+"sampleId": "K3",
+"condition": "Roti hari ke-0",
+"storageDays": 1.0,
+"time": "2026-12-08T11:16:59.873Z",
+"firmwareStatus": "Segar",
+"vector": [
+-0.5,
+287.0,
+127.0,
+146.5,
+396.5,
+158.0
+]
+},
+{
+"runId": "0e50941a-78fa-47db-b400-72a9452c5a81",
+"sampleId": "K3",
+"condition": "Roti hari ke-0",
+"storageDays": 1.0,
+"time": "2026-12-08T11:20:09.288Z",
+"firmwareStatus": "Segar",
+"vector": [
+25.5,
+308.5,
+123.0,
+145.0,
+387.5,
+164.5
+]
+},
+{
+"runId": "df34eb47-9002-46f3-87ea-e90005d51a82",
+"sampleId": "K4",
+"condition": "Roti hari ke-0",
+"storageDays": 1.0,
+"time": "2026-12-08T11:25:44.266Z",
+"firmwareStatus": "Segar",
+"vector": [
+25.5,
+308.0,
+486.0,
+499.0,
+989.0,
+339.5
+]
+},
+{
+"runId": "2db9af42-e247-4122-880b-ffc50db5f754",
+"sampleId": "K4",
+"condition": "Roti hari ke-0",
+"storageDays": 1.0,
+"time": "2026-12-08T11:28:54.063Z",
+"firmwareStatus": "Segar",
+"vector": [
+-32.5,
+122.5,
+216.5,
+226.5,
+514.5,
+325.0
+]
+},
+{
+"runId": "56097678-7f32-497f-b6dd-ed7a5258e8f3",
+"sampleId": "K4",
+"condition": "Roti hari ke-0",
+"storageDays": 1.0,
+"time": "2026-12-08T11:31:59.446Z",
+"firmwareStatus": "Segar",
+"vector": [
+-31.0,
+191.5,
+232.5,
+251.5,
+531.5,
+153.5
+]
+},
+{
+"runId": "ebc9c477-1bb6-4034-8cd1-f67277a9f970",
+"sampleId": "K4",
+"condition": "Roti hari ke-0",
+"storageDays": 1.0,
+"time": "2026-12-08T11:35:04.323Z",
+"firmwareStatus": "Segar",
+"vector": [
+-35.5,
+222.0,
+237.5,
+266.0,
+505.5,
+138.5
+]
+},
+{
+"runId": "53d78def-2f25-4774-9cfd-3c096b5298db",
+"sampleId": "K4",
+"condition": "Roti hari ke-0",
+"storageDays": 1.0,
+"time": "2026-12-08T11:38:16.405Z",
+"firmwareStatus": "Segar",
+"vector": [
+-34.5,
+242.0,
+228.0,
+250.5,
+517.0,
+196.5
+]
+},
+{
+"runId": "2fa4fb51-517b-42d5-8de9-888adbc5b255",
+"sampleId": "K5",
+"condition": "Roti hari ke-0",
+"storageDays": 1.0,
+"time": "2026-12-08T11:41:41.738Z",
+"firmwareStatus": "Segar",
+"vector": [
+47.0,
+222.5,
+685.5,
+629.5,
+824.5,
+453.0
+]
+},
+{
+"runId": "ec4c8a92-586e-4634-bb4a-88e126e0ff74",
+"sampleId": "K5",
+"condition": "Roti hari ke-0",
+"storageDays": 1.0,
+"time": "2026-12-08T11:44:50.213Z",
+"firmwareStatus": "Segar",
+"vector": [
+-22.5,
+104.5,
+365.5,
+339.0,
+531.5,
+87.0
+]
+},
+{
+"runId": "f472c1a4-4f85-483f-a6d4-29cb8744ab23",
+"sampleId": "K5",
+"condition": "Roti hari ke-0",
+"storageDays": 1.0,
+"time": "2026-12-08T11:51:28.184Z",
+"firmwareStatus": "Segar",
+"vector": [
+-20.0,
+202.0,
+264.5,
+322.5,
+568.0,
+42.5
+]
+},
+{
+"runId": "f8a688b6-74bf-4269-b1b2-493bf860e9b9",
+"sampleId": "K5",
+"condition": "Roti hari ke-0",
+"storageDays": 1.0,
+"time": "2026-12-08T11:54:36.507Z",
+"firmwareStatus": "Segar",
+"vector": [
+-17.0,
+236.5,
+251.5,
+313.0,
+559.5,
+93.0
+]
+},
+{
+"runId": "b9d4ae36-0b46-4c34-bcc2-6f3546211081",
+"sampleId": "K5",
+"condition": "Roti hari ke-0",
+"storageDays": 1.0,
+"time": "2026-12-08T11:57:35.455Z",
+"firmwareStatus": "Segar",
+"vector": [
+-10.0,
+252.0,
+247.0,
+305.0,
+542.5,
+80.0
+]
+},
+{
+"runId": "3d045802-74c8-4bcc-865d-d2ee719023bc",
+"sampleId": "K6",
+"condition": "Roti hari ke-0",
+"storageDays": 1.0,
+"time": "2026-12-08T12:00:52.808Z",
+"firmwareStatus": "Segar",
+"vector": [
+7.5,
+171.5,
+633.5,
+632.5,
+718.0,
+47.5
+]
+},
+{
+"runId": "27601591-cae9-4b3e-8edc-f0025871252d",
+"sampleId": "K6",
+"condition": "Roti hari ke-0",
+"storageDays": 1.0,
+"time": "2026-12-08T12:03:57.872Z",
+"firmwareStatus": "Segar",
+"vector": [
+5.5,
+193.0,
+535.0,
+478.5,
+561.0,
+268.0
+]
+},
+{
+"runId": "273a7bfd-cdf8-4615-9829-8cd7dfd473b5",
+"sampleId": "K6",
+"condition": "Roti hari ke-0",
+"storageDays": 1.0,
+"time": "2026-12-08T12:07:06.999Z",
+"firmwareStatus": "Segar",
+"vector": [
+10.5,
+240.5,
+469.5,
+475.5,
+567.0,
+195.5
+]
+},
+{
+"runId": "e8ce8c87-357a-419f-ba5d-7296e4adbe4b",
+"sampleId": "K6",
+"condition": "Roti hari ke-0",
+"storageDays": 1.0,
+"time": "2026-12-08T12:10:11.231Z",
+"firmwareStatus": "Segar",
+"vector": [
+15.5,
+275.0,
+476.0,
+472.0,
+576.5,
+100.0
+]
+},
+{
+"runId": "c7384af9-8c18-41e5-83fa-4ddc058879d5",
+"sampleId": "K6",
+"condition": "Roti hari ke-0",
+"storageDays": 1.0,
+"time": "2026-12-08T12:13:15.602Z",
+"firmwareStatus": "Segar",
+"vector": [
+19.5,
+298.0,
+434.0,
+459.0,
+574.0,
+98.0
+]
+},
+{
+"runId": "5f287a01-dcc4-49dc-b533-2df2a2bd13ff",
+"sampleId": "K12",
+"condition": "Roti hari ke-1",
+"storageDays": 2.0,
+"time": "2026-12-09T15:10:21.666Z",
+"firmwareStatus": "Segar",
+"vector": [
+353.0,
+477.0,
+96.0,
+99.0,
+419.0,
+252.0
+]
+},
+{
+"runId": "a70a6fe2-2077-4fdd-8032-61e7d27a1cb0",
+"sampleId": "K12",
+"condition": "Roti hari ke-1",
+"storageDays": 2.0,
+"time": "2026-12-09T15:13:47.308Z",
+"firmwareStatus": "Segar",
+"vector": [
+206.0,
+359.0,
+72.0,
+81.0,
+291.0,
+215.0
+]
+},
+{
+"runId": "c6e70bb4-f20e-4fb2-8593-d1c66b7cc78d",
+"sampleId": "K12",
+"condition": "Roti hari ke-1",
+"storageDays": 2.0,
+"time": "2026-12-09T15:16:55.889Z",
+"firmwareStatus": "Segar",
+"vector": [
+202.0,
+335.0,
+69.0,
+77.0,
+259.0,
+202.0
+]
+},
+{
+"runId": "15b75ba5-614c-493a-8d2a-d50d9ee24418",
+"sampleId": "K12",
+"condition": "Roti hari ke-1",
+"storageDays": 2.0,
+"time": "2026-12-09T15:20:03.938Z",
+"firmwareStatus": "Segar",
+"vector": [
+223.0,
+360.0,
+79.0,
+88.0,
+273.0,
+216.0
+]
+},
+{
+"runId": "d42f9a4f-6b0b-4281-a884-5bbba0582401",
+"sampleId": "K12",
+"condition": "Roti hari ke-1",
+"storageDays": 2.0,
+"time": "2026-12-09T15:27:39.383Z",
+"firmwareStatus": "Segar",
+"vector": [
+281.0,
+409.0,
+84.0,
+93.0,
+353.0,
+354.0
+]
+},
+{
+"runId": "13e5048f-d8ac-4c78-b391-5e2c307f3678",
+"sampleId": "K14",
+"condition": "Roti hari ke-1",
+"storageDays": 2.0,
+"time": "2026-12-09T15:53:02.046Z",
+"firmwareStatus": "Segar",
+"vector": [
+206.0,
+419.0,
+109.0,
+97.0,
+404.0,
+198.0
+]
+},
+{
+"runId": "a1b81c29-d44b-4dd7-9cfa-7bd3e352712f",
+"sampleId": "K14",
+"condition": "Roti hari ke-1",
+"storageDays": 2.0,
+"time": "2026-12-09T15:56:10.625Z",
+"firmwareStatus": "Segar",
+"vector": [
+192.0,
+342.0,
+69.0,
+67.0,
+314.0,
+211.0
+]
+},
+{
+"runId": "5ef5e725-2432-4005-b40b-bbd9cf2fd99b",
+"sampleId": "K14",
+"condition": "Roti hari ke-1",
+"storageDays": 2.0,
+"time": "2026-12-09T15:59:24.887Z",
+"firmwareStatus": "Segar",
+"vector": [
+170.0,
+297.0,
+52.0,
+54.0,
+240.0,
+163.0
+]
+},
+{
+"runId": "3e69a254-3104-4704-a3c4-919b69a98cf6",
+"sampleId": "K14",
+"condition": "Roti hari ke-1",
+"storageDays": 2.0,
+"time": "2026-12-09T16:02:32.452Z",
+"firmwareStatus": "Segar",
+"vector": [
+178.0,
+294.0,
+46.0,
+52.0,
+230.0,
+165.0
+]
+},
+{
+"runId": "89f835d9-6afe-424b-a3d3-13c6981c39f6",
+"sampleId": "K14",
+"condition": "Roti hari ke-1",
+"storageDays": 2.0,
+"time": "2026-12-09T16:05:56.704Z",
+"firmwareStatus": "Segar",
+"vector": [
+207.0,
+307.0,
+53.0,
+57.0,
+233.0,
+173.0
+]
+},
+{
+"runId": "6442b873-817b-4269-9bd6-baa9e2d9410a",
+"sampleId": "K15",
+"condition": "Roti hari ke-1",
+"storageDays": 2.0,
+"time": "2026-12-09T16:09:32.898Z",
+"firmwareStatus": "Segar",
+"vector": [
+121.0,
+528.0,
+192.0,
+179.0,
+627.0,
+225.0
+]
+},
+{
+"runId": "ea543631-4234-498c-b197-82701320cf8b",
+"sampleId": "K15",
+"condition": "Roti hari ke-1",
+"storageDays": 2.0,
+"time": "2026-12-09T16:12:36.837Z",
+"firmwareStatus": "Segar",
+"vector": [
+74.0,
+350.0,
+87.0,
+102.0,
+502.0,
+280.0
+]
+},
+{
+"runId": "a9e77c99-0c76-4e69-8b8f-675d2e623c08",
+"sampleId": "K15",
+"condition": "Roti hari ke-1",
+"storageDays": 2.0,
+"time": "2026-12-09T16:19:29.145Z",
+"firmwareStatus": "Segar",
+"vector": [
+66.0,
+395.0,
+117.0,
+116.0,
+413.0,
+196.0
+]
+},
+{
+"runId": "fb13e078-01c5-488b-888e-a322d92fbffc",
+"sampleId": "K15",
+"condition": "Roti hari ke-1",
+"storageDays": 2.0,
+"time": "2026-12-09T16:22:27.676Z",
+"firmwareStatus": "Segar",
+"vector": [
+65.0,
+349.0,
+96.0,
+99.0,
+333.0,
+168.0
+]
+},
+{
+"runId": "0dd077ac-7264-4cad-bf6d-428bc3085bf4",
+"sampleId": "K15",
+"condition": "Roti hari ke-1",
+"storageDays": 2.0,
+"time": "2026-12-09T16:25:35.644Z",
+"firmwareStatus": "Segar",
+"vector": [
+62.0,
+369.0,
+99.0,
+100.0,
+327.0,
+166.0
+]
+},
+{
+"runId": "eecdbe7f-9d82-4132-892a-8074fb569da4",
+"sampleId": "K16",
+"condition": "Roti hari ke-1",
+"storageDays": 2.0,
+"time": "2026-12-09T16:30:30.571Z",
+"firmwareStatus": "Segar",
+"vector": [
+45.0,
+475.0,
+227.0,
+238.0,
+698.0,
+211.0
+]
+},
+{
+"runId": "3610c6df-8e32-409d-a89f-c5b6903a14be",
+"sampleId": "K16",
+"condition": "Roti hari ke-1",
+"storageDays": 2.0,
+"time": "2026-12-09T16:33:44.633Z",
+"firmwareStatus": "Segar",
+"vector": [
+32.0,
+404.0,
+174.0,
+191.0,
+501.0,
+183.0
+]
+},
+{
+"runId": "4dae4009-1e22-499f-a46d-d40514ffba8b",
+"sampleId": "K16",
+"condition": "Roti hari ke-1",
+"storageDays": 2.0,
+"time": "2026-12-09T16:36:49.963Z",
+"firmwareStatus": "Segar",
+"vector": [
+54.0,
+450.0,
+172.0,
+187.0,
+462.0,
+189.0
+]
+},
+{
+"runId": "8c9815e0-287c-4601-9c0f-d1c109825875",
+"sampleId": "K16",
+"condition": "Roti hari ke-1",
+"storageDays": 2.0,
+"time": "2026-12-09T16:39:54.819Z",
+"firmwareStatus": "Segar",
+"vector": [
+89.0,
+466.0,
+165.0,
+182.0,
+444.0,
+199.0
+]
+},
+{
+"runId": "a44b9a12-d10c-4766-956e-bced9050cd98",
+"sampleId": "K16",
+"condition": "Roti hari ke-1",
+"storageDays": 2.0,
+"time": "2026-12-09T16:42:58.966Z",
+"firmwareStatus": "Segar",
+"vector": [
+37.0,
+476.0,
+150.0,
+176.0,
+373.0,
+147.0
+]
+},
+{
+"runId": "fd0fe440-26b9-434b-bbdd-9661866dcfd9",
+"sampleId": "K17",
+"condition": "Roti hari ke-1",
+"storageDays": 2.0,
+"time": "2026-12-09T16:47:26.583Z",
+"firmwareStatus": "Segar",
+"vector": [
+79.0,
+493.0,
+236.0,
+282.0,
+640.0,
+247.0
+]
+},
+{
+"runId": "cabc0fc9-dab7-415e-8f7a-6b2fc6170412",
+"sampleId": "K17",
+"condition": "Roti hari ke-1",
+"storageDays": 2.0,
+"time": "2026-12-09T16:50:33.850Z",
+"firmwareStatus": "Segar",
+"vector": [
+2.0,
+282.0,
+102.0,
+124.0,
+449.0,
+231.0
+]
+},
+{
+"runId": "054fe33a-34bd-4bbc-8316-9f39bb1b2f47",
+"sampleId": "K17",
+"condition": "Roti hari ke-1",
+"storageDays": 2.0,
+"time": "2026-12-09T16:53:42.952Z",
+"firmwareStatus": "Segar",
+"vector": [
+44.0,
+399.0,
+154.0,
+185.0,
+445.0,
+190.0
+]
+},
+{
+"runId": "a8c29563-cf51-4c3e-9ab8-5d60fc43e5d7",
+"sampleId": "K17",
+"condition": "Roti hari ke-1",
+"storageDays": 2.0,
+"time": "2026-12-09T16:56:48.356Z",
+"firmwareStatus": "Segar",
+"vector": [
+49.0,
+417.0,
+160.0,
+193.0,
+437.0,
+181.0
+]
+},
+{
+"runId": "04f7be6a-4765-49da-8039-aa60449c6e52",
+"sampleId": "K17",
+"condition": "Roti hari ke-1",
+"storageDays": 2.0,
+"time": "2026-12-09T16:59:54.087Z",
+"firmwareStatus": "Segar",
+"vector": [
+61.0,
+434.0,
+168.0,
+200.0,
+438.0,
+192.0
+]
+},
+{
+"runId": "2d5c6ea0-4da6-40d2-b270-a9fe4fad6104",
+"sampleId": "K18",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T02:00:38.716Z",
+"firmwareStatus": "Segar",
+"vector": [
+238.0,
+158.0,
+-19.0,
+-22.0,
+192.0,
+118.0
+]
+},
+{
+"runId": "2d55870f-2853-4c3a-82d0-b4c1bf855dee",
+"sampleId": "K18",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T02:02:17.803Z",
+"firmwareStatus": "Segar",
+"vector": [
+22.0,
+76.0,
+-15.0,
+-8.0,
+66.0,
+143.0
+]
+},
+{
+"runId": "d0c83b4e-f238-464b-b159-d9f090bb1f29",
+"sampleId": "K18",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T02:03:57.857Z",
+"firmwareStatus": "Segar",
+"vector": [
+46.0,
+97.0,
+-5.0,
+3.0,
+69.0,
+47.0
+]
+},
+{
+"runId": "d108aa67-c63d-4990-80a3-f0cca580abf9",
+"sampleId": "K18",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T02:05:36.952Z",
+"firmwareStatus": "Segar",
+"vector": [
+55.0,
+98.0,
+3.0,
+9.0,
+62.0,
+0.0
+]
+},
+{
+"runId": "28c127f3-230a-4fcb-a989-4b2152f19a68",
+"sampleId": "K18",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T02:07:24.211Z",
+"firmwareStatus": "Segar",
+"vector": [
+78.0,
+111.0,
+5.0,
+13.0,
+71.0,
+46.0
+]
+},
+{
+"runId": "9493ff6c-a2b4-4c38-816e-23c3bceb2e9e",
+"sampleId": "K19",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T02:09:44.544Z",
+"firmwareStatus": "Segar",
+"vector": [
+161.0,
+181.0,
+13.0,
+21.0,
+164.0,
+188.0
+]
+},
+{
+"runId": "12e3552c-41a5-43c8-96aa-fe9a885279df",
+"sampleId": "K19",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T02:11:51.230Z",
+"firmwareStatus": "Segar",
+"vector": [
+53.0,
+127.0,
+5.0,
+8.0,
+97.0,
+180.0
+]
+},
+{
+"runId": "5de80d45-4612-487e-a559-d967142e06df",
+"sampleId": "K19",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T02:14:08.166Z",
+"firmwareStatus": "Segar",
+"vector": [
+101.0,
+143.0,
+1.0,
+8.0,
+124.0,
+155.0
+]
+},
+{
+"runId": "3e949100-998e-427e-80da-de6a12e2256f",
+"sampleId": "K19",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T02:17:10.374Z",
+"firmwareStatus": "Segar",
+"vector": [
+127.0,
+149.0,
+-1.0,
+8.0,
+139.0,
+211.0
+]
+},
+{
+"runId": "c8d85aa1-9d44-4983-a29b-80662fae3f86",
+"sampleId": "K19",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T02:20:13.244Z",
+"firmwareStatus": "Segar",
+"vector": [
+142.0,
+162.0,
+2.0,
+13.0,
+149.0,
+99.0
+]
+},
+{
+"runId": "019c0594-4624-49f4-b3bc-d87f7b26e4c4",
+"sampleId": "K20",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T02:22:14.505Z",
+"firmwareStatus": "Segar",
+"vector": [
+125.0,
+252.0,
+42.0,
+47.0,
+258.0,
+12.0
+]
+},
+{
+"runId": "4f877361-3028-4ee7-a879-46e4a47d8563",
+"sampleId": "K20",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T02:24:08.144Z",
+"firmwareStatus": "Segar",
+"vector": [
+-2.0,
+147.0,
+18.0,
+22.0,
+141.0,
+172.0
+]
+},
+{
+"runId": "b0642bbe-a0d6-4901-97f0-c29b5b7e18b6",
+"sampleId": "K20",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T02:25:49.198Z",
+"firmwareStatus": "Segar",
+"vector": [
+27.0,
+156.0,
+25.0,
+28.0,
+118.0,
+109.0
+]
+},
+{
+"runId": "787ffcec-a79c-40fa-b423-81fd802880b5",
+"sampleId": "K20",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T02:27:25.634Z",
+"firmwareStatus": "Segar",
+"vector": [
+36.0,
+129.0,
+20.0,
+24.0,
+85.0,
+214.0
+]
+},
+{
+"runId": "06de341d-14de-40d9-9908-1a58bdbe7a6d",
+"sampleId": "K20",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T02:30:28.220Z",
+"firmwareStatus": "Segar",
+"vector": [
+140.0,
+211.0,
+28.0,
+35.0,
+173.0,
+202.0
+]
+},
+{
+"runId": "2d83033e-d568-4e6c-b8a2-02b606e7c2fa",
+"sampleId": "K21",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T04:18:48.335Z",
+"firmwareStatus": "Segar",
+"vector": [
+134.0,
+322.0,
+98.0,
+94.0,
+363.0,
+218.0
+]
+},
+{
+"runId": "c3592724-0891-4bff-88e5-4cbba4b9f74f",
+"sampleId": "K21",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T04:21:51.936Z",
+"firmwareStatus": "Segar",
+"vector": [
+70.0,
+263.0,
+55.0,
+59.0,
+297.0,
+87.0
+]
+},
+{
+"runId": "809f8d32-5c94-4e80-8c42-0706772006fa",
+"sampleId": "K21",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T04:26:49.386Z",
+"firmwareStatus": "Segar",
+"vector": [
+50.0,
+222.0,
+36.0,
+45.0,
+221.0,
+100.0
+]
+},
+{
+"runId": "107db1c4-e188-4bc8-beeb-083a2354b6c8",
+"sampleId": "K21",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T04:28:58.827Z",
+"firmwareStatus": "Segar",
+"vector": [
+65.0,
+215.0,
+34.0,
+45.0,
+200.0,
+125.0
+]
+},
+{
+"runId": "06045c0c-b3cf-44d8-b5f1-b0fa0a5f7321",
+"sampleId": "K21",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T04:31:27.175Z",
+"firmwareStatus": "Segar",
+"vector": [
+101.0,
+238.0,
+39.0,
+48.0,
+216.0,
+217.0
+]
+},
+{
+"runId": "c284fb4b-48c6-4ab1-b699-a287e018eb38",
+"sampleId": "K22",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T04:36:51.287Z",
+"firmwareStatus": "Segar",
+"vector": [
+71.0,
+295.0,
+107.0,
+114.0,
+341.0,
+155.0
+]
+},
+{
+"runId": "3a15800c-298f-42b5-9757-b0eff577e8e7",
+"sampleId": "K22",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T04:38:50.542Z",
+"firmwareStatus": "Segar",
+"vector": [
+65.0,
+274.0,
+90.0,
+99.0,
+244.0,
+91.0
+]
+},
+{
+"runId": "709a6aae-379e-4b14-a4bb-7df44e3772e4",
+"sampleId": "K22",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T04:40:38.693Z",
+"firmwareStatus": "Segar",
+"vector": [
+55.0,
+261.0,
+78.0,
+84.0,
+206.0,
+120.0
+]
+},
+{
+"runId": "4ff599c5-78f5-4127-a0ad-8a63abeebd93",
+"sampleId": "K22",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T04:42:20.942Z",
+"firmwareStatus": "Segar",
+"vector": [
+31.0,
+198.0,
+39.0,
+40.0,
+169.0,
+93.0
+]
+},
+{
+"runId": "65e6d901-7f33-4ace-9f5b-317f9dfa4359",
+"sampleId": "K22",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T04:58:35.597Z",
+"firmwareStatus": "Segar",
+"vector": [
+164.0,
+328.0,
+66.0,
+83.0,
+363.0,
+19.0
+]
+},
+{
+"runId": "8688849e-0fd2-403e-b32f-236b9ee89fcb",
+"sampleId": "K23",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T10:09:54.804Z",
+"firmwareStatus": "Segar",
+"vector": [
+456.0,
+463.0,
+91.0,
+87.0,
+368.0,
+165.0
+]
+},
+{
+"runId": "85c07fe8-50af-4bd8-822a-cf59bbee3e0b",
+"sampleId": "K23",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T10:12:26.437Z",
+"firmwareStatus": "Segar",
+"vector": [
+233.0,
+323.0,
+58.0,
+57.0,
+257.0,
+125.0
+]
+},
+{
+"runId": "270052ba-49d1-4bb6-a4ad-d4f93893a395",
+"sampleId": "K23",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T10:15:15.731Z",
+"firmwareStatus": "Segar",
+"vector": [
+226.0,
+316.0,
+61.0,
+62.0,
+219.0,
+102.0
+]
+},
+{
+"runId": "39f317e3-8d5a-4d78-8f27-5d5a36404685",
+"sampleId": "K23",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T10:17:53.334Z",
+"firmwareStatus": "Segar",
+"vector": [
+251.0,
+324.0,
+57.0,
+63.0,
+226.0,
+103.0
+]
+},
+{
+"runId": "20713ae7-95b6-4f6b-957b-ffa7d5f1be4b",
+"sampleId": "K23",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T10:20:18.684Z",
+"firmwareStatus": "Segar",
+"vector": [
+196.0,
+264.0,
+39.0,
+43.0,
+204.0,
+97.0
+]
+},
+{
+"runId": "46bf0209-e0a4-4642-a2cc-b208233c49fd",
+"sampleId": "K23",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T10:22:53.500Z",
+"firmwareStatus": "Segar",
+"vector": [
+213.0,
+262.0,
+41.0,
+48.0,
+188.0,
+90.0
+]
+},
+{
+"runId": "650d9ce2-b109-40be-abaa-43d1bf6976de",
+"sampleId": "K24",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T10:27:39.747Z",
+"firmwareStatus": "Segar",
+"vector": [
+374.0,
+442.0,
+87.0,
+83.0,
+303.0,
+214.0
+]
+},
+{
+"runId": "695b1db2-0a56-4854-be15-022a9a327f0f",
+"sampleId": "K24",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T10:30:47.647Z",
+"firmwareStatus": "Segar",
+"vector": [
+264.0,
+370.0,
+77.0,
+71.0,
+256.0,
+193.0
+]
+},
+{
+"runId": "9a8021db-3599-43c8-9f70-b2c3999d33be",
+"sampleId": "K24",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T10:34:10.591Z",
+"firmwareStatus": "Segar",
+"vector": [
+275.0,
+352.0,
+79.0,
+74.0,
+247.0,
+257.0
+]
+},
+{
+"runId": "73b6002f-d9d4-4d45-8b06-caab6c9eea22",
+"sampleId": "K24",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T10:37:14.069Z",
+"firmwareStatus": "Segar",
+"vector": [
+258.0,
+328.0,
+77.0,
+76.0,
+230.0,
+251.0
+]
+},
+{
+"runId": "e95d435f-0637-4b69-bb90-348362d90ddd",
+"sampleId": "K24",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T10:42:19.149Z",
+"firmwareStatus": "Segar",
+"vector": [
+192.0,
+287.0,
+68.0,
+68.0,
+181.0,
+200.0
+]
+},
+{
+"runId": "e7a947f8-cc31-472f-85a4-1f1131a36b0d",
+"sampleId": "K25",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T10:44:43.664Z",
+"firmwareStatus": "Segar",
+"vector": [
+244.0,
+490.0,
+120.0,
+116.0,
+326.0,
+275.0
+]
+},
+{
+"runId": "998316bb-6350-4b9a-91d2-6af29dca4247",
+"sampleId": "K25",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T10:47:05.187Z",
+"firmwareStatus": "Segar",
+"vector": [
+120.0,
+316.0,
+73.0,
+71.0,
+217.0,
+240.0
+]
+},
+{
+"runId": "0a8988d2-789f-49c0-8923-53461b1838ad",
+"sampleId": "K25",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T10:49:22.848Z",
+"firmwareStatus": "Segar",
+"vector": [
+137.0,
+322.0,
+74.0,
+75.0,
+203.0,
+101.0
+]
+},
+{
+"runId": "ce2ffe61-d18c-4259-a9aa-1cc3c6c3fd19",
+"sampleId": "K25",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T10:53:29.765Z",
+"firmwareStatus": "Segar",
+"vector": [
+147.0,
+319.0,
+76.0,
+80.0,
+207.0,
+161.0
+]
+},
+{
+"runId": "d7c3deae-dfe8-4832-b0a4-84ffb67ff45e",
+"sampleId": "K25",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T10:55:35.666Z",
+"firmwareStatus": "Segar",
+"vector": [
+142.0,
+293.0,
+71.0,
+74.0,
+182.0,
+127.0
+]
+},
+{
+"runId": "2e9d4a71-bdac-4d7f-8730-d676010c0d58",
+"sampleId": "K26",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T11:01:10.054Z",
+"firmwareStatus": "Segar",
+"vector": [
+346.0,
+555.0,
+189.0,
+169.0,
+453.0,
+214.0
+]
+},
+{
+"runId": "6ce5a283-6bde-47b2-9056-3be90f997865",
+"sampleId": "K26",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T11:03:42.160Z",
+"firmwareStatus": "Segar",
+"vector": [
+206.0,
+439.0,
+145.0,
+128.0,
+290.0,
+221.0
+]
+},
+{
+"runId": "dddcff35-604c-47fc-a5eb-9e0e43f0f016",
+"sampleId": "K26",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T11:06:17.223Z",
+"firmwareStatus": "Segar",
+"vector": [
+206.0,
+421.0,
+128.0,
+116.0,
+253.0,
+118.0
+]
+},
+{
+"runId": "6efc1162-8b26-40f8-a90e-2d896aa2fd0b",
+"sampleId": "K26",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T11:08:56.289Z",
+"firmwareStatus": "Segar",
+"vector": [
+220.0,
+418.0,
+125.0,
+116.0,
+233.0,
+71.0
+]
+},
+{
+"runId": "e4221fee-3997-473c-9969-7f687653f718",
+"sampleId": "K26",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T11:11:48.244Z",
+"firmwareStatus": "Segar",
+"vector": [
+238.0,
+429.0,
+124.0,
+116.0,
+245.0,
+107.0
+]
+},
+{
+"runId": "d108fee9-349c-4e84-9960-53af3631466a",
+"sampleId": "K27",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T11:14:31.163Z",
+"firmwareStatus": "Segar",
+"vector": [
+316.0,
+498.0,
+192.0,
+175.0,
+400.0,
+142.0
+]
+},
+{
+"runId": "d6464dac-8654-4b85-a84f-ae1ca96a00c6",
+"sampleId": "K27",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T11:17:35.678Z",
+"firmwareStatus": "Segar",
+"vector": [
+158.0,
+432.0,
+155.0,
+137.0,
+306.0,
+137.0
+]
+},
+{
+"runId": "5402d508-5f0d-473d-834e-42a37510e8cf",
+"sampleId": "K27",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T11:20:41.151Z",
+"firmwareStatus": "Segar",
+"vector": [
+196.0,
+415.0,
+145.0,
+131.0,
+267.0,
+120.0
+]
+},
+{
+"runId": "d6d18ff5-8e91-4a4e-8913-5488a4c44425",
+"sampleId": "K27",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T11:23:45.575Z",
+"firmwareStatus": "Segar",
+"vector": [
+233.0,
+421.0,
+137.0,
+126.0,
+262.0,
+51.0
+]
+},
+{
+"runId": "0a42363e-505a-4a9a-91d4-b8d5e6640e29",
+"sampleId": "K27",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T11:26:30.352Z",
+"firmwareStatus": "Segar",
+"vector": [
+182.0,
+400.0,
+116.0,
+111.0,
+260.0,
+97.0
+]
+},
+{
+"runId": "431d51b6-1900-400a-a75c-0706385b901f",
+"sampleId": "K28",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T13:02:29.011Z",
+"firmwareStatus": "Segar",
+"vector": [
+466.0,
+537.0,
+132.0,
+117.0,
+410.0,
+256.0
+]
+},
+{
+"runId": "ba0d2b2b-4ddd-4bd2-9a80-08bc0e23b45a",
+"sampleId": "K28",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T13:05:58.122Z",
+"firmwareStatus": "Segar",
+"vector": [
+310.0,
+453.0,
+108.0,
+91.0,
+301.0,
+215.0
+]
+},
+{
+"runId": "6fd55cb6-de3c-441c-81ca-938e2ded6738",
+"sampleId": "K28",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T13:09:19.331Z",
+"firmwareStatus": "Segar",
+"vector": [
+300.0,
+457.0,
+123.0,
+110.0,
+286.0,
+231.0
+]
+},
+{
+"runId": "5c739512-63bf-4015-86bb-dfa5b67af80a",
+"sampleId": "K28",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T13:12:23.678Z",
+"firmwareStatus": "Segar",
+"vector": [
+275.0,
+426.0,
+116.0,
+105.0,
+252.0,
+219.0
+]
+},
+{
+"runId": "8b02db07-1c71-4131-a06e-8925dc77f60f",
+"sampleId": "K28",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T13:17:01.006Z",
+"firmwareStatus": "Segar",
+"vector": [
+330.0,
+465.0,
+118.0,
+109.0,
+301.0,
+264.0
+]
+},
+{
+"runId": "fb19bc56-8621-4ddc-bcfb-f160fc01c4dd",
+"sampleId": "K29",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T13:29:19.543Z",
+"firmwareStatus": "Segar",
+"vector": [
+405.0,
+521.0,
+123.0,
+113.0,
+328.0,
+239.0
+]
+},
+{
+"runId": "3538e6ce-77bd-46cb-be70-cc7bf50fc3b3",
+"sampleId": "K29",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T13:32:27.686Z",
+"firmwareStatus": "Segar",
+"vector": [
+273.0,
+425.0,
+110.0,
+102.0,
+242.0,
+204.0
+]
+},
+{
+"runId": "95a71e37-33cb-47be-9b57-4de1b476ebc8",
+"sampleId": "K29",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T13:35:30.636Z",
+"firmwareStatus": "Segar",
+"vector": [
+260.0,
+413.0,
+105.0,
+97.0,
+221.0,
+200.0
+]
+},
+{
+"runId": "fde5e75a-15fc-440f-887f-a99525091640",
+"sampleId": "K29",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T13:41:18.362Z",
+"firmwareStatus": "Segar",
+"vector": [
+323.0,
+451.0,
+112.0,
+104.0,
+261.0,
+231.0
+]
+},
+{
+"runId": "02dba514-3f21-4472-b3f4-65ac34196275",
+"sampleId": "K29",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T13:44:22.795Z",
+"firmwareStatus": "Segar",
+"vector": [
+269.0,
+414.0,
+99.0,
+93.0,
+247.0,
+228.0
+]
+},
+{
+"runId": "12cf1706-a98c-43b7-a71f-c54678bfaf4a",
+"sampleId": "K30",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T13:59:58.532Z",
+"firmwareStatus": "Segar",
+"vector": [
+391.0,
+468.0,
+98.0,
+91.0,
+334.0,
+318.0
+]
+},
+{
+"runId": "31add411-da1c-497c-bf16-5af8966dfde6",
+"sampleId": "K30",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T14:03:31.421Z",
+"firmwareStatus": "Segar",
+"vector": [
+297.0,
+396.0,
+89.0,
+83.0,
+261.0,
+221.0
+]
+},
+{
+"runId": "15aa33e1-c625-4ec0-a3e4-54743ef9445b",
+"sampleId": "K30",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T14:06:34.633Z",
+"firmwareStatus": "Segar",
+"vector": [
+268.0,
+388.0,
+98.0,
+90.0,
+231.0,
+178.0
+]
+},
+{
+"runId": "24a53874-2da7-485e-a758-14c44b267bed",
+"sampleId": "K30",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T14:11:47.063Z",
+"firmwareStatus": "Segar",
+"vector": [
+323.0,
+433.0,
+104.0,
+97.0,
+261.0,
+311.0
+]
+},
+{
+"runId": "a8fe3c8f-06fc-477b-8322-34103d805b61",
+"sampleId": "K30",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T14:20:11.137Z",
+"firmwareStatus": "Segar",
+"vector": [
+359.0,
+467.0,
+108.0,
+101.0,
+309.0,
+308.0
+]
+},
+{
+"runId": "07abf659-607d-4666-96bb-02154c1f2721",
+"sampleId": "K31",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T14:26:31.978Z",
+"firmwareStatus": "Segar",
+"vector": [
+348.0,
+531.0,
+142.0,
+133.0,
+355.0,
+199.0
+]
+},
+{
+"runId": "2541ec5c-d286-43a6-a902-31e9a211aa47",
+"sampleId": "K31",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T14:29:50.755Z",
+"firmwareStatus": "Segar",
+"vector": [
+216.0,
+427.0,
+105.0,
+102.0,
+272.0,
+198.0
+]
+},
+{
+"runId": "c7980eff-9933-48a8-8ba9-4182c52cd935",
+"sampleId": "K31",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T14:32:56.213Z",
+"firmwareStatus": "Segar",
+"vector": [
+221.0,
+428.0,
+107.0,
+106.0,
+245.0,
+183.0
+]
+},
+{
+"runId": "6f09d1fa-a9f6-46b3-af14-94071bcdd5a4",
+"sampleId": "K31",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T14:36:41.692Z",
+"firmwareStatus": "Segar",
+"vector": [
+262.0,
+443.0,
+105.0,
+107.0,
+258.0,
+182.0
+]
+},
+{
+"runId": "2ff6651d-e12a-4561-93ca-79b96e6789a9",
+"sampleId": "K31",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T14:40:19.853Z",
+"firmwareStatus": "Segar",
+"vector": [
+263.0,
+445.0,
+107.0,
+107.0,
+262.0,
+175.0
+]
+},
+{
+"runId": "a2f4005f-af5b-4046-a3af-00ef6a7bb096",
+"sampleId": "K32",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T14:45:30.710Z",
+"firmwareStatus": "Segar",
+"vector": [
+336.0,
+586.0,
+163.0,
+156.0,
+366.0,
+169.0
+]
+},
+{
+"runId": "067df531-c099-4cc9-9e70-a36c82734dc0",
+"sampleId": "K32",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T14:48:54.913Z",
+"firmwareStatus": "Segar",
+"vector": [
+230.0,
+459.0,
+126.0,
+117.0,
+275.0,
+185.0
+]
+},
+{
+"runId": "7ed64a56-fe9d-4f26-80b9-cbae8d8f38cf",
+"sampleId": "K32",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T14:52:00.576Z",
+"firmwareStatus": "Segar",
+"vector": [
+232.0,
+450.0,
+121.0,
+113.0,
+260.0,
+210.0
+]
+},
+{
+"runId": "f53ac434-4475-4879-ba1d-d084bec208f5",
+"sampleId": "K32",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T14:55:05.389Z",
+"firmwareStatus": "Segar",
+"vector": [
+227.0,
+421.0,
+118.0,
+113.0,
+214.0,
+105.0
+]
+},
+{
+"runId": "16f4c52d-8834-4954-b270-f4ebf9d1f630",
+"sampleId": "K32",
+"condition": "Roti hari ke-2",
+"storageDays": 3.0,
+"time": "2026-12-10T14:59:06.774Z",
+"firmwareStatus": "Segar",
+"vector": [
+287.0,
+460.0,
+126.0,
+118.0,
+245.0,
+141.0
+]
+},
+{
+"runId": "44dbc02a-6712-4975-b3bb-59f3da413a2a",
+"sampleId": "J4",
+"condition": "Roti hari ke-7",
+"storageDays": 8.0,
+"time": "2026-12-10T15:05:13.538Z",
+"firmwareStatus": "Berjamur",
+"vector": [
+13.0,
+226.0,
+261.0,
+213.0,
+978.0,
+327.0
+]
+},
+{
+"runId": "591ea5c0-5f4f-464d-8114-24a60b87c8c4",
+"sampleId": "J4",
+"condition": "Roti hari ke-7",
+"storageDays": 8.0,
+"time": "2026-12-10T15:08:31.488Z",
+"firmwareStatus": "Berjamur",
+"vector": [
+-56.0,
+221.0,
+211.0,
+155.0,
+496.0,
+210.0
+]
+},
+{
+"runId": "ee08d255-bdd3-478f-ab2e-f0b701b3a1a4",
+"sampleId": "J4",
+"condition": "Roti hari ke-7",
+"storageDays": 8.0,
+"time": "2026-12-10T15:15:12.378Z",
+"firmwareStatus": "Berjamur",
+"vector": [
+-19.0,
+306.0,
+268.0,
+174.0,
+707.0,
+316.0
+]
+},
+{
+"runId": "4e60e0eb-c5e8-44ed-8125-641f7c741de6",
+"sampleId": "J4",
+"condition": "Roti hari ke-7",
+"storageDays": 8.0,
+"time": "2026-12-10T15:27:59.091Z",
+"firmwareStatus": "Segar",
+"vector": [
+-63.0,
+394.0,
+180.0,
+131.0,
+404.0,
+212.0
+]
+},
+{
+"runId": "b16ba7a5-0e5c-468f-b0af-6c76ee2be98e",
+"sampleId": "J4",
+"condition": "Roti hari ke-7",
+"storageDays": 8.0,
+"time": "2026-12-10T15:33:48.412Z",
+"firmwareStatus": "Segar",
+"vector": [
+57.0,
+378.0,
+139.0,
+103.0,
+538.0,
+293.0
+]
+},
+{
+"runId": "48c7e6e4-5405-454f-9445-b45e886e9e59",
+"sampleId": "K33",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T05:07:08.339Z",
+"firmwareStatus": "Segar",
+"vector": [
+165.0,
+257.0,
+15.0,
+45.0,
+142.0,
+292.0
+]
+},
+{
+"runId": "91f855cb-8de2-4e54-b154-db7c026475d9",
+"sampleId": "K33",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T05:09:17.924Z",
+"firmwareStatus": "Segar",
+"vector": [
+159.0,
+291.0,
+28.0,
+55.0,
+177.0,
+238.0
+]
+},
+{
+"runId": "6af0bef7-6175-44cd-9db4-9ee0e6b4fe74",
+"sampleId": "K33",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T05:11:32.887Z",
+"firmwareStatus": "Segar",
+"vector": [
+136.0,
+242.0,
+21.0,
+45.0,
+144.0,
+87.0
+]
+},
+{
+"runId": "de86abe8-e5ce-49ee-a38d-e2819532a337",
+"sampleId": "K33",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T05:14:29.661Z",
+"firmwareStatus": "Segar",
+"vector": [
+184.0,
+294.0,
+38.0,
+65.0,
+155.0,
+168.0
+]
+},
+{
+"runId": "80416617-a138-4ed5-8f87-f007da71c169",
+"sampleId": "K33",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T05:16:45.224Z",
+"firmwareStatus": "Segar",
+"vector": [
+182.0,
+268.0,
+32.0,
+57.0,
+141.0,
+215.0
+]
+},
+{
+"runId": "f8ed3d34-211b-4e35-8313-f95e820f72ad",
+"sampleId": "K34",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T05:21:01.523Z",
+"firmwareStatus": "Segar",
+"vector": [
+260.0,
+230.0,
+17.0,
+41.0,
+170.0,
+211.0
+]
+},
+{
+"runId": "24033da1-655d-44aa-a164-47eeb2ed53e4",
+"sampleId": "K34",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T05:24:11.595Z",
+"firmwareStatus": "Segar",
+"vector": [
+203.0,
+258.0,
+20.0,
+39.0,
+184.0,
+192.0
+]
+},
+{
+"runId": "577ff7dc-bd30-4b27-a7dc-8fdd59a735bd",
+"sampleId": "K34",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T05:26:19.236Z",
+"firmwareStatus": "Segar",
+"vector": [
+168.0,
+248.0,
+42.0,
+56.0,
+147.0,
+114.0
+]
+},
+{
+"runId": "340b0fbd-58bc-4e39-98a7-bbbb172ae263",
+"sampleId": "K34",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T05:28:27.291Z",
+"firmwareStatus": "Segar",
+"vector": [
+173.0,
+263.0,
+46.0,
+60.0,
+166.0,
+132.0
+]
+},
+{
+"runId": "11e14459-0a40-4e97-99a5-8e7214d9f10c",
+"sampleId": "K34",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T05:31:27.341Z",
+"firmwareStatus": "Segar",
+"vector": [
+215.0,
+299.0,
+37.0,
+54.0,
+232.0,
+121.0
+]
+},
+{
+"runId": "c3a2eb66-5e09-4967-bbaf-22f67357e547",
+"sampleId": "K34",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T05:33:36.419Z",
+"firmwareStatus": "Segar",
+"vector": [
+201.0,
+319.0,
+46.0,
+62.0,
+215.0,
+235.0
+]
+},
+{
+"runId": "86a777fa-f7ab-4867-9841-bc33a6b5221d",
+"sampleId": "K35",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T05:36:42.757Z",
+"firmwareStatus": "Segar",
+"vector": [
+201.0,
+338.0,
+43.0,
+59.0,
+204.0,
+147.0
+]
+},
+{
+"runId": "7d712a6b-a56e-46ca-8f2b-f5ae061c5b00",
+"sampleId": "K35",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T05:39:56.920Z",
+"firmwareStatus": "Segar",
+"vector": [
+119.0,
+122.0,
+16.0,
+26.0,
+25.0,
+71.0
+]
+},
+{
+"runId": "92b87394-a446-4469-9a39-82c8537a95a6",
+"sampleId": "K35",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T05:42:03.972Z",
+"firmwareStatus": "Segar",
+"vector": [
+199.0,
+307.0,
+58.0,
+73.0,
+208.0,
+62.0
+]
+},
+{
+"runId": "ef24b199-b9f0-458f-b4b2-efbd5bd2d2e6",
+"sampleId": "K35",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T05:45:09.413Z",
+"firmwareStatus": "Segar",
+"vector": [
+238.0,
+263.0,
+31.0,
+46.0,
+209.0,
+214.0
+]
+},
+{
+"runId": "e3c1291e-d696-4fdc-9443-ca4ea5754cbc",
+"sampleId": "K35",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T05:49:26.801Z",
+"firmwareStatus": "Segar",
+"vector": [
+219.0,
+197.0,
+21.0,
+32.0,
+141.0,
+257.0
+]
+},
+{
+"runId": "9ae880e2-eb6e-4328-993f-24acdaa266cc",
+"sampleId": "K36",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T05:53:18.347Z",
+"firmwareStatus": "Segar",
+"vector": [
+287.0,
+376.0,
+21.0,
+45.0,
+327.0,
+258.0
+]
+},
+{
+"runId": "e60d5529-3392-4d0f-928a-9baf83e3719f",
+"sampleId": "K36",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T05:56:03.314Z",
+"firmwareStatus": "Segar",
+"vector": [
+231.0,
+231.0,
+35.0,
+48.0,
+158.0,
+262.0
+]
+},
+{
+"runId": "69ac391b-1961-4e73-9a62-56f1305e0a40",
+"sampleId": "K36",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T05:58:12.037Z",
+"firmwareStatus": "Segar",
+"vector": [
+241.0,
+240.0,
+49.0,
+62.0,
+150.0,
+142.0
+]
+},
+{
+"runId": "6e701e03-a754-4519-bd29-e0108f114722",
+"sampleId": "K36",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T06:05:42.698Z",
+"firmwareStatus": "Segar",
+"vector": [
+351.0,
+365.0,
+54.0,
+68.0,
+251.0,
+265.0
+]
+},
+{
+"runId": "08fc2f33-d3cb-476c-a135-9e3c0b357926",
+"sampleId": "K36",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T06:08:29.196Z",
+"firmwareStatus": "Segar",
+"vector": [
+289.0,
+287.0,
+32.0,
+47.0,
+224.0,
+216.0
+]
+},
+{
+"runId": "1703f7c9-cfdb-41d1-aeed-8a550a1d5048",
+"sampleId": "K36",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T06:12:48.534Z",
+"firmwareStatus": "Segar",
+"vector": [
+369.0,
+368.0,
+49.0,
+65.0,
+302.0,
+386.0
+]
+},
+{
+"runId": "3fd9b59a-b20e-4b1b-aa2e-5f0890942734",
+"sampleId": "K37",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T06:17:01.113Z",
+"firmwareStatus": "Segar",
+"vector": [
+345.0,
+428.0,
+69.0,
+87.0,
+284.0,
+42.0
+]
+},
+{
+"runId": "a8c3a1ba-c223-4238-9f2a-f06f13007469",
+"sampleId": "K37",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T06:20:49.763Z",
+"firmwareStatus": "Segar",
+"vector": [
+270.0,
+317.0,
+37.0,
+49.0,
+235.0,
+98.0
+]
+},
+{
+"runId": "b24aacfc-8b3e-4eba-935d-b92c2717b795",
+"sampleId": "K37",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T06:23:52.239Z",
+"firmwareStatus": "Segar",
+"vector": [
+260.0,
+294.0,
+37.0,
+45.0,
+207.0,
+86.0
+]
+},
+{
+"runId": "fa318a99-5849-40dc-8618-074bd4693062",
+"sampleId": "K37",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T06:27:05.289Z",
+"firmwareStatus": "Segar",
+"vector": [
+298.0,
+310.0,
+47.0,
+62.0,
+216.0,
+109.0
+]
+},
+{
+"runId": "99d23432-7a8f-4359-8b90-37881d2312a2",
+"sampleId": "K37",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T06:32:23.612Z",
+"firmwareStatus": "Segar",
+"vector": [
+364.0,
+352.0,
+58.0,
+76.0,
+257.0,
+117.0
+]
+},
+{
+"runId": "3e297e28-62a7-40ea-ba37-e6578c45161e",
+"sampleId": "K38",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T08:34:47.879Z",
+"firmwareStatus": "Segar",
+"vector": [
+355.0,
+384.0,
+35.0,
+48.0,
+235.0,
+242.0
+]
+},
+{
+"runId": "89f1e8f8-f24a-4027-b754-66bf8ff8ae5a",
+"sampleId": "K38",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T08:38:28.949Z",
+"firmwareStatus": "Segar",
+"vector": [
+293.0,
+347.0,
+36.0,
+47.0,
+260.0,
+346.0
+]
+},
+{
+"runId": "07f37f97-064c-482e-b551-ad36da72f84e",
+"sampleId": "K38",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T08:41:11.764Z",
+"firmwareStatus": "Segar",
+"vector": [
+235.0,
+292.0,
+30.0,
+39.0,
+206.0,
+273.0
+]
+},
+{
+"runId": "08df2a61-395f-4794-b3e4-41ae68306648",
+"sampleId": "K38",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T08:43:56.052Z",
+"firmwareStatus": "Segar",
+"vector": [
+235.0,
+262.0,
+32.0,
+43.0,
+182.0,
+200.0
+]
+},
+{
+"runId": "148968de-a454-4d2d-ba2a-1d0bfc97f207",
+"sampleId": "K38",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T08:47:12.002Z",
+"firmwareStatus": "Segar",
+"vector": [
+265.0,
+293.0,
+38.0,
+51.0,
+203.0,
+76.0
+]
+},
+{
+"runId": "314056b8-0187-4425-aab8-5469db81f140",
+"sampleId": "K39",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T08:51:16.184Z",
+"firmwareStatus": "Segar",
+"vector": [
+280.0,
+313.0,
+27.0,
+42.0,
+224.0,
+235.0
+]
+},
+{
+"runId": "37bb9f1c-7ec7-4053-aaf1-b5dd4a717a39",
+"sampleId": "K39",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T08:54:00.235Z",
+"firmwareStatus": "Segar",
+"vector": [
+204.0,
+253.0,
+28.0,
+38.0,
+189.0,
+288.0
+]
+},
+{
+"runId": "d01841bb-6936-4277-83f0-7c62520b4f81",
+"sampleId": "K39",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T08:56:56.109Z",
+"firmwareStatus": "Segar",
+"vector": [
+218.0,
+259.0,
+27.0,
+41.0,
+196.0,
+278.0
+]
+},
+{
+"runId": "d42edbef-ab30-47c6-9937-3a5cf56f1fa8",
+"sampleId": "K39",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T08:59:25.342Z",
+"firmwareStatus": "Segar",
+"vector": [
+202.0,
+250.0,
+29.0,
+41.0,
+185.0,
+207.0
+]
+},
+{
+"runId": "1ca9b061-2daf-46b8-8bf1-b744d4bffee1",
+"sampleId": "K39",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T09:02:09.986Z",
+"firmwareStatus": "Segar",
+"vector": [
+209.0,
+256.0,
+29.0,
+40.0,
+192.0,
+205.0
+]
+},
+{
+"runId": "388b6d1e-29f9-4669-88b4-390faf9f853d",
+"sampleId": "K40",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T09:04:58.038Z",
+"firmwareStatus": "Segar",
+"vector": [
+266.0,
+349.0,
+41.0,
+53.0,
+242.0,
+117.0
+]
+},
+{
+"runId": "1e432e2e-d5bd-4b74-813f-49aa613f6b67",
+"sampleId": "K40",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T09:07:57.549Z",
+"firmwareStatus": "Segar",
+"vector": [
+226.0,
+302.0,
+38.0,
+50.0,
+220.0,
+161.0
+]
+},
+{
+"runId": "4ddf0346-22b7-4b0e-b318-ef930f7167fa",
+"sampleId": "K40",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T09:11:18.132Z",
+"firmwareStatus": "Segar",
+"vector": [
+254.0,
+329.0,
+47.0,
+59.0,
+244.0,
+155.0
+]
+},
+{
+"runId": "94c4a58b-880a-4241-ad8f-b90dfc567f2a",
+"sampleId": "K40",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T09:14:34.962Z",
+"firmwareStatus": "Segar",
+"vector": [
+239.0,
+243.0,
+51.0,
+66.0,
+171.0,
+232.0
+]
+},
+{
+"runId": "4596d4af-7612-4624-b938-fea7036e70e0",
+"sampleId": "K40",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T09:17:59.633Z",
+"firmwareStatus": "Segar",
+"vector": [
+271.0,
+228.0,
+23.0,
+28.0,
+204.0,
+80.0
+]
+},
+{
+"runId": "738090af-3788-485c-b768-09f4bf6e7126",
+"sampleId": "K41",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T09:27:49.022Z",
+"firmwareStatus": "Segar",
+"vector": [
+381.0,
+386.0,
+58.0,
+72.0,
+285.0,
+335.0
+]
+},
+{
+"runId": "351f0388-9bde-43b9-bbbc-0b1fd4b9373b",
+"sampleId": "K41",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T09:31:28.203Z",
+"firmwareStatus": "Segar",
+"vector": [
+308.0,
+331.0,
+45.0,
+60.0,
+252.0,
+315.0
+]
+},
+{
+"runId": "8c20f989-777f-418e-a91c-8617577eb6e7",
+"sampleId": "K41",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T09:34:32.357Z",
+"firmwareStatus": "Segar",
+"vector": [
+267.0,
+304.0,
+39.0,
+51.0,
+231.0,
+262.0
+]
+},
+{
+"runId": "73f2a6f6-27ea-40b4-9843-cd8e65ffb24d",
+"sampleId": "K41",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T09:38:35.985Z",
+"firmwareStatus": "Segar",
+"vector": [
+285.0,
+316.0,
+44.0,
+56.0,
+227.0,
+271.0
+]
+},
+{
+"runId": "120cfe8e-d858-47cb-a8db-621285b5d36d",
+"sampleId": "K41",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T09:43:12.463Z",
+"firmwareStatus": "Segar",
+"vector": [
+326.0,
+398.0,
+59.0,
+74.0,
+284.0,
+241.0
+]
+},
+{
+"runId": "0aefeb9d-555d-4d1e-b429-44791818f706",
+"sampleId": "K41",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T09:46:24.916Z",
+"firmwareStatus": "Segar",
+"vector": [
+283.0,
+355.0,
+55.0,
+68.0,
+249.0,
+139.0
+]
+},
+{
+"runId": "bd2c38aa-c682-436b-813e-30548c3c9ae8",
+"sampleId": "K42",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T09:50:27.148Z",
+"firmwareStatus": "Segar",
+"vector": [
+361.0,
+423.0,
+66.0,
+97.0,
+281.0,
+-39.0
+]
+},
+{
+"runId": "eb894a42-41f6-471e-bbec-5d8c48ce9a63",
+"sampleId": "K42",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T09:53:36.250Z",
+"firmwareStatus": "Segar",
+"vector": [
+287.0,
+357.0,
+54.0,
+79.0,
+228.0,
+163.0
+]
+},
+{
+"runId": "c651a7cf-7d04-4f42-a716-9fea44f27ac1",
+"sampleId": "K42",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T09:57:23.324Z",
+"firmwareStatus": "Segar",
+"vector": [
+319.0,
+367.0,
+58.0,
+82.0,
+231.0,
+209.0
+]
+},
+{
+"runId": "1c3e2ae7-1010-4442-af0a-0a91b2292c80",
+"sampleId": "K42",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T10:00:59.190Z",
+"firmwareStatus": "Segar",
+"vector": [
+324.0,
+369.0,
+61.0,
+84.0,
+228.0,
+182.0
+]
+},
+{
+"runId": "085623b4-3dc1-4cdb-abc4-ec42ef3ff476",
+"sampleId": "K42",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T10:04:30.986Z",
+"firmwareStatus": "Segar",
+"vector": [
+319.0,
+383.0,
+67.0,
+90.0,
+243.0,
+291.0
+]
+},
+{
+"runId": "a76709ab-7c7b-4764-919b-c13c94423e48",
+"sampleId": "K43",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T13:13:37.476Z",
+"firmwareStatus": "Segar",
+"vector": [
+302.0,
+412.0,
+51.0,
+82.0,
+338.0,
+405.0
+]
+},
+{
+"runId": "225f6c9e-2bda-448b-9f23-3ff9a3a1a5d4",
+"sampleId": "K43",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T13:18:16.706Z",
+"firmwareStatus": "Segar",
+"vector": [
+310.0,
+413.0,
+54.0,
+84.0,
+282.0,
+303.0
+]
+},
+{
+"runId": "b8719c53-d74d-4c65-8526-e7133303e3ae",
+"sampleId": "K43",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T13:24:25.887Z",
+"firmwareStatus": "Segar",
+"vector": [
+325.0,
+403.0,
+54.0,
+84.0,
+253.0,
+316.0
+]
+},
+{
+"runId": "cbdca7ec-9a33-481c-bb50-afbeefe213ad",
+"sampleId": "K43",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T13:27:54.517Z",
+"firmwareStatus": "Segar",
+"vector": [
+279.0,
+357.0,
+48.0,
+75.0,
+216.0,
+155.0
+]
+},
+{
+"runId": "fe55a9ce-70a6-489f-b4f5-7d6d6b91dec5",
+"sampleId": "K43",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T13:30:05.229Z",
+"firmwareStatus": "Segar",
+"vector": [
+192.0,
+267.0,
+33.0,
+58.0,
+168.0,
+226.0
+]
+},
+{
+"runId": "cd4167bd-888a-4ae4-91d5-fffa8f1db4a8",
+"sampleId": "K44",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T13:34:18.055Z",
+"firmwareStatus": "Segar",
+"vector": [
+271.0,
+308.0,
+35.0,
+58.0,
+206.0,
+103.0
+]
+},
+{
+"runId": "31e4ca76-6f9b-45f8-a1d2-9f8cf44417c9",
+"sampleId": "K44",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T13:40:10.487Z",
+"firmwareStatus": "Segar",
+"vector": [
+362.0,
+408.0,
+80.0,
+106.0,
+260.0,
+181.0
+]
+},
+{
+"runId": "c527a7cb-856d-4799-9c0e-1f4ea3c533e7",
+"sampleId": "K44",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T13:43:09.968Z",
+"firmwareStatus": "Segar",
+"vector": [
+278.0,
+350.0,
+67.0,
+91.0,
+231.0,
+121.0
+]
+},
+{
+"runId": "1d9c32ee-1aa7-4a99-a690-e77d5923d06e",
+"sampleId": "K44",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T13:46:16.918Z",
+"firmwareStatus": "Segar",
+"vector": [
+273.0,
+347.0,
+62.0,
+87.0,
+208.0,
+98.0
+]
+},
+{
+"runId": "c0292376-a624-4b6b-82d2-adcc1665d669",
+"sampleId": "K44",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T13:49:24.097Z",
+"firmwareStatus": "Segar",
+"vector": [
+259.0,
+320.0,
+55.0,
+79.0,
+194.0,
+105.0
+]
+},
+{
+"runId": "6f5f633e-bd5b-4969-86d5-bbc8aaf5d6b4",
+"sampleId": "K45",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T13:55:48.496Z",
+"firmwareStatus": "Segar",
+"vector": [
+370.0,
+373.0,
+53.0,
+71.0,
+204.0,
+187.0
+]
+},
+{
+"runId": "67c079bf-d03f-482d-981e-1741d46a24b5",
+"sampleId": "K45",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T14:04:22.308Z",
+"firmwareStatus": "Segar",
+"vector": [
+406.0,
+438.0,
+83.0,
+107.0,
+245.0,
+288.0
+]
+},
+{
+"runId": "fb1cd3ed-e7da-4643-970f-33c9c8110cc5",
+"sampleId": "K45",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T14:07:31.373Z",
+"firmwareStatus": "Segar",
+"vector": [
+330.0,
+385.0,
+80.0,
+103.0,
+214.0,
+181.0
+]
+},
+{
+"runId": "7d748adf-899a-4419-94bd-3cf524e8c7d2",
+"sampleId": "K45",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T14:12:48.145Z",
+"firmwareStatus": "Segar",
+"vector": [
+385.0,
+461.0,
+75.0,
+105.0,
+278.0,
+191.0
+]
+},
+{
+"runId": "48c61dc4-691c-4ef6-96fc-afe3c0914ca5",
+"sampleId": "K45",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T14:15:51.783Z",
+"firmwareStatus": "Segar",
+"vector": [
+285.0,
+356.0,
+63.0,
+88.0,
+192.0,
+50.0
+]
+},
+{
+"runId": "594894aa-0d9f-4fa7-93e0-1569e11bf3c6",
+"sampleId": "K46",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T14:20:21.156Z",
+"firmwareStatus": "Segar",
+"vector": [
+376.0,
+388.0,
+67.0,
+90.0,
+208.0,
+170.0
+]
+},
+{
+"runId": "e569e71d-4415-4a54-b389-5407e28c8933",
+"sampleId": "K46",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T14:22:49.962Z",
+"firmwareStatus": "Segar",
+"vector": [
+259.0,
+325.0,
+55.0,
+72.0,
+167.0,
+156.0
+]
+},
+{
+"runId": "61057feb-c8f7-478d-b54a-4461318ae93b",
+"sampleId": "K46",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T14:27:06.504Z",
+"firmwareStatus": "Segar",
+"vector": [
+335.0,
+400.0,
+42.0,
+65.0,
+321.0,
+308.0
+]
+},
+{
+"runId": "9400dcd1-08e0-4f84-ad1e-ed54b9e296b4",
+"sampleId": "K46",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T14:29:15.806Z",
+"firmwareStatus": "Segar",
+"vector": [
+217.0,
+256.0,
+54.0,
+79.0,
+147.0,
+147.0
+]
+},
+{
+"runId": "8e8ccbdf-5fd9-44b3-8af9-61ca8240adc6",
+"sampleId": "K46",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T14:39:29.154Z",
+"firmwareStatus": "Segar",
+"vector": [
+330.0,
+350.0,
+55.0,
+83.0,
+229.0,
+228.0
+]
+},
+{
+"runId": "463a8d80-704d-4aa8-9b63-6b3ef93e0d4a",
+"sampleId": "K46",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T14:43:13.955Z",
+"firmwareStatus": "Segar",
+"vector": [
+266.0,
+298.0,
+41.0,
+66.0,
+183.0,
+175.0
+]
+},
+{
+"runId": "673b7d69-21a3-4617-8183-c5dbd21e3552",
+"sampleId": "K47",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T14:46:53.426Z",
+"firmwareStatus": "Segar",
+"vector": [
+361.0,
+362.0,
+61.0,
+80.0,
+230.0,
+291.0
+]
+},
+{
+"runId": "da18b698-c87c-4699-8379-d48ef36b1f4b",
+"sampleId": "K47",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T14:49:59.289Z",
+"firmwareStatus": "Segar",
+"vector": [
+274.0,
+306.0,
+45.0,
+63.0,
+185.0,
+219.0
+]
+},
+{
+"runId": "8af3f389-58b6-47d1-bc68-0c9f525e0164",
+"sampleId": "K47",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T14:54:40.335Z",
+"firmwareStatus": "Segar",
+"vector": [
+338.0,
+347.0,
+56.0,
+78.0,
+208.0,
+315.0
+]
+},
+{
+"runId": "3510ebe7-b9f4-4d81-802b-1d7fdcf2c044",
+"sampleId": "K47",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T14:59:44.817Z",
+"firmwareStatus": "Segar",
+"vector": [
+365.0,
+360.0,
+61.0,
+84.0,
+220.0,
+194.0
+]
+},
+{
+"runId": "cd9391df-063b-4873-99c3-969d621528c8",
+"sampleId": "K47",
+"condition": "Roti hari ke-3",
+"storageDays": 4.0,
+"time": "2026-12-11T15:03:46.582Z",
+"firmwareStatus": "Segar",
+"vector": [
+341.0,
+339.0,
+56.0,
+81.0,
+203.0,
+121.0
+]
+},
+{
+"runId": "771d7823-a779-4b77-9e0f-c62b5b2480c5",
+"sampleId": "K48",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T04:21:42.195Z",
+"firmwareStatus": "Segar",
+"vector": [
+164.0,
+105.0,
+-64.0,
+-26.0,
+169.0,
+132.0
+]
+},
+{
+"runId": "fb433957-548f-43da-a0bf-c1061ece86ea",
+"sampleId": "K48",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T04:23:52.673Z",
+"firmwareStatus": "Segar",
+"vector": [
+165.0,
+163.0,
+-4.0,
+17.0,
+153.0,
+161.0
+]
+},
+{
+"runId": "9a0f791b-486f-4c72-8cf3-66e8181a972f",
+"sampleId": "K48",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T04:26:17.536Z",
+"firmwareStatus": "Segar",
+"vector": [
+156.0,
+180.0,
+5.0,
+23.0,
+156.0,
+286.0
+]
+},
+{
+"runId": "f2593018-f652-4354-ab68-4d0cf1de37ea",
+"sampleId": "K48",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T04:32:04.789Z",
+"firmwareStatus": "Segar",
+"vector": [
+274.0,
+177.0,
+-8.0,
+14.0,
+205.0,
+179.0
+]
+},
+{
+"runId": "4430e1d1-7e11-477d-9b0d-62052b683458",
+"sampleId": "K48",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T04:35:12.241Z",
+"firmwareStatus": "Segar",
+"vector": [
+144.0,
+204.0,
+11.0,
+31.0,
+189.0,
+323.0
+]
+},
+{
+"runId": "ea13b554-dabf-414b-b3e1-dcaa0c672c7a",
+"sampleId": "K49",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T04:40:00.849Z",
+"firmwareStatus": "Segar",
+"vector": [
+23.0,
+238.0,
+27.0,
+42.0,
+211.0,
+253.0
+]
+},
+{
+"runId": "baf0706f-1048-46ca-bef2-ddec4db9d0c6",
+"sampleId": "K49",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T04:43:07.967Z",
+"firmwareStatus": "Segar",
+"vector": [
+233.0,
+239.0,
+28.0,
+43.0,
+212.0,
+281.0
+]
+},
+{
+"runId": "20c10d16-de11-4598-b6b1-5fa3e3ba017c",
+"sampleId": "K49",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T04:46:12.554Z",
+"firmwareStatus": "Segar",
+"vector": [
+323.0,
+213.0,
+23.0,
+39.0,
+194.0,
+253.0
+]
+},
+{
+"runId": "77187688-3c2c-417b-b054-018f55ec3f28",
+"sampleId": "K49",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T04:49:21.101Z",
+"firmwareStatus": "Segar",
+"vector": [
+-6.0,
+235.0,
+28.0,
+42.0,
+197.0,
+166.0
+]
+},
+{
+"runId": "dca5998b-b317-4865-b931-8c448a0ab50b",
+"sampleId": "K49",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T04:52:28.152Z",
+"firmwareStatus": "Segar",
+"vector": [
+302.0,
+222.0,
+23.0,
+38.0,
+203.0,
+146.0
+]
+},
+{
+"runId": "52368b98-fcd7-4947-b2b4-8abb68163d96",
+"sampleId": "K50",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T04:57:10.242Z",
+"firmwareStatus": "Segar",
+"vector": [
+208.0,
+244.0,
+54.0,
+64.0,
+166.0,
+211.0
+]
+},
+{
+"runId": "98a8b2ee-befb-481e-897f-2afdaf7567d5",
+"sampleId": "K50",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T05:00:33.112Z",
+"firmwareStatus": "Segar",
+"vector": [
+108.0,
+334.0,
+60.0,
+68.0,
+267.0,
+317.0
+]
+},
+{
+"runId": "831a32f1-01e2-43f6-ad80-746c7f11a2bf",
+"sampleId": "K50",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T05:03:43.190Z",
+"firmwareStatus": "Segar",
+"vector": [
+213.0,
+337.0,
+60.0,
+71.0,
+256.0,
+202.0
+]
+},
+{
+"runId": "d81079a4-f5f0-4d47-8805-139f82562710",
+"sampleId": "K50",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T05:06:49.387Z",
+"firmwareStatus": "Segar",
+"vector": [
+257.0,
+322.0,
+62.0,
+73.0,
+231.0,
+165.0
+]
+},
+{
+"runId": "6e94c86f-94c9-4476-b2a6-8a4d57bf1056",
+"sampleId": "K50",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T05:12:36.154Z",
+"firmwareStatus": "Segar",
+"vector": [
+312.0,
+327.0,
+58.0,
+69.0,
+272.0,
+318.0
+]
+},
+{
+"runId": "f5d43607-0cb4-428e-97ae-e0daafb9589b",
+"sampleId": "K51",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T05:16:57.117Z",
+"firmwareStatus": "Segar",
+"vector": [
+31.0,
+418.0,
+82.0,
+95.0,
+284.0,
+325.0
+]
+},
+{
+"runId": "4d282d73-1ab5-4f87-9bfd-1f4ba58f94cc",
+"sampleId": "K51",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T05:20:02.256Z",
+"firmwareStatus": "Segar",
+"vector": [
+125.0,
+330.0,
+66.0,
+77.0,
+241.0,
+143.0
+]
+},
+{
+"runId": "52eaef14-41f2-4880-bac7-51cad6b4e5d6",
+"sampleId": "K51",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T05:23:10.934Z",
+"firmwareStatus": "Segar",
+"vector": [
+247.0,
+348.0,
+68.0,
+78.0,
+231.0,
+135.0
+]
+},
+{
+"runId": "feea370b-91db-4405-a669-003eb491d3cf",
+"sampleId": "K51",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T05:27:50.567Z",
+"firmwareStatus": "Segar",
+"vector": [
+162.0,
+382.0,
+73.0,
+85.0,
+288.0,
+227.0
+]
+},
+{
+"runId": "110f0707-9731-4655-b572-6b197b0771ef",
+"sampleId": "K51",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T05:32:50.790Z",
+"firmwareStatus": "Segar",
+"vector": [
+74.0,
+387.0,
+74.0,
+86.0,
+332.0,
+317.0
+]
+},
+{
+"runId": "b7910ca9-61e3-4a9c-9da3-43235ab9b481",
+"sampleId": "K51",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T05:36:08.068Z",
+"firmwareStatus": "Segar",
+"vector": [
+156.0,
+376.0,
+76.0,
+88.0,
+281.0,
+152.0
+]
+},
+{
+"runId": "3f7bafa9-3a73-403a-9dfa-9c625a3e2ea2",
+"sampleId": "K52",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T05:41:53.704Z",
+"firmwareStatus": "Segar",
+"vector": [
+309.0,
+350.0,
+80.0,
+92.0,
+287.0,
+139.0
+]
+},
+{
+"runId": "aaed174d-3342-4d31-86bb-660601a70af1",
+"sampleId": "K52",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T05:45:02.221Z",
+"firmwareStatus": "Segar",
+"vector": [
+279.0,
+337.0,
+73.0,
+85.0,
+226.0,
+122.0
+]
+},
+{
+"runId": "612f3083-4e57-4b5a-8d5b-3db1eb5c2e40",
+"sampleId": "K52",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T05:48:15.333Z",
+"firmwareStatus": "Segar",
+"vector": [
+115.0,
+346.0,
+75.0,
+87.0,
+235.0,
+101.0
+]
+},
+{
+"runId": "5e7924fb-4b1e-4d11-8e26-ea0fee41eb49",
+"sampleId": "K52",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T05:51:19.911Z",
+"firmwareStatus": "Segar",
+"vector": [
+-144.0,
+373.0,
+83.0,
+93.0,
+251.0,
+61.0
+]
+},
+{
+"runId": "ca57ffe6-2ea0-4f7b-aef6-8f3fcf96e245",
+"sampleId": "K52",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T05:54:26.519Z",
+"firmwareStatus": "Segar",
+"vector": [
+132.0,
+354.0,
+79.0,
+90.0,
+241.0,
+84.0
+]
+},
+{
+"runId": "d3c21ef1-d9fa-4c03-bf04-f732421551f6",
+"sampleId": "K53",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T08:47:38.635Z",
+"firmwareStatus": "Segar",
+"vector": [
+483.0,
+394.0,
+63.0,
+68.0,
+211.0,
+255.0
+]
+},
+{
+"runId": "ab0e9dba-4a68-4e79-97ef-89d291e78c89",
+"sampleId": "K53",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T08:58:15.558Z",
+"firmwareStatus": "Segar",
+"vector": [
+416.0,
+406.0,
+46.0,
+53.0,
+223.0,
+339.0
+]
+},
+{
+"runId": "4f545d03-30e6-4511-9099-71ec5e305b43",
+"sampleId": "K53",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T09:10:22.308Z",
+"firmwareStatus": "Segar",
+"vector": [
+406.0,
+398.0,
+47.0,
+54.0,
+250.0,
+289.0
+]
+},
+{
+"runId": "a212c9d9-e011-49b2-acfc-8e598574b816",
+"sampleId": "K53",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T09:13:30.042Z",
+"firmwareStatus": "Segar",
+"vector": [
+311.0,
+353.0,
+53.0,
+60.0,
+206.0,
+216.0
+]
+},
+{
+"runId": "67367b01-52bc-40b9-a133-465d7df74634",
+"sampleId": "K53",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T09:23:35.770Z",
+"firmwareStatus": "Segar",
+"vector": [
+444.0,
+408.0,
+62.0,
+69.0,
+231.0,
+304.0
+]
+},
+{
+"runId": "899bb3dc-a531-4721-8d98-07f0414b1ff0",
+"sampleId": "K54",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T09:27:20.299Z",
+"firmwareStatus": "Segar",
+"vector": [
+333.0,
+303.0,
+40.0,
+46.0,
+156.0,
+125.0
+]
+},
+{
+"runId": "0260c955-c3f8-4381-9483-2550660687d8",
+"sampleId": "K54",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T09:48:33.766Z",
+"firmwareStatus": "Segar",
+"vector": [
+426.0,
+401.0,
+53.0,
+60.0,
+200.0,
+490.0
+]
+},
+{
+"runId": "94c51429-4902-47b2-ac1f-ebaa6f1a8ac0",
+"sampleId": "K54",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T09:53:34.523Z",
+"firmwareStatus": "Segar",
+"vector": [
+364.0,
+381.0,
+50.0,
+55.0,
+202.0,
+287.0
+]
+},
+{
+"runId": "2c9dd3cb-0f2c-4ebc-8883-977d0286fc1f",
+"sampleId": "K54",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T10:07:19.533Z",
+"firmwareStatus": "Segar",
+"vector": [
+416.0,
+401.0,
+64.0,
+71.0,
+236.0,
+208.0
+]
+},
+{
+"runId": "3fb4e6e9-f282-4f7e-a0b7-c264e2a28b17",
+"sampleId": "K54",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T10:20:55.723Z",
+"firmwareStatus": "Segar",
+"vector": [
+451.0,
+457.0,
+78.0,
+80.0,
+260.0,
+185.0
+]
+},
+{
+"runId": "3fefa379-5019-4a3e-b82c-2e549328ee19",
+"sampleId": "K55",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T10:25:24.540Z",
+"firmwareStatus": "Segar",
+"vector": [
+393.0,
+419.0,
+73.0,
+75.0,
+189.0,
+162.0
+]
+},
+{
+"runId": "2f0b6455-6f4d-4140-a2bd-9df416a26a13",
+"sampleId": "K55",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T10:29:05.466Z",
+"firmwareStatus": "Segar",
+"vector": [
+345.0,
+418.0,
+76.0,
+77.0,
+222.0,
+358.0
+]
+},
+{
+"runId": "060629ea-1945-4f80-95f5-8b43d0d5ab8a",
+"sampleId": "K55",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T10:33:55.104Z",
+"firmwareStatus": "Segar",
+"vector": [
+347.0,
+399.0,
+71.0,
+75.0,
+213.0,
+402.0
+]
+},
+{
+"runId": "b0d5755b-7be8-4f42-b2fb-e88917436bea",
+"sampleId": "K55",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T10:39:03.630Z",
+"firmwareStatus": "Segar",
+"vector": [
+339.0,
+382.0,
+59.0,
+63.0,
+219.0,
+199.0
+]
+},
+{
+"runId": "6ccc98d5-b71a-4cb7-8611-754e38b998c5",
+"sampleId": "K55",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T10:42:14.745Z",
+"firmwareStatus": "Segar",
+"vector": [
+271.0,
+347.0,
+53.0,
+54.0,
+185.0,
+132.0
+]
+},
+{
+"runId": "4cc4f2cd-2bf5-46f7-981a-5f43e4e8d46f",
+"sampleId": "K56",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T10:53:15.868Z",
+"firmwareStatus": "Segar",
+"vector": [
+472.0,
+425.0,
+63.0,
+77.0,
+219.0,
+214.0
+]
+},
+{
+"runId": "46dd5f05-ce49-4e93-9fdb-0868da401184",
+"sampleId": "K56",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T10:59:06.050Z",
+"firmwareStatus": "Segar",
+"vector": [
+408.0,
+417.0,
+70.0,
+75.0,
+198.0,
+187.0
+]
+},
+{
+"runId": "a1b5dec2-b7af-48eb-8c2b-c64b3528a5ac",
+"sampleId": "K56",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T11:02:49.217Z",
+"firmwareStatus": "Segar",
+"vector": [
+360.0,
+376.0,
+66.0,
+70.0,
+185.0,
+101.0
+]
+},
+{
+"runId": "6178e80f-9692-4123-ae20-231d7f693d65",
+"sampleId": "K56",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T11:06:48.985Z",
+"firmwareStatus": "Segar",
+"vector": [
+366.0,
+407.0,
+60.0,
+68.0,
+236.0,
+85.0
+]
+},
+{
+"runId": "e5482bca-882f-47d8-a410-000248ab7bf4",
+"sampleId": "K56",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T11:10:37.738Z",
+"firmwareStatus": "Segar",
+"vector": [
+338.0,
+364.0,
+71.0,
+76.0,
+157.0,
+120.0
+]
+},
+{
+"runId": "138fbc1f-bfe2-4538-9a4d-e5ef56e23cc6",
+"sampleId": "K57",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T11:16:18.993Z",
+"firmwareStatus": "Segar",
+"vector": [
+465.0,
+466.0,
+74.0,
+93.0,
+239.0,
+162.0
+]
+},
+{
+"runId": "a8b5f354-665a-4ccb-a9a6-f11d79d9f4c7",
+"sampleId": "K57",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T11:19:24.314Z",
+"firmwareStatus": "Segar",
+"vector": [
+314.0,
+391.0,
+56.0,
+74.0,
+207.0,
+163.0
+]
+},
+{
+"runId": "ac077c77-f4d5-4a5f-8998-0cd4952c7583",
+"sampleId": "K57",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T11:27:40.227Z",
+"firmwareStatus": "Segar",
+"vector": [
+410.0,
+434.0,
+76.0,
+97.0,
+214.0,
+132.0
+]
+},
+{
+"runId": "b61fc95c-542f-4064-9527-7b0d1f09c751",
+"sampleId": "K57",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T11:30:49.863Z",
+"firmwareStatus": "Segar",
+"vector": [
+279.0,
+394.0,
+80.0,
+100.0,
+177.0,
+28.0
+]
+},
+{
+"runId": "a89b7706-a2b9-42d0-b0dc-8acda12822e7",
+"sampleId": "K57",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T11:34:11.484Z",
+"firmwareStatus": "Segar",
+"vector": [
+215.0,
+380.0,
+76.0,
+92.0,
+155.0,
+113.0
+]
+},
+{
+"runId": "223e6f64-46a4-4e01-9383-3410dcb1638c",
+"sampleId": "K58",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T13:56:59.070Z",
+"firmwareStatus": "Segar",
+"vector": [
+170.0,
+519.0,
+122.0,
+138.0,
+309.0,
+348.0
+]
+},
+{
+"runId": "c7a6419d-d1bb-4493-ab6d-ff9bc6fdac63",
+"sampleId": "K58",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T14:00:51.386Z",
+"firmwareStatus": "Segar",
+"vector": [
+183.0,
+527.0,
+121.0,
+137.0,
+288.0,
+214.0
+]
+},
+{
+"runId": "910499c9-f492-4b10-b311-aacd83a6823e",
+"sampleId": "K58",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T14:04:03.062Z",
+"firmwareStatus": "Segar",
+"vector": [
+185.0,
+509.0,
+131.0,
+137.0,
+320.0,
+159.0
+]
+},
+{
+"runId": "bf7426ae-f305-4807-b253-21df6870ec4a",
+"sampleId": "K58",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T14:07:19.552Z",
+"firmwareStatus": "Segar",
+"vector": [
+101.0,
+428.0,
+113.0,
+122.0,
+201.0,
+70.0
+]
+},
+{
+"runId": "ff705e1a-97ea-4e90-9af9-82cb37587d94",
+"sampleId": "K58",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T14:10:29.474Z",
+"firmwareStatus": "Segar",
+"vector": [
+143.0,
+443.0,
+117.0,
+128.0,
+217.0,
+67.0
+]
+},
+{
+"runId": "f8b1d21b-6fb8-44e2-9c87-1a45b3de2141",
+"sampleId": "K59",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T14:18:21.604Z",
+"firmwareStatus": "Segar",
+"vector": [
+133.0,
+404.0,
+101.0,
+120.0,
+217.0,
+49.0
+]
+},
+{
+"runId": "00aa94be-1d4d-47ee-b80d-e1315aaf8942",
+"sampleId": "K59",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T14:22:35.690Z",
+"firmwareStatus": "Segar",
+"vector": [
+94.0,
+470.0,
+125.0,
+137.0,
+211.0,
+87.0
+]
+},
+{
+"runId": "0e8a13b9-9908-429e-a15e-976681af528e",
+"sampleId": "K59",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T14:26:01.538Z",
+"firmwareStatus": "Segar",
+"vector": [
+48.0,
+515.0,
+142.0,
+147.0,
+200.0,
+62.0
+]
+},
+{
+"runId": "32c0f9b5-294d-45e4-8eaa-fb04bb0675fc",
+"sampleId": "K59",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T14:29:09.592Z",
+"firmwareStatus": "Segar",
+"vector": [
+30.0,
+445.0,
+135.0,
+140.0,
+155.0,
+38.0
+]
+},
+{
+"runId": "cabeca17-bafc-473d-9cbf-f8784cdce991",
+"sampleId": "K59",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T14:32:39.745Z",
+"firmwareStatus": "Segar",
+"vector": [
+111.0,
+478.0,
+135.0,
+141.0,
+205.0,
+64.0
+]
+},
+{
+"runId": "07ac6b35-e401-4b44-b0bd-631d26c98130",
+"sampleId": "K60",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T14:45:34.663Z",
+"firmwareStatus": "Segar",
+"vector": [
+64.0,
+506.0,
+102.0,
+118.0,
+260.0,
+18.0
+]
+},
+{
+"runId": "304bda1d-7a8f-4bee-838e-787421ad6073",
+"sampleId": "K60",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T14:48:41.974Z",
+"firmwareStatus": "Segar",
+"vector": [
+22.0,
+431.0,
+107.0,
+119.0,
+226.0,
+118.0
+]
+},
+{
+"runId": "622e3705-021d-4535-9a73-9de4c4266628",
+"sampleId": "K60",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T14:51:55.850Z",
+"firmwareStatus": "Segar",
+"vector": [
+89.0,
+464.0,
+130.0,
+139.0,
+198.0,
+110.0
+]
+},
+{
+"runId": "fc6ece44-c7c6-4735-9bdc-755fa2286a90",
+"sampleId": "K60",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T14:55:05.104Z",
+"firmwareStatus": "Segar",
+"vector": [
+100.0,
+378.0,
+75.0,
+91.0,
+229.0,
+98.0
+]
+},
+{
+"runId": "7710e961-3414-41ad-95cb-f4be0721302f",
+"sampleId": "K60",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T14:58:23.908Z",
+"firmwareStatus": "Segar",
+"vector": [
+39.0,
+396.0,
+117.0,
+117.0,
+129.0,
+-5.0
+]
+},
+{
+"runId": "fc5287dd-37e4-4a48-8983-39e6c7a39a1a",
+"sampleId": "K61",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T15:02:36.411Z",
+"firmwareStatus": "Segar",
+"vector": [
+135.0,
+555.0,
+175.0,
+185.0,
+232.0,
+102.0
+]
+},
+{
+"runId": "a077ca2f-4df4-4eef-891e-ccdc27fc3100",
+"sampleId": "K61",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T15:05:55.480Z",
+"firmwareStatus": "Segar",
+"vector": [
+70.0,
+472.0,
+128.0,
+141.0,
+182.0,
+34.0
+]
+},
+{
+"runId": "678e52f5-7be6-4d02-9493-0a11a014d97d",
+"sampleId": "K61",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T15:09:11.863Z",
+"firmwareStatus": "Segar",
+"vector": [
+57.0,
+517.0,
+163.0,
+169.0,
+201.0,
+74.0
+]
+},
+{
+"runId": "ddc319ec-c240-452b-b357-3bfed4c12f25",
+"sampleId": "K61",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T15:13:19.166Z",
+"firmwareStatus": "Segar",
+"vector": [
+131.0,
+515.0,
+145.0,
+162.0,
+256.0,
+132.0
+]
+},
+{
+"runId": "f7a374c0-6d3c-4fb3-a2dd-4778730cdc09",
+"sampleId": "K61",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T15:16:22.732Z",
+"firmwareStatus": "Segar",
+"vector": [
+93.0,
+497.0,
+130.0,
+149.0,
+264.0,
+134.0
+]
+},
+{
+"runId": "7aa27d09-f4a9-49cb-b0ea-fd211d954a98",
+"sampleId": "K62",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T15:20:40.777Z",
+"firmwareStatus": "Segar",
+"vector": [
+109.0,
+460.0,
+130.0,
+138.0,
+177.0,
+95.0
+]
+},
+{
+"runId": "63c25e21-880c-40c5-ae8c-58d585cfa0c4",
+"sampleId": "K62",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T15:23:51.119Z",
+"firmwareStatus": "Segar",
+"vector": [
+107.0,
+509.0,
+139.0,
+147.0,
+201.0,
+117.0
+]
+},
+{
+"runId": "e24f9630-a292-449b-8401-9e97afa299d2",
+"sampleId": "K62",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T15:27:01.660Z",
+"firmwareStatus": "Segar",
+"vector": [
+38.0,
+443.0,
+131.0,
+137.0,
+149.0,
+56.0
+]
+},
+{
+"runId": "7431fbca-ee49-41c0-8759-fbb9790059d2",
+"sampleId": "K62",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T15:30:08.501Z",
+"firmwareStatus": "Segar",
+"vector": [
+77.0,
+525.0,
+151.0,
+158.0,
+221.0,
+79.0
+]
+},
+{
+"runId": "de03ddba-6c9b-4f78-ad92-1c1314bec554",
+"sampleId": "K62",
+"condition": "Roti hari ke-4",
+"storageDays": 5.0,
+"time": "2026-12-12T15:33:19.064Z",
+"firmwareStatus": "Segar",
+"vector": [
+43.0,
+505.0,
+161.0,
+162.0,
+162.0,
+26.0
+]
+},
+{
+"runId": "bf46216d-d734-4d63-9f97-ae1906a035fd",
+"sampleId": "K63",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T01:43:10.880Z",
+"firmwareStatus": "Segar",
+"vector": [
+133.0,
+593.0,
+118.0,
+110.0,
+421.0,
+567.0
+]
+},
+{
+"runId": "1169856d-209d-4e4a-832b-494a16bdf23d",
+"sampleId": "K63",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T01:47:05.088Z",
+"firmwareStatus": "Segar",
+"vector": [
+20.0,
+520.0,
+120.0,
+110.0,
+289.0,
+258.0
+]
+},
+{
+"runId": "43899ac1-1115-4708-ba40-8fb76742168f",
+"sampleId": "K63",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T01:51:01.604Z",
+"firmwareStatus": "Segar",
+"vector": [
+37.0,
+481.0,
+108.0,
+95.0,
+225.0,
+69.0
+]
+},
+{
+"runId": "602027c5-76c6-448c-972c-21efd51bf9d7",
+"sampleId": "K63",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T01:54:15.340Z",
+"firmwareStatus": "Segar",
+"vector": [
+150.0,
+470.0,
+116.0,
+106.0,
+230.0,
+149.0
+]
+},
+{
+"runId": "76ac1850-f2cb-41fb-bbb5-d2878648e1b9",
+"sampleId": "K63",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T01:57:28.943Z",
+"firmwareStatus": "Segar",
+"vector": [
+96.0,
+465.0,
+123.0,
+109.0,
+205.0,
+175.0
+]
+},
+{
+"runId": "bbb258e4-0351-48c1-a72c-f56f8fe2bd95",
+"sampleId": "K64",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T02:04:10.986Z",
+"firmwareStatus": "Segar",
+"vector": [
+124.0,
+471.0,
+107.0,
+99.0,
+269.0,
+334.0
+]
+},
+{
+"runId": "3baf34a1-c24c-461f-a7b6-edcfbc3bd044",
+"sampleId": "K64",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T02:11:27.285Z",
+"firmwareStatus": "Segar",
+"vector": [
+133.0,
+512.0,
+119.0,
+114.0,
+270.0,
+33.0
+]
+},
+{
+"runId": "9a7e16c9-e935-404f-ac1d-0adafeeb7edd",
+"sampleId": "K64",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T02:17:58.829Z",
+"firmwareStatus": "Segar",
+"vector": [
+42.0,
+515.0,
+117.0,
+117.0,
+296.0,
+214.0
+]
+},
+{
+"runId": "7ca7c7ac-ecab-422c-a903-58021e86bedc",
+"sampleId": "K64",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T02:21:05.691Z",
+"firmwareStatus": "Segar",
+"vector": [
+-42.0,
+437.0,
+100.0,
+98.0,
+222.0,
+82.0
+]
+},
+{
+"runId": "4f595f69-2037-4926-ab5c-f061c5635187",
+"sampleId": "K64",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T02:29:55.782Z",
+"firmwareStatus": "Segar",
+"vector": [
+49.0,
+494.0,
+108.0,
+109.0,
+295.0,
+86.0
+]
+},
+{
+"runId": "4f077aa2-5b93-48e6-aee4-0fc1fbe1b359",
+"sampleId": "K65",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T02:34:41.360Z",
+"firmwareStatus": "Segar",
+"vector": [
+25.0,
+474.0,
+113.0,
+113.0,
+264.0,
+184.0
+]
+},
+{
+"runId": "cd557615-f835-420f-91cc-bb4ae1578968",
+"sampleId": "K65",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T02:47:22.461Z",
+"firmwareStatus": "Segar",
+"vector": [
+23.0,
+558.0,
+123.0,
+123.0,
+310.0,
+136.0
+]
+},
+{
+"runId": "b5849faf-be44-4209-92bc-988955de9f08",
+"sampleId": "K65",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T02:50:27.998Z",
+"firmwareStatus": "Segar",
+"vector": [
+-13.0,
+516.0,
+129.0,
+122.0,
+254.0,
+119.0
+]
+},
+{
+"runId": "6d2f512b-a73c-47ac-8c3c-d1d22123ff3c",
+"sampleId": "K65",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T02:55:37.671Z",
+"firmwareStatus": "Segar",
+"vector": [
+-16.0,
+434.0,
+105.0,
+104.0,
+231.0,
+103.0
+]
+},
+{
+"runId": "62086baa-4df0-40f8-a294-174fce6b2b4c",
+"sampleId": "K65",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T02:58:43.990Z",
+"firmwareStatus": "Segar",
+"vector": [
+-1.0,
+487.0,
+122.0,
+118.0,
+232.0,
+62.0
+]
+},
+{
+"runId": "4d835da9-38d9-4ff0-a42d-811a957826c8",
+"sampleId": "K65",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T03:01:46.855Z",
+"firmwareStatus": "Segar",
+"vector": [
+-25.0,
+446.0,
+116.0,
+110.0,
+209.0,
+54.0
+]
+},
+{
+"runId": "ca2125df-e44b-4c48-be6c-d7a5d4e163d6",
+"sampleId": "K66",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T03:06:29.222Z",
+"firmwareStatus": "Segar",
+"vector": [
+5.0,
+470.0,
+124.0,
+115.0,
+249.0,
+53.0
+]
+},
+{
+"runId": "ebe8b1a4-949e-456e-b956-b24589c82986",
+"sampleId": "K66",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T03:08:49.075Z",
+"firmwareStatus": "Segar",
+"vector": [
+36.0,
+447.0,
+126.0,
+112.0,
+203.0,
+42.0
+]
+},
+{
+"runId": "8f3712b8-56b9-44c1-b6fd-4b7b7f073e35",
+"sampleId": "K66",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T03:11:39.870Z",
+"firmwareStatus": "Segar",
+"vector": [
+82.0,
+476.0,
+135.0,
+119.0,
+210.0,
+17.0
+]
+},
+{
+"runId": "556b7164-dcf2-4c46-8ac8-f148368fe18e",
+"sampleId": "K66",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T03:14:42.224Z",
+"firmwareStatus": "Segar",
+"vector": [
+316.0,
+457.0,
+129.0,
+116.0,
+176.0,
+30.0
+]
+},
+{
+"runId": "1bae39e6-f5d4-4fa0-97c3-4cece20bf890",
+"sampleId": "K66",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T03:17:41.083Z",
+"firmwareStatus": "Segar",
+"vector": [
+-30.0,
+433.0,
+108.0,
+101.0,
+215.0,
+52.0
+]
+},
+{
+"runId": "4760e4bb-3b8a-4f12-a323-bce7b702044a",
+"sampleId": "K67",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T03:20:13.508Z",
+"firmwareStatus": "Segar",
+"vector": [
+-94.0,
+521.0,
+135.0,
+130.0,
+266.0,
+59.0
+]
+},
+{
+"runId": "4382f69a-53c5-4571-90c3-e06a9eaa87b7",
+"sampleId": "K67",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T03:23:43.426Z",
+"firmwareStatus": "Segar",
+"vector": [
+77.0,
+477.0,
+133.0,
+124.0,
+211.0,
+92.0
+]
+},
+{
+"runId": "4c888447-f7d0-4e94-920a-93c016814001",
+"sampleId": "K67",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T03:26:51.480Z",
+"firmwareStatus": "Segar",
+"vector": [
+57.0,
+508.0,
+135.0,
+127.0,
+216.0,
+192.0
+]
+},
+{
+"runId": "527915cb-428d-4bde-bd72-a321d5e43e83",
+"sampleId": "K67",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T03:29:57.052Z",
+"firmwareStatus": "Segar",
+"vector": [
+102.0,
+473.0,
+131.0,
+122.0,
+210.0,
+87.0
+]
+},
+{
+"runId": "6b709772-8e4c-4974-8aa7-b90b83fe3dd7",
+"sampleId": "K67",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T03:33:02.393Z",
+"firmwareStatus": "Segar",
+"vector": [
+41.0,
+497.0,
+129.0,
+124.0,
+226.0,
+38.0
+]
+},
+{
+"runId": "54f05f5e-25d7-4cb7-af4f-b9b45e8af95e",
+"sampleId": "K68",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T09:26:52.928Z",
+"firmwareStatus": "Segar",
+"vector": [
+165.0,
+647.0,
+132.0,
+96.0,
+367.0,
+270.0
+]
+},
+{
+"runId": "6148519a-b685-42de-8e84-0ef8447ac7ba",
+"sampleId": "K68",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T09:30:34.778Z",
+"firmwareStatus": "Segar",
+"vector": [
+84.0,
+568.0,
+130.0,
+108.0,
+322.0,
+86.0
+]
+},
+{
+"runId": "9efa1a93-5f21-4993-93f6-32d2d85fc0ad",
+"sampleId": "K68",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T09:33:42.156Z",
+"firmwareStatus": "Segar",
+"vector": [
+90.0,
+476.0,
+112.0,
+94.0,
+255.0,
+-48.0
+]
+},
+{
+"runId": "c4d5720b-38bc-4dd9-8b86-7e995313b886",
+"sampleId": "K68",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T09:37:08.544Z",
+"firmwareStatus": "Segar",
+"vector": [
+125.0,
+495.0,
+125.0,
+105.0,
+216.0,
+35.0
+]
+},
+{
+"runId": "a4a1b49d-d51e-4cdd-96d9-d8229d62af2b",
+"sampleId": "K68",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T09:40:18.856Z",
+"firmwareStatus": "Segar",
+"vector": [
+139.0,
+409.0,
+82.0,
+79.0,
+229.0,
+62.0
+]
+},
+{
+"runId": "c9f86de7-6487-43af-ab49-9e39dfa9521f",
+"sampleId": "K69",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T09:44:25.354Z",
+"firmwareStatus": "Segar",
+"vector": [
+105.0,
+496.0,
+113.0,
+99.0,
+265.0,
+70.0
+]
+},
+{
+"runId": "24f0437d-1be8-4a46-8dc9-ab003523c3fa",
+"sampleId": "K69",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T09:47:29.389Z",
+"firmwareStatus": "Segar",
+"vector": [
+39.0,
+412.0,
+104.0,
+83.0,
+154.0,
+49.0
+]
+},
+{
+"runId": "b47f4344-ce19-4bef-a6ca-df1d66dd2071",
+"sampleId": "K69",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T09:50:32.986Z",
+"firmwareStatus": "Segar",
+"vector": [
+52.0,
+398.0,
+97.0,
+81.0,
+177.0,
+66.0
+]
+},
+{
+"runId": "c435eb81-41f2-4430-8309-0b576e299687",
+"sampleId": "K69",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T09:53:36.459Z",
+"firmwareStatus": "Segar",
+"vector": [
+-22.0,
+373.0,
+122.0,
+91.0,
+99.0,
+-22.0
+]
+},
+{
+"runId": "70cbfc6a-8f03-49b7-936f-cfd6c9a141fe",
+"sampleId": "K69",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T09:56:45.026Z",
+"firmwareStatus": "Segar",
+"vector": [
+62.0,
+449.0,
+134.0,
+102.0,
+186.0,
+62.0
+]
+},
+{
+"runId": "cf6c3657-dc9b-43cd-8cb2-4bf6e74ffbad",
+"sampleId": "K70",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T10:00:48.801Z",
+"firmwareStatus": "Segar",
+"vector": [
+164.0,
+373.0,
+104.0,
+93.0,
+166.0,
+68.0
+]
+},
+{
+"runId": "44ea963c-0215-4d1a-8599-79afc9cb1e04",
+"sampleId": "K70",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T10:06:05.457Z",
+"firmwareStatus": "Segar",
+"vector": [
+-269.0,
+390.0,
+90.0,
+77.0,
+135.0,
+5.0
+]
+},
+{
+"runId": "ed339995-5c4c-48c5-8b56-857d51459e09",
+"sampleId": "K70",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T10:08:26.859Z",
+"firmwareStatus": "Segar",
+"vector": [
+-76.0,
+402.0,
+116.0,
+95.0,
+153.0,
+25.0
+]
+},
+{
+"runId": "fbc0f881-6bf8-4cdf-8c9f-798b347f965b",
+"sampleId": "K70",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T10:11:45.140Z",
+"firmwareStatus": "Segar",
+"vector": [
+-31.0,
+303.0,
+105.0,
+84.0,
+97.0,
+2.0
+]
+},
+{
+"runId": "1fec0609-b111-4361-b74b-3d1660bdfb86",
+"sampleId": "K70",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T10:14:53.605Z",
+"firmwareStatus": "Segar",
+"vector": [
+86.0,
+236.0,
+81.0,
+69.0,
+89.0,
+26.0
+]
+},
+{
+"runId": "4f5ed4ad-9b97-44e6-9382-ef2f38dc0b1b",
+"sampleId": "K71",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T10:18:46.098Z",
+"firmwareStatus": "Segar",
+"vector": [
+104.0,
+540.0,
+188.0,
+154.0,
+125.0,
+10.0
+]
+},
+{
+"runId": "37751fc4-0726-4ef5-9e80-1c320e7d5759",
+"sampleId": "K71",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T10:22:04.196Z",
+"firmwareStatus": "Segar",
+"vector": [
+64.0,
+428.0,
+120.0,
+108.0,
+133.0,
+25.0
+]
+},
+{
+"runId": "031d2b11-760a-4d23-98b1-b17b9b2fcf03",
+"sampleId": "K71",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T10:25:16.251Z",
+"firmwareStatus": "Segar",
+"vector": [
+23.0,
+388.0,
+103.0,
+97.0,
+154.0,
+27.0
+]
+},
+{
+"runId": "e18c1a74-fd95-4904-97a9-1ef9f341843d",
+"sampleId": "K71",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T10:28:25.847Z",
+"firmwareStatus": "Segar",
+"vector": [
+86.0,
+389.0,
+89.0,
+93.0,
+169.0,
+54.0
+]
+},
+{
+"runId": "4b35fb47-cccf-4110-b738-2b6928248ffb",
+"sampleId": "K71",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T10:31:32.131Z",
+"firmwareStatus": "Segar",
+"vector": [
+57.0,
+412.0,
+96.0,
+97.0,
+184.0,
+48.0
+]
+},
+{
+"runId": "1e3f31f7-f153-45af-8afe-84001b40ec0e",
+"sampleId": "K72",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T10:35:38.726Z",
+"firmwareStatus": "Segar",
+"vector": [
+81.0,
+469.0,
+133.0,
+124.0,
+174.0,
+-9.0
+]
+},
+{
+"runId": "937f44db-fa62-4fc0-bb69-ae0d42c9e094",
+"sampleId": "K72",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T10:38:53.148Z",
+"firmwareStatus": "Segar",
+"vector": [
+45.0,
+516.0,
+159.0,
+135.0,
+135.0,
+-40.0
+]
+},
+{
+"runId": "cf690bea-cf66-4225-b270-8788a03a516b",
+"sampleId": "K72",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T10:42:00.506Z",
+"firmwareStatus": "Segar",
+"vector": [
+56.0,
+432.0,
+134.0,
+116.0,
+151.0,
+14.0
+]
+},
+{
+"runId": "07280ae2-e126-40a2-9369-c8435a95f2e1",
+"sampleId": "K72",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T10:45:09.034Z",
+"firmwareStatus": "Segar",
+"vector": [
+204.0,
+463.0,
+97.0,
+106.0,
+343.0,
+235.0
+]
+},
+{
+"runId": "513943b2-af6a-4a4b-8dc1-831f8ed57652",
+"sampleId": "K72",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T10:47:25.776Z",
+"firmwareStatus": "Segar",
+"vector": [
+93.0,
+554.0,
+130.0,
+122.0,
+243.0,
+71.0
+]
+},
+{
+"runId": "37d036d1-d159-4ca0-b306-46299cdffe1a",
+"sampleId": "K73",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T13:18:43.710Z",
+"firmwareStatus": "Segar",
+"vector": [
+93.0,
+606.0,
+180.0,
+153.0,
+264.0,
+56.0
+]
+},
+{
+"runId": "78f82fc1-e0da-4efb-931b-acee6c9bd22c",
+"sampleId": "K73",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T13:21:58.262Z",
+"firmwareStatus": "Segar",
+"vector": [
+79.0,
+585.0,
+178.0,
+152.0,
+232.0,
+68.0
+]
+},
+{
+"runId": "37e14f2f-1859-48c9-b568-19cd42c429ea",
+"sampleId": "K73",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T13:25:06.086Z",
+"firmwareStatus": "Segar",
+"vector": [
+123.0,
+556.0,
+164.0,
+150.0,
+264.0,
+129.0
+]
+},
+{
+"runId": "1bf24c05-38fc-4eb4-b35c-feeef63e040e",
+"sampleId": "K73",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T13:28:17.556Z",
+"firmwareStatus": "Segar",
+"vector": [
+-27.0,
+506.0,
+170.0,
+138.0,
+106.0,
+-46.0
+]
+},
+{
+"runId": "45c67af1-1b3d-41e2-ae07-aa096cc784c0",
+"sampleId": "K73",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T13:32:01.028Z",
+"firmwareStatus": "Segar",
+"vector": [
+74.0,
+515.0,
+149.0,
+137.0,
+223.0,
+88.0
+]
+},
+{
+"runId": "82326cd9-d437-4aaf-8721-5a84ba0f7fb1",
+"sampleId": "K74",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T13:35:37.914Z",
+"firmwareStatus": "Segar",
+"vector": [
+17.0,
+439.0,
+126.0,
+112.0,
+169.0,
+23.0
+]
+},
+{
+"runId": "3443251b-7526-47ce-a759-61b6dcc2b26c",
+"sampleId": "K74",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T13:39:02.265Z",
+"firmwareStatus": "Segar",
+"vector": [
+-1.0,
+503.0,
+150.0,
+130.0,
+172.0,
+0.0
+]
+},
+{
+"runId": "ddcd1649-8b29-45d7-a88b-2d31a55b5d0e",
+"sampleId": "K74",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T13:45:06.527Z",
+"firmwareStatus": "Segar",
+"vector": [
+22.0,
+510.0,
+137.0,
+125.0,
+223.0,
+34.0
+]
+},
+{
+"runId": "ee896545-a31a-4f6b-a2bb-bc1fc38cd292",
+"sampleId": "K74",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T13:48:09.160Z",
+"firmwareStatus": "Segar",
+"vector": [
+128.0,
+682.0,
+160.0,
+159.0,
+345.0,
+147.0
+]
+},
+{
+"runId": "b9ff7d96-35c3-4995-8670-a50d9f8aae08",
+"sampleId": "K74",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T13:52:44.374Z",
+"firmwareStatus": "Segar",
+"vector": [
+-52.0,
+355.0,
+74.0,
+69.0,
+227.0,
+-41.0
+]
+},
+{
+"runId": "8c9ac449-60b1-49d3-aedc-e037351b7605",
+"sampleId": "K75",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T13:58:17.423Z",
+"firmwareStatus": "Segar",
+"vector": [
+-130.0,
+274.0,
+62.0,
+59.0,
+222.0,
+-42.0
+]
+},
+{
+"runId": "18fcfc99-b5fd-43ac-836a-a8c178f98821",
+"sampleId": "K75",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T14:02:01.948Z",
+"firmwareStatus": "Segar",
+"vector": [
+64.0,
+393.0,
+103.0,
+99.0,
+256.0,
+31.0
+]
+},
+{
+"runId": "904a4f28-575b-437b-8e77-bc3a4c232293",
+"sampleId": "K75",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T14:05:07.053Z",
+"firmwareStatus": "Segar",
+"vector": [
+133.0,
+555.0,
+119.0,
+119.0,
+309.0,
+106.0
+]
+},
+{
+"runId": "a7867165-b079-4ec4-b9b9-256f0cadf984",
+"sampleId": "K75",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T14:08:30.165Z",
+"firmwareStatus": "Segar",
+"vector": [
+46.0,
+484.0,
+135.0,
+122.0,
+233.0,
+41.0
+]
+},
+{
+"runId": "177e9d61-6fc8-42bd-85dd-d9f8aeaacb6f",
+"sampleId": "K75",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T14:14:04.101Z",
+"firmwareStatus": "Segar",
+"vector": [
+53.0,
+442.0,
+100.0,
+96.0,
+251.0,
+-8.0
+]
+},
+{
+"runId": "00875546-2994-4812-87af-475707950a6e",
+"sampleId": "K76",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T14:18:11.205Z",
+"firmwareStatus": "Segar",
+"vector": [
+84.0,
+582.0,
+123.0,
+124.0,
+292.0,
+28.0
+]
+},
+{
+"runId": "b88598dc-0256-496b-a46d-01a0afe2d2ba",
+"sampleId": "K76",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T14:23:58.138Z",
+"firmwareStatus": "Segar",
+"vector": [
+89.0,
+647.0,
+168.0,
+165.0,
+360.0,
+105.0
+]
+},
+{
+"runId": "f1714cca-12d5-4bf2-bb72-b418da19d04f",
+"sampleId": "K76",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T14:28:41.046Z",
+"firmwareStatus": "Segar",
+"vector": [
+12.0,
+600.0,
+162.0,
+157.0,
+245.0,
+28.0
+]
+},
+{
+"runId": "26735cbb-387a-4fe1-acc7-13f0eae39b27",
+"sampleId": "K76",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T14:32:23.531Z",
+"firmwareStatus": "Segar",
+"vector": [
+-29.0,
+546.0,
+137.0,
+131.0,
+237.0,
+-4.0
+]
+},
+{
+"runId": "c509240e-4dfd-4f4d-82a8-39060ce8a09c",
+"sampleId": "K76",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T14:36:31.579Z",
+"firmwareStatus": "Segar",
+"vector": [
+-33.0,
+581.0,
+150.0,
+139.0,
+242.0,
+-9.0
+]
+},
+{
+"runId": "60c55fd6-dc90-402b-9534-cacde6d3930a",
+"sampleId": "K77",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T14:42:29.119Z",
+"firmwareStatus": "Segar",
+"vector": [
+-83.0,
+356.0,
+101.0,
+94.0,
+201.0,
+-57.0
+]
+},
+{
+"runId": "3a32ab5a-5f40-4db9-9d19-a2ae26a9e9c0",
+"sampleId": "K77",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T14:46:16.439Z",
+"firmwareStatus": "Segar",
+"vector": [
+51.0,
+452.0,
+117.0,
+114.0,
+214.0,
+2.0
+]
+},
+{
+"runId": "4f2efd09-c1ed-4d4d-bb89-aed415aa019f",
+"sampleId": "K77",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T14:49:22.868Z",
+"firmwareStatus": "Segar",
+"vector": [
+18.0,
+424.0,
+111.0,
+106.0,
+198.0,
+9.0
+]
+},
+{
+"runId": "cc18185c-0abc-4e03-b77b-718a3beda0b5",
+"sampleId": "K77",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T14:52:37.270Z",
+"firmwareStatus": "Segar",
+"vector": [
+38.0,
+511.0,
+141.0,
+131.0,
+227.0,
+53.0
+]
+},
+{
+"runId": "687b9aa9-6c12-4803-b78f-d51c2865c07f",
+"sampleId": "K77",
+"condition": "Roti hari ke-5",
+"storageDays": 6.0,
+"time": "2026-12-13T14:56:05.320Z",
+"firmwareStatus": "Segar",
+"vector": [
+43.0,
+478.0,
+132.0,
+124.0,
+211.0,
+30.0
+]
+}
+]

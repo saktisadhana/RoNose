@@ -362,7 +362,7 @@ body { font-family: Manrope, 'Segoe UI', sans-serif; }
 .rn-section-actions .rn-button { padding: 13px 18px 13px 16px; }
 .rn-session-list { gap: 18px; }
 .rn-session-scroll { position: relative; padding: 6px; border-radius: 18px; background: var(--surface); }
-.rn-session-table { width: 100%; min-width: 66rem; border-collapse: separate; border-spacing: 0; }
+.rn-session-table { width: 100%; min-width: 74rem; border-collapse: separate; border-spacing: 0; }
 .rn-session-table th, .rn-session-table td { padding: 12px 10px; border-top: 1px solid var(--line); text-align: left; vertical-align: middle; font-size: .875rem; line-height: 1.125rem; font-weight: 600; color: var(--ink); }
 .rn-session-table thead th { border-top: 0; font-size: .75rem; line-height: 1rem; font-weight: 700; color: var(--muted); }
 .rn-session-table tbody tr[data-selected='true'] > * { border-top-color: transparent; background: var(--secondary-container); color: var(--on-secondary-container); }

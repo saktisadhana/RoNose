@@ -2,7 +2,8 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { missingRanges, runState } from './acquisition.mjs';
 import { downloadReadings } from './dataFormat.mjs';
 import { formatDate, sensors } from './readings.mjs';
-import { formatStorage, usbConditions } from './sampleMeta.mjs';
+import { formatStorage, isPlainBread, usbConditions } from './sampleMeta.mjs';
+import { predictVector } from './supervisedModel.mjs';
 import { Icon, Notice, Pills } from './rn.jsx';
 import { cleanNote, labels } from './workbench.mjs';
 import { explainRunTraining } from './dayZeroTraining.mjs';
@@ -19,6 +20,7 @@ const group = run => JSON.stringify([run.sampleId, run.condition, run.trial]);
 const pageSize = () => matchMedia('(max-width: 760px)').matches ? 10 : 50;
 const filters = [['all', 'Semua'], ['valid', 'Valid'], ['invalid', 'Tidak valid'], ['unlabeled', 'Tanpa label']];
 const emptyNote = cleanNote();
+const featureLoads = 3;
 // A run this old has stopped recording, so its frame counts no longer change.
 const isComplete = run => run.count && runState(run.count.sampling, run) === 'complete';
 
@@ -225,6 +227,43 @@ export default function SessionView({ backend, hidden, captureState, separator =
   useEffect(() => () => clearTimeout(undoTimer.current), []);
 
   const shown = visible.slice(0, limit);
+
+  // ML guess per finished plain-bread session on screen. A run's 60 s feature vector is read once, then kept on the run.
+  const model = dayZero?.activeSupervised ?? null;
+  const [vectors, setVectors] = useState({});
+  const mlReady = run => Boolean(run.sampleId) && !explored(run) && isPlainBread(run.breadType) && (run.samplingSeconds ?? 60) >= 60
+    && isComplete(run) && captureState.id !== run.id;
+  const vectorOf = run => run.id in vectors ? vectors[run.id] : run.summary && 'vector' in run.summary ? run.summary.vector : undefined;
+  const wanted = model && backend.runFeatures ? shown.filter(run => mlReady(run) && vectorOf(run) === undefined) : [];
+  const wantedKey = wanted.map(run => run.id).join();
+  useEffect(() => {
+    if (hidden || !wantedKey) return;
+    let ignore = false;
+    const queue = wanted.slice();
+    async function worker() {
+      while (queue.length && !ignore) {
+        const run = queue.shift();
+        const vector = await backend.runFeatures(run).then(result => result.vector ?? null).catch(() => null);
+        if (!ignore) setVectors(value => ({ ...value, [run.id]: vector }));
+      }
+    }
+    void Promise.all(Array.from({ length: featureLoads }, worker));
+    return () => { ignore = true; };
+    // wanted is rebuilt each render; wantedKey names exactly the runs still missing a vector.
+  }, [backend, hidden, wantedKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function guessCell(run, note) {
+    if (!run.sampleId) return <span className="rn-cell-note">–</span>;
+    if (!model) return <span className="rn-cell-note">Belum aktif</span>;
+    if (captureState.id === run.id) return <span className="rn-cell-note">Sedang direkam</span>;
+    if (!mlReady(run)) return <span className="rn-cell-note">{run.count === null ? 'Belum diperiksa' : !isComplete(run) && !explored(run) && isPlainBread(run.breadType) ? 'Menunggu 60 detik' : 'Tidak dinilai'}</span>;
+    const vector = vectorOf(run);
+    if (vector === undefined) return <span className="rn-cell-note" role="status">Menghitung…</span>;
+    if (!vector) return <span className="rn-cell-note">Fitur tidak lengkap</span>;
+    const { label } = predictVector(vector, model);
+    return <><span className="rn-label-chip" data-label={label}>{label}</span>
+      {note.label && note.label !== label && <span className="rn-cell-note" data-tone="warn">Beda dari pengamat</span>}</>;
+  }
   // Batch actions reach only rows on screen.
   const pickable = shown.filter(run => run.sampleId);
   const chosen = pickable.filter(run => picked.has(run.id));
@@ -279,7 +318,7 @@ export default function SessionView({ backend, hidden, captureState, separator =
               <thead><tr>
                 <th scope="col" className="rn-pick-col"><input type="checkbox" aria-label="Pilih semua sesi bersampel yang tampil" disabled={!pickable.length}
                   checked={pickable.length > 0 && chosen.length === pickable.length} onChange={event => setPicked(event.target.checked ? new Set(pickable.map(run => run.id)) : new Set())} /></th>
-                {['Waktu (WIB)', 'Sampel', 'Kondisi', 'Kelengkapan', 'Alat'].map(label => <th key={label} scope="col">{label}</th>)}
+                {['Waktu (WIB)', 'Sampel', 'Kondisi', 'Kelengkapan', 'Alat', 'Tebakan ML'].map(label => <th key={label} scope="col">{label}</th>)}
                 <th scope="col"><span className="rn-th-legend">Label pengamat <LabelLegend /></span></th>
                 {['Catatan', 'Valid'].map(label => <th key={label} scope="col">{label}</th>)}
               </tr></thead>
@@ -303,6 +342,7 @@ export default function SessionView({ backend, hidden, captureState, separator =
                     <span className="rn-data rn-run-count">{run.count === null ? '–' : samplingCount(run, run.count.sampling)}</span></span></td>
                   <td data-label="Alat">{run.deviceStatus ? <span className="rn-label-chip" data-label={run.deviceStatus}>{run.deviceStatus}</span> : <span className="rn-cell-note">–</span>}
                     {disagree && <span className="rn-cell-note" data-tone="warn">Beda dari pengamat</span>}</td>
+                  <td data-label="Tebakan ML">{guessCell(run, note)}</td>
                   <td data-label="Label pengamat">{run.sampleId ? <><span className="rn-select rn-label-select" data-label={note.label ?? undefined}>
                     <select value={note.label ?? ''} aria-label={`Label pengamat ${name}`} onChange={event => change(run, { label: event.target.value || null }, `Label ${run.sampleId} diubah ke ${event.target.value || 'Belum dinilai'}`)}>
                       <option value="">Belum dinilai</option>{labels.map(label => <option key={label}>{label}</option>)}

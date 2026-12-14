@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import bundled from './dayZeroModel.json';
+import bundledSupervised from './supervisedBundled.json';
 import { candidateKey, trainDayZero, trainingCandidates } from './dayZeroTraining.mjs';
 import { supervisedCandidateKey, supervisedCandidates, supervisedProgress, trainSupervised } from './supervisedModel.mjs';
 
@@ -146,7 +147,9 @@ export function useDayZeroModel(backend) {
   const progress = useMemo(() => supervisedProgress(knownRuns, notesByRun), [knownRuns, notesByRun]);
 
   return {
-    model: stored ?? bundled, stored, bundled, supervised, progress, coverage,
+    model: stored ?? bundled, stored, bundled, supervised, bundledSupervised,
+    // The account's own model once labels allow one, otherwise the model shipped from the lab workbook.
+    activeSupervised: supervised ?? bundledSupervised, progress, coverage,
     notes: notesByRun, runs: knownRuns, rememberNote, forgetNote,
     status, pending, last, train, schedule,
   };
