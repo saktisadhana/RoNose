@@ -22,7 +22,7 @@ constexpr int CONDITION_COUNT = sizeof(CONDITIONS) / sizeof(CONDITIONS[0]);
 Adafruit_ADS1115 adc[2];
 DeviceWifi deviceWifi;
 Ticker pumpCutoff;
-constexpr const char* FW_BUILD = "v5-moldscore-1";
+constexpr const char* FW_BUILD = "v5-purgepump-1";
 float baseline[6], values[6];
 bool hasBaseline = false;
 enum Phase { WARMUP, CALIBRATING, READY, SAMPLING, PURGE, ADC_ERROR, HOLD };
@@ -122,7 +122,7 @@ bool recovered() {
   return true;
 }
 
-// Sampling is over and the pump is off; the sensors are not purged until PURGE arrives.
+// Sampling is over and the pump is off; the sensors are not purged until PURGE arrives (then the pump runs).
 void startHold() {
   pumpOff();
   pumpCutoff.detach();
@@ -130,16 +130,23 @@ void startHold() {
   holdSeconds = 0;
 }
 
-void startPurge() {
+// pumpOn runs the pump through the purge (clean air flushes the chamber) for at most purgeMax seconds; the
+// cutoff is independent of the main loop, like the sampling one. Only the purge that follows TAHAN uses it.
+void startPurge(bool pumpOn = false) {
   pumpOff();
   pumpCutoff.detach();
   phase = PURGE;
   purgeStart = elapsed;
+  if (!pumpOn) return;
+  pumpCutoff.once_ms(static_cast<uint32_t>(config.purgeMax) * TICK_MS, pumpOff);
+  digitalWrite(RELAY_PIN, HIGH);
 }
 
 // DONE,session,samplingSeconds,purgeSeconds,recovered
 void finishRun(bool clean) {
   Serial.printf("DONE,%d,%d,%d,%d\n", session, purgeStart, elapsed - purgeStart, clean ? 1 : 0);
+  pumpOff();
+  pumpCutoff.detach();
   phase = READY;
 }
 
@@ -199,7 +206,7 @@ void tick() {
     if (holdBeforePurge && !exploring) startHold();
     else startPurge();
   }
-  if (phase == HOLD && ++holdSeconds > HOLD_MAX_SECONDS) startPurge();
+  if (phase == HOLD && ++holdSeconds > HOLD_MAX_SECONDS) startPurge(true);
   if (phase == PURGE && elapsed >= ELAPSED_LIMIT) finishRun(false);
   reportState();
   if (phase == WARMUP) Serial.printf("WARMUP,%lu\n", (WARMUP_MS - min(WARMUP_MS, millis() - bootAt)) / 1000);
@@ -245,7 +252,7 @@ void readCommands() {
         if (phase != SAMPLING && phase != PURGE && saveConfig(command + 11)) { Serial.println("CONFIG_OK"); reportConfig(); }
         else Serial.println("CONFIG_REJECTED");
       } else if (!invalidCommand && phase == HOLD && strcmp(command, "PURGE") == 0) {
-        startPurge();
+        startPurge(true);
         nextTick = millis();
       } else if (!invalidCommand && phase == READY && (strcmp(command, "HOLD 0") == 0 || strcmp(command, "HOLD 1") == 0)) {
         holdBeforePurge = command[5] == '1';

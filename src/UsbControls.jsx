@@ -536,7 +536,7 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
       </div>
       <p className="rn-usb-instruction" role="status">{instruction}</p>
       {canPurge && <Notice tone="warn" className="rn-usb-purge" action={<button type="button" className="rn-button" data-tone="signal" disabled={pending === 'purge'} onClick={startPurgeNow}>{pending === 'purge' ? 'Memulai purge…' : 'Mulai purge'}</button>}>
-        Sampling selesai dan pompa mati. Alat menunggu: keluarkan sampel, lalu tekan Mulai purge. Purge mulai sendiri setelah 10 menit.</Notice>}
+        Sampling selesai dan pompa mati. Alat menunggu: keluarkan sampel, lalu tekan Mulai purge; pompa menyala selama purge. Purge mulai sendiri setelah 10 menit.</Notice>}
       {supported && !headButton && <div className="rn-usb-mode">
         <Field label="Mode USB"><Select value={mode} disabled={link !== 'closed'} onChange={event => {
           setMode(event.target.value);

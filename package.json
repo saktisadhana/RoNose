@@ -1,7 +1,7 @@
 {
   "name": "ronose-dashboard",
-  "version": "1.7.1",
-  "release": "Titik Monitoring Tersambung",
+  "version": "1.7.2",
+  "release": "Pompa Menyala Saat Purge Manual",
   "private": true,
   "type": "module",
   "scripts": {

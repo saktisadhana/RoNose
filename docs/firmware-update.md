@@ -80,6 +80,6 @@ Lakukan ini bila ingin semua orang mendapat versi baru lewat **Bawaan situs**, a
 
 ## Tombol Mulai purge (belum dikompilasi)
 
-`roonose_usb.ino` kini punya fase `TAHAN`: dengan perintah `HOLD 1` sesi dataset berhenti setelah sampling (pompa mati, tanpa bacaan tersimpan, jam sesi tidak maju) sampai perintah `PURGE` tiba atau 600 detik lewat. Situs menampilkan saklar dan tombol **Mulai purge** hanya setelah alat membalas `HOLD,0|1`, jadi firmware lama tidak terpengaruh.
+`roonose_usb.ino` kini punya fase `TAHAN`: dengan perintah `HOLD 1` sesi dataset berhenti setelah sampling (pompa mati, tanpa bacaan tersimpan, jam sesi tidak maju) sampai perintah `PURGE` tiba atau 600 detik lewat. Purge yang dimulai dari `TAHAN` menyalakan pompa (relay GPIO10) selama purge, paling lama `purgeMax` detik, dan mematikannya saat purge selesai. Purge otomatis tanpa `HOLD` tetap tanpa pompa. Situs menampilkan saklar dan tombol **Mulai purge** hanya setelah alat membalas `HOLD,0|1`, jadi firmware lama tidak terpengaruh.
 
 Berkas `.bin` di `public/firmware/` belum memuat perubahan ini. Untuk mengaktifkannya: ubah `FW_BUILD` dan `currentFwBuild` ke tag baru (mis. `v5-purgehold-1`), kompilasi dengan perintah arduino-cli di README, salin keempat berkas, jalankan `node scripts/build_firmware_manifest.mjs`, lalu `npm test` dan pasang lewat halaman **Alat**.
