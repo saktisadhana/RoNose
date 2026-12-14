@@ -20,6 +20,12 @@ function tracePath(points, x, y) {
   return path;
 }
 
+// Joins every reading to the next one, across gaps too; drawn thin and dashed so a bridge never reads as a measurement.
+function bridgePath(points, x, y) {
+  return points.filter(point => point.value != null)
+    .map((point, index) => `${index ? 'L' : 'M'}${x(point.time).toFixed(2)},${y(point.value).toFixed(2)}`).join('');
+}
+
 // One zero-length round-capped stroke per reading: a dot that stays circular under the stretched viewBox.
 function dotPath(points, x, y) {
   return points.filter(point => point.value != null).map(point => `M${x(point.time).toFixed(2)},${y(point.value).toFixed(2)}l0,0`).join('');
@@ -31,6 +37,7 @@ function TraceLane({ channel, start, end, domain, cursor, onPick }) {
   const x = time => pad + (time - start) / (end - start) * (viewWidth - 2 * pad);
   const y = value => pad + (max - value) / (max - min) * (viewHeight - 2 * pad);
   const path = useMemo(() => tracePath(channel.points, x, y), [channel.points, start, end, min, max]);
+  const bridge = useMemo(() => channel.count > 1 ? bridgePath(channel.points, x, y) : '', [channel.points, channel.count, start, end, min, max]);
   const dots = useMemo(() => channel.count <= 150 ? dotPath(channel.points, x, y) : '', [channel.points, channel.count, start, end, min, max]);
   const reference = channel.baselineLine;
   const plotX = x(cursor.time);
@@ -46,6 +53,7 @@ function TraceLane({ channel, start, end, domain, cursor, onPick }) {
     <svg className="lane-plot" aria-hidden="true" viewBox={`0 0 ${viewWidth} ${viewHeight}`} preserveAspectRatio="none" onClick={inspect}>
       <defs><clipPath id={sweepId}><rect className="lane-sweep" x={0} y={0} width={viewWidth} height={viewHeight} /></clipPath></defs>
       {reference !== null && <line className="lane-reference" x1={pad} x2={viewWidth - pad} y1={y(reference)} y2={y(reference)} vectorEffect="non-scaling-stroke" />}
+      {bridge && <path className="lane-bridge" d={bridge} clipPath={`url(#${sweepId})`} vectorEffect="non-scaling-stroke" />}
       <path className="lane-curve" d={path} clipPath={`url(#${sweepId})`} vectorEffect="non-scaling-stroke" />
       {dots && <path className="lane-dots" d={dots} clipPath={`url(#${sweepId})`} vectorEffect="non-scaling-stroke" />}
       <line className="lane-cursor" x1={plotX} x2={plotX} y1={0} y2={viewHeight} vectorEffect="non-scaling-stroke" />

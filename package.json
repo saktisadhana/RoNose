@@ -1,7 +1,7 @@
 {
   "name": "ronose-dashboard",
-  "version": "1.7.0",
-  "release": "Grafik Sesi & Purge Manual",
+  "version": "1.7.1",
+  "release": "Titik Monitoring Tersambung",
   "private": true,
   "type": "module",
   "scripts": {

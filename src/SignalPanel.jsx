@@ -33,6 +33,7 @@ function SignalPlot({ data, signal, cursor, onSelect, sensor }) {
           <YAxis domain={yDomain} ticks={signal.ticks} tick={axisTick} width="auto" tickSize={5} tickMargin={7} tickLine={{ stroke: 'var(--axis)' }} axisLine={{ stroke: 'var(--axis)' }} tickFormatter={formatNumber} />
           {signal.baselineLine !== null && <ReferenceLine y={signal.baselineLine} stroke="var(--reference)" strokeWidth={1.2} strokeDasharray="7 4" />}
           {gaps.length <= 8 && gaps.map(point => <ReferenceLine key={point.time} x={point.time} stroke="var(--missing)" strokeDasharray="2 5" />)}
+          <Line dataKey="value" type="linear" stroke="var(--signal)" strokeWidth={1.2} strokeDasharray="2 4" strokeOpacity={0.6} connectNulls dot={false} activeDot={false} isAnimationActive={false} legendType="none" tooltipType="none" />
           <Line dataKey="value" name={sensor.name} type="linear" stroke="var(--signal)" strokeWidth={2} connectNulls={false} dot={dots} activeDot={false} isAnimationActive={false} />
           <ReferenceLine x={cursor.time} stroke="var(--cursor)" strokeDasharray="3 4" />
           {cursor.value !== null && <ReferenceDot x={cursor.time} y={cursor.value} r={4} fill="var(--scope)" stroke="var(--signal)" strokeWidth={2} />}
