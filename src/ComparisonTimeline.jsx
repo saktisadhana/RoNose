@@ -20,12 +20,18 @@ function tracePath(points, x, y) {
   return path;
 }
 
+// One zero-length round-capped stroke per reading: a dot that stays circular under the stretched viewBox.
+function dotPath(points, x, y) {
+  return points.filter(point => point.value != null).map(point => `M${x(point.time).toFixed(2)},${y(point.value).toFixed(2)}l0,0`).join('');
+}
+
 function TraceLane({ channel, start, end, domain, cursor, onPick }) {
   const sweepId = useId();
   const [min, max] = domain;
   const x = time => pad + (time - start) / (end - start) * (viewWidth - 2 * pad);
   const y = value => pad + (max - value) / (max - min) * (viewHeight - 2 * pad);
   const path = useMemo(() => tracePath(channel.points, x, y), [channel.points, start, end, min, max]);
+  const dots = useMemo(() => channel.count <= 150 ? dotPath(channel.points, x, y) : '', [channel.points, channel.count, start, end, min, max]);
   const reference = channel.baselineLine;
   const plotX = x(cursor.time);
 
@@ -41,6 +47,7 @@ function TraceLane({ channel, start, end, domain, cursor, onPick }) {
       <defs><clipPath id={sweepId}><rect className="lane-sweep" x={0} y={0} width={viewWidth} height={viewHeight} /></clipPath></defs>
       {reference !== null && <line className="lane-reference" x1={pad} x2={viewWidth - pad} y1={y(reference)} y2={y(reference)} vectorEffect="non-scaling-stroke" />}
       <path className="lane-curve" d={path} clipPath={`url(#${sweepId})`} vectorEffect="non-scaling-stroke" />
+      {dots && <path className="lane-dots" d={dots} clipPath={`url(#${sweepId})`} vectorEffect="non-scaling-stroke" />}
       <line className="lane-cursor" x1={plotX} x2={plotX} y1={0} y2={viewHeight} vectorEffect="non-scaling-stroke" />
       {cursor.value !== null && <line className="lane-marker" x1={plotX} x2={plotX} y1={y(cursor.value)} y2={y(cursor.value)} vectorEffect="non-scaling-stroke" />}
     </svg>

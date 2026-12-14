@@ -10,6 +10,7 @@ import { explainRunTraining } from './dayZeroTraining.mjs';
 import { SampleTimeline } from './SamplePhotos.jsx';
 import { LabelLegend } from './MonitoringCards.jsx';
 const DatasetDialog = lazy(() => import('./DatasetDialog.jsx'));
+const SessionChart = lazy(() => import('./SessionChart.jsx'));
 
 const stateLabels = { none: 'Tidak dimulai', partial: 'Tidak lengkap', complete: 'Lengkap', explore: 'Eksplorasi' };
 const explored = run => run.mode === 'eksplorasi';
@@ -108,6 +109,7 @@ function RunDetail({ run, backend, revision, active, heading, separator, sampleR
         {run.fwBuild && <>Build firmware: <b className="rn-data">{run.fwBuild}</b>{run.baseline ? ' · ' : ''}</>}
         {run.baseline && <>Baseline udara bersih: <span className="rn-data">{sensors.map(s => `${s.name} ${run.baseline[s.key]}`).join(' · ')} mV</span></>}
       </p>}
+      {rows.length > 0 && <Suspense fallback={<p className="rn-note" role="status">Memuat grafik…</p>}><SessionChart rows={rows} run={run} /></Suspense>}
       {rows.length ? <>
         <div className="table-scroll rn-raw-scroll" role="region" tabIndex={0} aria-label="Rekaman mentah per detik">
           <table className="rn-raw-table">

@@ -933,3 +933,7 @@ a.rn-model-chip:hover { background: var(--container-high); }
   .rn-session-table tr[data-selected='true'] { background: var(--secondary-container); }
   .rn-session-table tr[data-picked] { box-shadow: inset 0 0 0 2px var(--primary); }
 }
+
+.rn-usb-hold { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 12px; }
+.rn-usb-hold label { font-weight: 650; font-size: .9375rem; }
+.rn-usb-hold .rn-note { grid-column: 1 / -1; }

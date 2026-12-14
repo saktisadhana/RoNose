@@ -223,3 +223,36 @@ test('firmware build tag matches across sketch, dashboard and bundled binary', (
   const binary = readFileSync(new URL('../public/firmware/roonose-usb-v5.bin', import.meta.url));
   assert.ok(binary.includes(currentFwBuild), 'rebuild public/firmware/roonose-usb-v5.bin after bumping FW_BUILD');
 });
+
+test('hold before purge: only firmware that announces HOLD accepts it, and PURGE only works while the board is in TAHAN', async () => {
+  assert.deepEqual(decodeUsbLine('HOLD,1', 5), { type: 'hold', on: true });
+  assert.deepEqual(decodeUsbLine('HOLD,0', 5), { type: 'hold', on: false });
+  assert.equal(decodeUsbLine('HOLD,2', 5), null);
+  assert.deepEqual(decodeUsbLine('RONOSE_USB_V5,TAHAN,OFF,UNSET', 5), { type: 'state', phase: 'TAHAN', version: 5, pump: false, wifi: 'UNSET' });
+  // The board stores nothing while waiting, so a CSV row can never carry the TAHAN phase.
+  assert.equal(decodeUsbLine('CSV,7,Roti hari ke-2,3,60,TAHAN,210,325,415,505,620,615,SEGAR', 5), null);
+
+  const commands = [];
+  let input, notify = () => {};
+  const port = {
+    async open() {}, async close() {},
+    readable: new ReadableStream({ start(c) { input = c; } }),
+    writable: new WritableStream({ write(data) { commands.push(new TextDecoder().decode(data)); } }),
+  };
+  const session = await openUsbSession(port, () => notify());
+  const push = line => new Promise(resolve => { notify = resolve; input.enqueue(new TextEncoder().encode(`${line}\n`)); });
+  await push('RONOSE_USB_V5,SIAP,OFF,UNSET');
+  await assert.rejects(session.setHold(true), /firmware terbaru/);
+  await push('HOLD,0');
+  assert.equal(session.holdSupported, true);
+  await session.setHold(true);
+  await session.start(3, 1, 60);
+  await push('RONOSE_USB_V5,SAMPLING,ON,UNSET');
+  await assert.rejects(session.startPurge(), /tidak sedang menunggu/);
+  await push('RONOSE_USB_V5,TAHAN,OFF,UNSET');
+  await session.startPurge();
+  await push('RONOSE_USB_V5,PURGE,OFF,UNSET');
+  await assert.rejects(session.startPurge(), /tidak sedang menunggu/);
+  await session.close();
+  assert.deepEqual(commands.filter(line => line !== 'CONFIG_GET\n'), ['HOLD 1\n', 'START 3 1 60\n', 'PURGE\n']);
+});

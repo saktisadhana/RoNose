@@ -30,6 +30,7 @@ const phases = {
   SIAP: ['Siap', 'Masukkan sampel saat siap, lalu tekan Mulai sesi.'],
   SAMPLING: ['Sampling', 'Biarkan sampel di ruang uji.'],
   PURGE: ['Purge', 'Keluarkan sampel dan buka ruang uji.'],
+  TAHAN: ['Tahan', 'Sampling selesai. Keluarkan sampel, lalu tekan Mulai purge.'],
   GALAT_ADC: ['Galat ADC', 'ADS1115 tidak terdeteksi. Periksa sambungan PCB dan nyalakan ulang.'],
 };
 const wifiLabels = { UNSET: 'Belum diatur', CONNECTING: 'Menyambungkan', CONNECTED: 'Tersambung', OFFLINE: 'Tidak tersambung' };
@@ -73,6 +74,8 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
   const [live, setLive] = useState(null);
   const [baselineValues, setBaselineValues] = useState(null);
   const [fwBuild, setFwBuild] = useState(null);
+  const [holdSupported, setHoldSupported] = useState(false);
+  const [holdBefore, setHoldBefore] = useState(true);
   const [ticksAfterConfig, setTicksAfterConfig] = useState(0);
   const hasConfig = useRef(false);
   const [deviceConfig, setDeviceConfig] = useState(null);
@@ -181,6 +184,7 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
       if (lastPhase.current && lastPhase.current !== event.phase) {
         if (prefs.current?.operatorSound) beep();
         if (event.phase === 'PURGE' && prefs.current?.notifyPurge) notify('Purge dimulai', 'Keluarkan sampel dan buka ruang uji.');
+        if (event.phase === 'TAHAN' && prefs.current?.notifyPurge) notify('Sampling selesai', 'Keluarkan sampel, lalu tekan Mulai purge.');
       }
       lastPhase.current = event.phase;
       setPhase(event.phase);
@@ -195,13 +199,15 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
       if (!current || current.armed) setPending(null);
       if (event.phase !== 'SIAP') setLive(null);
       if (!['SAMPLING', 'PURGE'].includes(event.phase)) setReading(null);
-      if (event.phase !== 'SAMPLING' && event.phase !== 'PURGE') setSampleStatus(null);
+      if (!['SAMPLING', 'PURGE', 'TAHAN'].includes(event.phase)) setSampleStatus(null);
     } else if (event.type === 'warmup') {
       setWarmup(event.seconds);
     } else if (event.type === 'live') {
       setLive(event.values);
     } else if (event.type === 'baseline') {
       setBaselineValues(event.values);
+    } else if (event.type === 'hold') {
+      setHoldSupported(true);
     } else if (event.type === 'build') {
       setFwBuild(event.build);
     } else if (event.type === 'config') {
@@ -298,6 +304,7 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
         setLive(null);
         setBaselineValues(null);
         setFwBuild(null);
+        setHoldSupported(false);
         setTicksAfterConfig(0);
         hasConfig.current = false;
         setReading(null);
@@ -376,7 +383,11 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
     }
     try {
       if (runKind === 'eksplorasi') await handle.explore(Number(condition), current.trial);
-      else await handle.start(Number(condition), current.trial, samplingSeconds);
+      else {
+        // Sent just before START so the board applies it to this run; it only answers while idle.
+        if (handle.holdSupported) await handle.setHold(holdBefore);
+        await handle.start(Number(condition), current.trial, samplingSeconds);
+      }
     }
     catch {
       if (!mounted.current || capture.current !== current) return;
@@ -393,6 +404,15 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
     setPending('stop');
     setFault('');
     try { await handle.stop(); }
+    catch (error) { if (mounted.current) { setPending(null); setFault(error.message); } }
+  }
+
+  async function startPurgeNow() {
+    const handle = session.current;
+    if (!handle || pending === 'purge') return;
+    setPending('purge');
+    setFault('');
+    try { await handle.startPurge(); }
     catch (error) { if (mounted.current) { setPending(null); setFault(error.message); } }
   }
 
@@ -459,7 +479,7 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
 
   const isV4 = version >= 4;
   const wifi = phase && isV4 ? deviceStatus?.wifi : null;
-  const busy = Boolean(pending || capture.current || savingWifi) || wifi === 'CONNECTING' || ['SAMPLING', 'PURGE', 'KALIBRASI'].includes(phase);
+  const busy = Boolean(pending || capture.current || savingWifi) || wifi === 'CONNECTING' || ['SAMPLING', 'PURGE', 'KALIBRASI', 'TAHAN'].includes(phase);
   const ready = link === 'open' && phase === 'SIAP' && !busy;
   const canStart = ready && !needsUpgrade && !needsSeries && !receipt?.waiting;
   const isBlynk = mode === 'blynk';
@@ -471,6 +491,7 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
   const progress = !activeRow ? null : activeRow.phase === 'SAMPLING'
     ? `${activeRow.elapsed + 1}${runSampling ? ` / ${runSampling}` : ''}`
     : runPurgeStart === null ? '–' : `${activeRow.elapsed - runPurgeStart + 1}${version < 5 ? ' / 60' : ''}`;
+  const canPurge = Boolean(link === 'open' && phase === 'TAHAN' && session.current);
   const canStop = Boolean(activeCapture?.armed && activeCapture.mode === 'eksplorasi' && phase === 'SAMPLING');
   const phaseLabel = link === 'closed' ? 'Terputus' : link === 'opening' ? 'Membuka port…' : phases[phase]?.[0] ?? 'Menunggu alat';
   const instruction = !supported ? 'Buka di Chrome atau Edge desktop untuk mengontrol ESP32 lewat USB.' : link === 'closed'
@@ -514,6 +535,8 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
         {headButton && connectButton}
       </div>
       <p className="rn-usb-instruction" role="status">{instruction}</p>
+      {canPurge && <Notice tone="warn" className="rn-usb-purge" action={<button type="button" className="rn-button" data-tone="signal" disabled={pending === 'purge'} onClick={startPurgeNow}>{pending === 'purge' ? 'Memulai purge…' : 'Mulai purge'}</button>}>
+        Sampling selesai dan pompa mati. Alat menunggu: keluarkan sampel, lalu tekan Mulai purge. Purge mulai sendiri setelah 10 menit.</Notice>}
       {supported && !headButton && <div className="rn-usb-mode">
         <Field label="Mode USB"><Select value={mode} disabled={link !== 'closed'} onChange={event => {
           setMode(event.target.value);
@@ -529,7 +552,7 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
       {link !== 'closed' && !isBlynk && <dl className="usb-status rn-usb-status">
         <div><dt>Fase alat</dt><dd>{phaseLabel}</dd></div>
         {warmup !== null && <div><dt>Sisa pemanasan</dt><dd><span className="numeric">{warmup}</span> detik</dd></div>}
-        <div><dt>{phase === 'PURGE' ? 'Status akhir sampling' : 'Status roti'}</dt><dd>{['SAMPLING', 'PURGE'].includes(phase) ? sampleStatus ?? '–' : '–'}</dd></div>
+        <div><dt>{phase === 'PURGE' || phase === 'TAHAN' ? 'Status akhir sampling' : 'Status roti'}</dt><dd>{['SAMPLING', 'PURGE', 'TAHAN'].includes(phase) ? sampleStatus ?? '–' : '–'}</dd></div>
         <div><dt>Baseline udara bersih</dt><dd>{baselineLabel}</dd></div>
         {fwBuild && <div><dt>Build firmware</dt><dd className="numeric">{fwBuild}</dd></div>}
         {isV4 && <>
@@ -598,6 +621,11 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
               <Field label="Ulangan ke-"><input className="numeric" required name="trial" type="number" min="1" max="999" step="1" value={trial} onChange={event => setTrial(event.target.value)} /></Field>
             </fieldset>
           </form>
+          {holdSupported && timed && !exploring && <div className="rn-usb-hold">
+            <button type="button" role="switch" className="rn-switch" id="hold-switch" aria-checked={holdBefore} aria-describedby="hold-note" disabled={busy} onClick={() => setHoldBefore(value => !value)}><span aria-hidden="true" /></button>
+            <label htmlFor="hold-switch">Tunggu tombol sebelum purge</label>
+            <p className="rn-note" id="hold-note">{holdBefore ? 'Setelah sampling alat berhenti dan menunggu. Purge mulai saat Anda menekan Mulai purge (otomatis setelah 10 menit).' : 'Purge mulai otomatis begitu sampling selesai.'}</p>
+          </div>}
           {timed && <p className="rn-note" id="run-mode-note">{exploring
             ? 'Eksplorasi: berjalan sampai Anda menekan Hentikan sampling (paling lama 60 menit) dan tidak dinilai lengkap atau tidak lengkap.'
             : 'Dataset: durasi tetap, dinilai lengkap bila setiap detik sampling terekam. Purge berhenti saat sensor pulih.'}</p>}
@@ -608,7 +636,7 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
           {driftedChannels.length > 0 && <Notice tone="warn">Bacaan saat ini bergeser dari baseline udara bersih ({driftedChannels.join(', ')}). Bila ruang uji masih kosong, tunggu sensor stabil lalu tekan Kalibrasi baseline sebelum memasukkan sampel.</Notice>}
           <div className="rn-usb-actions">
             {canStop && <button type="button" className="rn-button" data-tone="ink" disabled={pending === 'stop'} onClick={stopExploration}>{pending === 'stop' ? 'Menghentikan…' : 'Hentikan sampling'}</button>}
-            {!canStop && <button type="button" className="rn-button" data-tone="ink" aria-disabled={!canStart} onClick={start}><Icon name="mulai" />{pending === 'reserve' ? 'Menyiapkan sesi…' : pending === 'start' ? 'Memulai…' : 'Mulai sesi'}</button>}
+            {!canStop && !canPurge && <button type="button" className="rn-button" data-tone="ink" aria-disabled={!canStart} onClick={start}><Icon name="mulai" />{pending === 'reserve' ? 'Menyiapkan sesi…' : pending === 'start' ? 'Memulai…' : 'Mulai sesi'}</button>}
             <button type="button" className="rn-button" aria-disabled={!ready || version < 2} aria-describedby="calibration-note" onClick={calibrate}><Icon name="kalibrasi" />{pending === 'calibrate' ? 'Meminta kalibrasi…' : 'Kalibrasi baseline'}</button>
             <p className="rn-note" id="calibration-note">{version === 1 ? 'Kalibrasi manual memerlukan firmware RoNose USB V2 atau lebih baru.' : 'Kosongkan ruang uji sebelum kalibrasi baseline.'}</p>
           </div>
@@ -626,7 +654,7 @@ export default function UsbControls({ hidden, saveReading, outbox, acquisition, 
       </div>}
       {OperatorMode && <Suspense fallback={<Notice role="status">Memuat mode operator…</Notice>}>
         <OperatorMode device={device} next={queue?.next} sound={Boolean(settings?.operatorSound)} canStart={canStart}
-          onStart={start} pending={pending} formReady={condition !== ''} onClose={closeOperator} />
+          onStart={start} onPurge={startPurgeNow} canPurge={canPurge} pending={pending} formReady={condition !== ''} onClose={closeOperator} />
       </Suspense>}
     </section>
   );

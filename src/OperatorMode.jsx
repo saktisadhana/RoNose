@@ -7,12 +7,13 @@ const prompts = {
   SIAP: ['Masukkan sampel', 'lalu mulai sesi'],
   SAMPLING: ['Biarkan sampel', 'di ruang uji'],
   PURGE: ['Keluarkan sampel', 'dan buka ruang uji'],
+  TAHAN: ['Sampling selesai', 'keluarkan sampel, lalu mulai purge'],
   GALAT_ADC: ['Periksa sensor', 'ADS1115 tidak terdeteksi'],
 };
 const clock = seconds => seconds == null ? '–:––' : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
 // Full-screen view for the person at the bench: one instruction, readable from a distance.
-export default function OperatorMode({ device, next, sound, canStart, onStart, pending, formReady, onClose }) {
+export default function OperatorMode({ device, next, sound, canStart, onStart, onPurge, canPurge, pending, formReady, onClose }) {
   const exit = useRef(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -51,6 +52,11 @@ export default function OperatorMode({ device, next, sound, canStart, onStart, p
       <span className="rn-operator-phase">{device?.label ?? 'Terputus'}</span>
       <h2 id="operator-title">{title}</h2>
       <p className="rn-operator-detail">{detail}</p>
+      {phase === 'TAHAN' && <div className="rn-operator-start">
+        <button type="button" className="rn-button" data-tone="signal" aria-disabled={!canPurge || pending === 'purge'} onClick={() => canPurge && pending !== 'purge' && onPurge()}>
+          {pending === 'purge' ? 'Memulai purge…' : 'Mulai purge'}
+        </button>
+      </div>}
       {phase === 'SIAP' && <div className="rn-operator-start">
         <button type="button" className="rn-button" data-tone="signal" aria-disabled={!canStart || !formReady || Boolean(pending)} onClick={() => canStart && formReady && !pending && onStart()}>
           {pending === 'reserve' ? 'Menyiapkan sesi…' : pending === 'start' ? 'Memulai…' : 'Mulai sesi'}

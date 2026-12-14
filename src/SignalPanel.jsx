@@ -16,7 +16,7 @@ function SignalPlot({ data, signal, cursor, onSelect, sensor }) {
       ? `${formatDate(time).split(' ').slice(0, 2).join(' ')} ${formatTime(time)}` : formatTime(time);
   const gaps = signal.points.filter(point => point.value == null);
   const yDomain = [signal.ticks[0], signal.ticks.at(-1)];
-  const dots = signal.count < 40 ? { r: 2.1, fill: 'var(--signal)', stroke: 'none' } : false;
+  const dots = signal.count <= 150 ? { r: 2.6, fill: 'var(--signal)', stroke: 'var(--scope)', strokeWidth: 1 } : false;
 
   function inspectPlot(event) {
     if (event?.activeLabel == null) return;

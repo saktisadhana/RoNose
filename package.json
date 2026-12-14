@@ -1,7 +1,7 @@
 {
   "name": "ronose-dashboard",
-  "version": "1.6.1",
-  "release": "Tebakan ML Tanpa Cek Jumlah",
+  "version": "1.7.0",
+  "release": "Grafik Sesi & Purge Manual",
   "private": true,
   "type": "module",
   "scripts": {

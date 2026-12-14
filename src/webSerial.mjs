@@ -3,7 +3,7 @@ import { legacyUsbMaxCondition, usbConditions } from './sampleMeta.mjs';
 export const currentFwBuild = 'v5-moldscore-1';
 const channelKeys = ['mq2', 'mq3', 'mq4', 'mq5', 'mq8', 'mq9'];
 const statuses = new Map([['SEGAR','Segar'], ['WASPADA','Waspada'], ['BERJAMUR','Berjamur']]);
-const phases = ['PEMANASAN', 'KALIBRASI', 'SIAP', 'SAMPLING', 'PURGE', 'GALAT_ADC'];
+const phases = ['PEMANASAN', 'KALIBRASI', 'SIAP', 'SAMPLING', 'PURGE', 'GALAT_ADC', 'TAHAN'];
 const wifiStates = ['UNSET', 'CONNECTING', 'CONNECTED', 'OFFLINE'];
 const wifiResults = ['SAVED', 'FAILED', 'REJECTED', 'SAVE_ERROR'];
 const maxLine = 512;
@@ -41,6 +41,8 @@ export function decodeUsbLine(line, version = 0) {
   if (fields[0] === 'BUILD' && fields.length === 2 && /^[A-Za-z0-9._-]{1,40}$/.test(fields[1])) {
     return { type: 'build', build: fields[1] };
   }
+  // Printed by firmware that can wait in TAHAN before purge; older builds never send it.
+  if (fields[0] === 'HOLD' && fields.length === 2 && ['0', '1'].includes(fields[1])) return { type: 'hold', on: fields[1] === '1' };
   if (fields[0] === 'CONFIG' && fields.length === 5) {
     const [sampling, purgeMin, purgeMax, recoverPct] = [integer(fields[1], 10, 600), integer(fields[2], 10, 300), integer(fields[3], 10, 300), integer(fields[4], 100, 150)];
     return sampling && purgeMin && purgeMax && recoverPct ? { type: 'config', config: { sampling, purgeMin, purgeMax, recoverPct } } : null;
@@ -73,7 +75,7 @@ export async function openUsbSession(port, onEvent, onClosed = () => {}, { mode 
   const decoder = new TextDecoder();
   const encoder = new TextEncoder();
   let phase, version, wifi, awaiting, stopping = false, finished = false;
-  let wifiRequest, configRequest, config = null, fwBuild = null;
+  let wifiRequest, configRequest, config = null, fwBuild = null, holdSupported = false;
   let lastBlynk, nativeDetected = false;
   let pending = '', overlong = false;
   async function write(line) {
@@ -134,6 +136,7 @@ export async function openUsbSession(port, onEvent, onClosed = () => {}, { mode 
           }
           if (event?.type === 'config') config = event.config;
           if (event?.type === 'build') fwBuild = event.build;
+          if (event?.type === 'hold') holdSupported = true;
           if (event?.type === 'configResult' && !event.ok) configRequest?.reject(Error('Alat menolak konfigurasi. Periksa rentang nilai.'));
           if (event?.type === 'config') configRequest?.resolve(event.config);
           if (event?.type === 'wifiResult') {
@@ -168,6 +171,7 @@ export async function openUsbSession(port, onEvent, onClosed = () => {}, { mode 
     get version() { return version; },
     get config() { return config; },
     get build() { return fwBuild; },
+    get holdSupported() { return holdSupported; },
     async start(condition, trial, samplingSeconds = 60) {
       checkRun(condition, trial);
       if (version < 5) {
@@ -188,6 +192,17 @@ export async function openUsbSession(port, onEvent, onClosed = () => {}, { mode 
       requireV5('Hentikan');
       if (phase !== 'SAMPLING' || stopping || finished) throw Error('Tidak ada sesi eksplorasi yang berjalan.');
       await write('STOP');
+    },
+    // Whether the next dataset run waits in TAHAN after sampling. The board answers with HOLD,0 or HOLD,1.
+    async setHold(on) {
+      if (!holdSupported) throw Error('Tombol purge manual memerlukan firmware terbaru. Perbarui di halaman Alat.');
+      requireReady();
+      await write(`HOLD ${on ? 1 : 0}`);
+    },
+    // The board confirms by reporting PURGE; until then it is still waiting.
+    async startPurge() {
+      if (phase !== 'TAHAN' || stopping || finished) throw Error('Alat tidak sedang menunggu purge.');
+      await write('PURGE');
     },
     async setConfig({ sampling, purgeMin, purgeMax, recoverPct }) {
       requireV5('Konfigurasi alat');

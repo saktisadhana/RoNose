@@ -9,6 +9,8 @@ constexpr int SDA_PIN = 6, SCL_PIN = 7, RELAY_PIN = 10;
 constexpr unsigned long WARMUP_MS = 60000, TICK_MS = 1000;
 // V5: sampling length is fixed per run; purge ends once every channel is back near baseline.
 constexpr int EXPLORE_MAX_SECONDS = 3600, ELAPSED_LIMIT = 86399;
+// With HOLD 1 a dataset run waits in TAHAN after sampling until PURGE arrives; this cap starts the purge anyway.
+constexpr int HOLD_MAX_SECONDS = 600;
 struct Config { int sampling = 60, purgeMin = 30, purgeMax = 300, recoverPct = 105; } config;
 struct Channel { uint8_t adc, pin; };
 // CSV pin order: MQ-2, MQ-3, MQ-4, MQ-5, MQ-8, MQ-9.
@@ -23,11 +25,12 @@ Ticker pumpCutoff;
 constexpr const char* FW_BUILD = "v5-moldscore-1";
 float baseline[6], values[6];
 bool hasBaseline = false;
-enum Phase { WARMUP, CALIBRATING, READY, SAMPLING, PURGE, ADC_ERROR };
+enum Phase { WARMUP, CALIBRATING, READY, SAMPLING, PURGE, ADC_ERROR, HOLD };
 Phase phase = WARMUP;
 unsigned long bootAt, nextTick;
 int session = 0, elapsed = 0, condition = 0, trial = 1, runSampling = 60, purgeStart = 0;
-bool exploring = false;
+bool exploring = false, holdBeforePurge = false;
+int holdSeconds = 0;
 char command[208];
 size_t commandLength = 0;
 bool invalidCommand = false;
@@ -39,6 +42,7 @@ const char* nameOf(Phase value) {
     case READY: return "SIAP";
     case SAMPLING: return "SAMPLING";
     case PURGE: return "PURGE";
+    case HOLD: return "TAHAN";
     default: return "GALAT_ADC";
   }
 }
@@ -84,6 +88,7 @@ void calibrate() {
 void reportConfig() {
   Serial.printf("CONFIG,%d,%d,%d,%d\n", config.sampling, config.purgeMin, config.purgeMax, config.recoverPct);
   Serial.printf("BUILD,%s\n", FW_BUILD);
+  Serial.printf("HOLD,%d\n", holdBeforePurge ? 1 : 0);
   if (hasBaseline) reportBaseline();
 }
 
@@ -115,6 +120,14 @@ bool saveConfig(const char* args) {
 bool recovered() {
   for (int i = 0; i < 6; i++) if (values[i] > baseline[i] * config.recoverPct / 100.0f) return false;
   return true;
+}
+
+// Sampling is over and the pump is off; the sensors are not purged until PURGE arrives.
+void startHold() {
+  pumpOff();
+  pumpCutoff.detach();
+  phase = HOLD;
+  holdSeconds = 0;
 }
 
 void startPurge() {
@@ -182,7 +195,11 @@ void printValues() {
 }
 
 void tick() {
-  if (phase == SAMPLING && elapsed >= runSampling) startPurge();
+  if (phase == SAMPLING && elapsed >= runSampling) {
+    if (holdBeforePurge && !exploring) startHold();
+    else startPurge();
+  }
+  if (phase == HOLD && ++holdSeconds > HOLD_MAX_SECONDS) startPurge();
   if (phase == PURGE && elapsed >= ELAPSED_LIMIT) finishRun(false);
   reportState();
   if (phase == WARMUP) Serial.printf("WARMUP,%lu\n", (WARMUP_MS - min(WARMUP_MS, millis() - bootAt)) / 1000);
@@ -201,6 +218,8 @@ void tick() {
     Serial.println();
     return;
   }
+  // TAHAN stores nothing and does not advance the run clock, so purge frames start at the sampling length.
+  if (phase == HOLD) return;
   if (phase == SAMPLING) updateStatus();
   Serial.printf("CSV,%d,%s,%d,%d,%s", session, CONDITIONS[condition], trial, elapsed, nameOf(phase));
   printValues();
@@ -225,6 +244,12 @@ void readCommands() {
       } else if (!invalidCommand && strncmp(command, "CONFIG_SET ", 11) == 0) {
         if (phase != SAMPLING && phase != PURGE && saveConfig(command + 11)) { Serial.println("CONFIG_OK"); reportConfig(); }
         else Serial.println("CONFIG_REJECTED");
+      } else if (!invalidCommand && phase == HOLD && strcmp(command, "PURGE") == 0) {
+        startPurge();
+        nextTick = millis();
+      } else if (!invalidCommand && phase == READY && (strcmp(command, "HOLD 0") == 0 || strcmp(command, "HOLD 1") == 0)) {
+        holdBeforePurge = command[5] == '1';
+        Serial.printf("HOLD,%d\n", holdBeforePurge ? 1 : 0);
       } else if (!invalidCommand && phase == SAMPLING && exploring && strcmp(command, "STOP") == 0) {
         startPurge();
         nextTick = millis();

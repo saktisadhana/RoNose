@@ -1,0 +1,65 @@
+/* Instrument panel for one session: dark like the Monitoring scope, six lanes that share one time axis. */
+.sc { --ch-mq3: #56b4e9; --ch-mq2: #f0a030; --ch-mq4: #7ddc6e; --ch-mq5: #f0e442; --ch-mq8: #e87bbf; --ch-mq9: #b69cff;
+  color-scheme: dark; margin: 16px 0; padding: 16px; border-radius: 16px; background: var(--scope); color: var(--scope-ink); display: grid; gap: 12px; min-width: 0; }
+.sc ::selection { background: var(--signal); color: var(--scope); }
+.sc :focus-visible { outline-color: var(--signal); }
+.sc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px 16px; flex-wrap: wrap; }
+.sc-head h4 { margin: 0; font-size: 1rem; line-height: 1.25rem; font-weight: 700; }
+.sc-head p { margin: 2px 0 0; color: var(--scope-muted); font-size: .8125rem; line-height: 1.15rem; }
+.sc-modes { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--rack); gap: 2px; }
+.sc-modes button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--scope-muted); font-size: .8125rem; font-weight: 600; }
+.sc-modes button:hover { color: var(--scope-ink); }
+.sc-modes button[aria-pressed='true'] { background: var(--signal); color: var(--scope); }
+.sc-key { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--scope-muted); font-size: .75rem; }
+.sc-key span { display: inline-flex; align-items: center; gap: 6px; }
+.sc-swatch { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
+.sc-swatch-sampling { background: rgba(135, 228, 205, .22); }
+.sc-swatch-purge { background: rgba(214, 170, 120, .35); }
+.sc-swatch-window { background: rgba(135, 228, 205, .5); }
+.sc-swatch-ref { height: 0; border-top: 2px dashed var(--reference); border-radius: 0; }
+.sc-slider { display: grid; grid-template-columns: auto minmax(8rem, 1fr) auto; align-items: center; gap: 4px 12px; color: var(--scope-muted); font-size: .8125rem; }
+.sc-slider label b { color: var(--scope-ink); font-weight: 400; margin-left: 4px; }
+.sc-slider input { width: 100%; height: 44px; margin: 0; accent-color: var(--signal); }
+.sc-slider output { color: var(--scope-ink); font-size: .8125rem; white-space: nowrap; }
+.sc-lanes { display: grid; }
+.sc-lane, .sc-axis { display: grid; grid-template-columns: minmax(3.75rem, 5.75rem) minmax(0, 1fr) minmax(4.5rem, 6.25rem); column-gap: 8px; align-items: center; }
+.sc-lane { border-top: 1px solid var(--grid); }
+.sc-name { display: grid; gap: 1px; min-width: 0; }
+.sc-name i { width: 18px; height: 2px; background: var(--ch); position: relative; margin-bottom: 4px; }
+.sc-name i::after { content: ''; position: absolute; left: 6px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--ch); }
+.sc-name strong { font-size: .875rem; line-height: 1.1rem; font-weight: 700; color: var(--ch); }
+.sc-name span { color: var(--scope-muted); font-size: .6875rem; line-height: .9rem; overflow-wrap: anywhere; }
+.sc-plot { min-width: 0; height: 84px; }
+.sc-plot svg { display: block; touch-action: pan-y; cursor: crosshair; }
+.sc-empty { margin: 0; height: 84px; display: grid; place-items: center; color: var(--scope-muted); font-size: .75rem; }
+.sc-sampling { fill: rgba(135, 228, 205, .05); }
+.sc-purge { fill: rgba(214, 170, 120, .1); }
+.sc-window { fill: rgba(135, 228, 205, .14); }
+.sc-grid { stroke: var(--grid); stroke-width: 1; stroke-dasharray: 1 4; }
+.sc-ref { stroke: var(--reference); stroke-width: 1; stroke-dasharray: 5 4; opacity: .7; }
+.sc-boundary { stroke: var(--missing); stroke-width: 1; stroke-dasharray: 3 3; }
+.sc-line { fill: none; stroke: var(--ch); stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.sc-dot { fill: var(--ch); stroke: var(--scope); stroke-width: 1; }
+.sc-dot[data-phase='PURGE'] { fill: var(--scope); stroke: var(--ch); stroke-width: 1.5; }
+.sc-cursor { stroke: var(--cursor); stroke-width: 1; stroke-dasharray: 3 4; }
+.sc-here { fill: var(--scope); stroke: var(--ch); stroke-width: 2; }
+.sc-extent { fill: var(--scope-muted); font: 10px var(--mono); paint-order: stroke; stroke: var(--scope); stroke-width: 3px; }
+.sc-read { display: grid; justify-items: end; text-align: right; gap: 0; }
+.sc-read strong { font-size: 1.0625rem; line-height: 1.3rem; font-weight: 500; color: var(--scope-ink); }
+.sc-read span { color: var(--scope-muted); font-size: .6875rem; }
+.sc-read small { margin-top: 3px; color: var(--signal); font-size: .6875rem; line-height: .9rem; white-space: nowrap; cursor: help; }
+.sc-axis { margin-top: 0; }
+.sc-axis-plot { min-width: 0; height: 26px; }
+.sc-axisline { stroke: var(--axis); }
+.sc-tick { stroke: var(--axis); }
+.sc-ticklabel { fill: var(--scope-muted); font: 11px var(--mono); }
+.sc-unit { text-align: right; color: var(--scope-muted); font-size: .6875rem; }
+.sc figcaption { color: var(--scope-muted); font-size: .75rem; line-height: 1.05rem; }
+@media (max-width: 520px) {
+  .sc { padding: 12px; }
+  .sc-lane, .sc-axis { grid-template-columns: 3.1rem minmax(0, 1fr) 4.4rem; column-gap: 6px; }
+  .sc-name span, .sc-long { display: none; }
+  .sc-slider { grid-template-columns: auto 1fr; }
+  .sc-slider output { grid-column: 1 / -1; white-space: normal; }
+  .sc-read small { white-space: normal; text-align: right; }
+}

@@ -163,6 +163,8 @@ const protocol = [
   ['START c t s', 'Mulai sesi dataset: kondisi c, ulangan t, sampling s detik (10–600).'],
   ['EXPLORE c t', 'Mulai eksplorasi. Sampling dibatasi hingga 60 menit.'],
   ['STOP', 'Akhiri sampling eksplorasi dan mulai purge.'],
+  ['HOLD 0|1', 'Hanya saat Siap. 1: sesi dataset berikutnya berhenti di fase TAHAN setelah sampling (tanpa bacaan tersimpan) sampai PURGE tiba. Alat membalas HOLD,0 atau HOLD,1.'],
+  ['PURGE', 'Hanya saat TAHAN: mulai purge. Alat memulai sendiri setelah 600 detik.'],
   ['CONFIG_GET', 'Baca konfigurasi durasi dan ambang pemulihan dari alat.'],
   ['CONFIG_SET s min maks pulih', 'Simpan sampling, purge minimum/maksimum (detik) dan ambang pulih (% baseline) di NVS.'],
   ['WARMUP,<detik>', 'Sisa waktu pemanasan menurut alat.'],
